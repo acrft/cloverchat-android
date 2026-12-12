@@ -25,3 +25,15 @@ Every build gets a self-review pass before it goes out. What was checked, what i
 - Notification action buttons actually firing on Samsung (One UI) after the app is swiped away.
 - The 5-second fallback re-post not fighting the system on a device with aggressive battery management.
 - In-app update install flow end to end (download -> package installer -> install).
+
+## v130 (4.10) pass
+
+- **Live update check, GitHub path:** ran the shipped `UpdateRow.fetch()` off-device against the real `api.github.com/repos/acrft/cloverchat-android/releases/latest`. From a v129 install: `state=1 tag=v130 name=[4.10] apk=[.../releases/download/v130/CloverChat-v130.apk] md5=[86eb9dfa...]` in 737 ms. From a v130 install: `state=0`.
+- **Live update check, site fallback:** ran `UpdateRow.fromSite()` against the live `https://cloverchat.github.io/update.json`: `state=1` with the site APK URL and the same md5.
+- **Dex guard:** `build.sh`/the build refuses to package `classes2.dex` unless it contains the new source constant, so a stale dex cannot ship silently (this caught a real stale-dex build during v130).
+- **Signature, version, md5:** `apksigner verify` SHA-1 `4d53f9f5...1d7d`, `versionCode 130`, `versionName 4.10`, md5 `86eb9dfa12f851078d5429acda32df35`.
+- **Notification regression:** `harness/tags.sh` 4/4 (notification classes unchanged in this build).
+
+## Rules check (before the repo went public)
+
+- Firestore and RTDB rules both require `request.auth != null` on every path; no unauthenticated read or write. Phone data is locked to its owner in both.
