@@ -1,0 +1,226 @@
+package com.alamchat.app;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.view.View;
+import android.widget.TextView;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import org.json.JSONObject;
+
+public final class UpdateRow {
+
+    private static final String MANIFEST = "https://cloverchat.github.io/update.json";
+    private static final String PREFS = "cloverchat_ui";
+    private static final String KEY_OK = "upd_ok_at";
+
+    private static volatile String pending = null;
+
+    public static void bind(final Activity a) {
+        try {
+            TextView ver = (TextView) a.findViewById(R.id.updVer);
+            final TextView status = (TextView) a.findViewById(R.id.updStatus);
+            final TextView last = (TextView) a.findViewById(R.id.updLast);
+            final TextView btn = (TextView) a.findViewById(R.id.updCheck);
+            if (ver == null || status == null || btn == null) {
+                return;
+            }
+            ver.setText("الإصدار " + versionName(a) + " (" + versionCode(a) + ")");
+            if (last != null) {
+                long t = prefs(a).getLong(KEY_OK, 0L);
+                last.setText(t == 0L ? "" : "آخر تحقق ناجح: " + stamp(t));
+            }
+            btn.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    if (pending != null) {
+                        Updater.install(a, pending);
+                        return;
+                    }
+                    start(a, status, last, btn);
+                }
+            });
+        } catch (Throwable t) {
+        }
+    }
+
+    static SharedPreferences prefs(Context c) {
+        return c.getSharedPreferences(PREFS, 0);
+    }
+
+    static String stamp(long ms) {
+        try {
+            return new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(ms));
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    static String versionName(Activity a) {
+        try {
+            return a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionName;
+        } catch (Throwable t) {
+            return "?";
+        }
+    }
+
+    static int versionCode(Activity a) {
+        try {
+            return a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionCode;
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    static void start(final Activity a, final TextView status, final TextView last, final TextView btn) {
+        pending = null;
+        try {
+            btn.setEnabled(false);
+        } catch (Throwable t) {
+        }
+        btn.setText("جارٍ التحقق…");
+        status.setText("جارٍ التحقق…");
+        final int installed = versionCode(a);
+        new Thread(new Runnable() {
+            public void run() {
+                Result r;
+                try {
+                    r = fetch(installed);
+                } catch (Throwable t) {
+                    r = new Result();
+                    r.state = 4;
+                }
+                final Result f = r;
+                a.runOnUiThread(new Runnable() {
+                    public void run() {
+                        try {
+                            btn.setEnabled(true);
+                            if (f.state == 0) {
+                                long now = System.currentTimeMillis();
+                                pending = null;
+                                status.setText("أنت على أحدث إصدار (" + versionName(a) + ")");
+                                btn.setText("تحقق من التحديث");
+                                SharedPreferences.Editor e = prefs(a).edit();
+                                e.putLong(KEY_OK, now);
+                                e.putBoolean("upd_new", false);
+                                e.apply();
+                                if (last != null) {
+                                    last.setText("آخر تحقق ناجح: " + stamp(now));
+                                }
+                            } else if (f.state == 1) {
+                                pending = f.tag;
+                                status.setText("يوجد إصدار أحدث: " + f.versionName + " (" + f.tag + ")");
+                                btn.setText("تثبيت " + f.tag);
+                                SharedPreferences.Editor e = prefs(a).edit();
+                                e.putLong(KEY_OK, System.currentTimeMillis());
+                                e.putBoolean("upd_new", true);
+                                e.putString("upd_tag", f.tag);
+                                e.putString("upd_body", f.note);
+                                e.apply();
+                                if (last != null) {
+                                    last.setText("آخر تحقق ناجح: " + stamp(System.currentTimeMillis()));
+                                }
+                            } else if (f.state == 5) {
+                                pending = null;
+                                status.setText("فيه إصدار أحدث " + f.tag + " بس المنيفست مفيهوش رابط APK");
+                                btn.setText("تحقق من التحديث");
+                            } else if (f.state == 2) {
+                                pending = null;
+                                status.setText("مفيش اتصال بالإنترنت — اتأكد من الشبكة وجرّب تاني");
+                                btn.setText("تحقق من التحديث");
+                            } else if (f.state == 3) {
+                                pending = null;
+                                status.setText("تعذر التحقق (الموقع رد " + f.code + ") — جرّب تاني");
+                                btn.setText("تحقق من التحديث");
+                            } else {
+                                pending = null;
+                                status.setText("رد غير مفهوم من الموقع — جرّب تاني");
+                                btn.setText("تحقق من التحديث");
+                            }
+                        } catch (Throwable t) {
+                        }
+                    }
+                });
+            }
+        }).start();
+    }
+
+    static final class Result {
+        int state;
+        int code;
+        int version;
+        String versionName = "";
+        String tag = "";
+        String apk = "";
+        String note = "";
+    }
+
+    static Result fetch(int installed) {
+        Result r = new Result();
+        try {
+            String body = get(MANIFEST);
+            r.code = lastCode;
+            if (body == null) {
+                r.state = 3;
+                return r;
+            }
+            JSONObject o = new JSONObject(body);
+            r.version = o.optInt("version", 0);
+            r.versionName = o.optString("versionName", "");
+            r.apk = o.optString("apk", "");
+            r.note = o.optString("note", "");
+            if (r.version <= 0) {
+                r.state = 4;
+                return r;
+            }
+            r.tag = "v" + r.version;
+            if (r.version <= installed) {
+                r.state = 0;
+            } else if (r.apk.length() == 0) {
+                r.state = 5;
+            } else {
+                r.state = 1;
+            }
+            return r;
+        } catch (java.net.UnknownHostException e) {
+            r.state = 2;
+        } catch (java.io.IOException e) {
+            r.state = 2;
+        } catch (Throwable t) {
+            r.state = 4;
+        }
+        return r;
+    }
+
+    static volatile int lastCode = 0;
+
+    static String get(String url) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(10000);
+        c.setReadTimeout(10000);
+        c.setInstanceFollowRedirects(true);
+        c.setRequestProperty("Cache-Control", "no-cache");
+        c.setRequestProperty("User-Agent", "CloverChat");
+        int code = c.getResponseCode();
+        lastCode = code;
+        if (code != 200) {
+            c.disconnect();
+            return null;
+        }
+        StringBuilder sb = new StringBuilder();
+        BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
+        String line;
+        while ((line = r.readLine()) != null) {
+            sb.append(line);
+            sb.append('\n');
+        }
+        r.close();
+        c.disconnect();
+        return sb.toString();
+    }
+}

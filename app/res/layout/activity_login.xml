@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:background="@drawable/bg_app" android:fitsSystemWindows="true" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ScrollView android:scrollbars="none" android:layout_width="fill_parent" android:layout_height="fill_parent" android:fillViewport="true">
+        <LinearLayout android:gravity="center_vertical" android:orientation="vertical" android:paddingTop="28.0dip" android:paddingBottom="30.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:minHeight="720.0dip" android:paddingStart="26.0dip" android:paddingEnd="26.0dip">
+            <FrameLayout android:background="@drawable/tile_mark" android:layout_width="80.0dip" android:layout_height="80.0dip" android:elevation="10.0dip">
+                <ImageView android:layout_gravity="center" android:layout_width="46.0dip" android:layout_height="46.0dip" android:src="@drawable/ic_clover" android:contentDescription="@string/cd_clover" />
+            </FrameLayout>
+            <TextView android:textSize="14.0sp" android:textStyle="bold" android:textColor="@color/accent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="22.0dip" android:text="CloverChat" android:letterSpacing="0.06" />
+            <TextView android:textSize="30.0sp" android:textStyle="bold" android:textColor="@color/ink" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8.0dip" android:text="الدخول للتطبيق" android:fontFamily="sans-serif-black" />
+            <TextView android:textSize="14.0sp" android:textColor="@color/muted" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="10.0dip" android:text="هيفتح موقع CloverChat. لو حسابك مسجل هناك هيرجعك هنا على طول، ولو مش مسجل هيسجلك الأول." android:lineSpacingExtra="5.0dip" />
+            <TextView android:textSize="15.0sp" android:textStyle="bold" android:textColor="@color/on_accent" android:gravity="center" android:id="@id/btnSite" android:background="@drawable/accent_button" android:focusable="true" android:clickable="true" android:layout_width="fill_parent" android:layout_height="58.0dip" android:layout_marginTop="26.0dip" android:text="الدخول عبر الموقع" />
+            <TextView android:textSize="13.0sp" android:textColor="@color/muted" android:gravity="center" android:id="@id/status" android:background="@drawable/card_glass" android:padding="14.0dip" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="18.0dip" android:lineSpacingExtra="4.0dip" />
+            <LinearLayout android:orientation="horizontal" android:id="@id/escapeRow" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="12.0dip">
+                <TextView android:textSize="14.0sp" android:textStyle="bold" android:textColor="@color/ink" android:gravity="center" android:id="@id/retryBtn" android:background="@drawable/ghost_button" android:layout_width="0.0dip" android:layout_height="48.0dip" android:text="جرّب تاني" android:layout_weight="1.0" />
+            </LinearLayout>
+            <ProgressBar android:layout_gravity="center" android:id="@id/progress" android:visibility="gone" android:layout_width="30.0dip" android:layout_height="30.0dip" android:layout_marginTop="14.0dip" android:indeterminateTint="@color/accent" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

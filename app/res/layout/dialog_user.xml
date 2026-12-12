@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/ucRoot" android:background="@drawable/bg_scrim" android:padding="20.0dip" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:layout_gravity="center" android:background="@drawable/user_card" android:clickable="true" android:layout_width="fill_parent" android:layout_height="wrap_content">
+        <LinearLayout android:orientation="vertical" android:paddingTop="34.0dip" android:paddingBottom="27.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:paddingStart="28.0dip" android:paddingEnd="28.0dip">
+            <FrameLayout android:layout_gravity="center_horizontal" android:background="@drawable/avatar_ring_user" android:layout_width="126.0dip" android:layout_height="126.0dip" android:layout_marginTop="4.0dip" android:layout_marginBottom="18.0dip">
+                <ImageView android:layout_gravity="center" android:id="@id/ucPhoto" android:background="@drawable/avatar_border_user" android:padding="3.0dip" android:layout_width="112.0dip" android:layout_height="112.0dip" android:scaleType="centerCrop" android:contentDescription="الصورة الشخصية" />
+            </FrameLayout>
+            <TextView android:textSize="21.0sp" android:textStyle="bold" android:textColor="#ffeffff8" android:gravity="center" android:id="@id/ucName" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="7.0dip" />
+            <TextView android:textSize="14.0sp" android:textColor="#ff62e8b0" android:gravity="center" android:id="@id/ucUser" android:layout_width="fill_parent" android:layout_height="wrap_content" android:minHeight="22.0dip" android:textDirection="ltr" />
+            <TextView android:textSize="16.0sp" android:textColor="#ffb8d0c8" android:gravity="center" android:id="@id/ucBio" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="18.0dip" android:layout_marginBottom="18.0dip" android:minHeight="48.0dip" android:lineSpacingExtra="6.0dip" />
+            <TextView android:textSize="15.0sp" android:textStyle="bold" android:textColor="#ff05271b" android:gravity="center" android:id="@id/ucChat" android:background="@drawable/btn_user_chat" android:focusable="true" android:clickable="true" android:layout_width="fill_parent" android:layout_height="48.0dip" android:layout_marginTop="8.0dip" android:text="إرسال رسالة" />
+        </LinearLayout>
+        <FrameLayout android:layout_gravity="center|left|top" android:id="@id/ucClose" android:background="@drawable/user_close" android:focusable="true" android:clickable="true" android:layout_width="35.0dip" android:layout_height="35.0dip" android:layout_marginLeft="14.0dip" android:layout_marginTop="13.0dip">
+            <ImageView android:layout_gravity="center" android:layout_width="18.0dip" android:layout_height="18.0dip" android:src="@drawable/ic_close_light" android:contentDescription="إغلاق" />
+        </FrameLayout>
+    </FrameLayout>
+</FrameLayout>

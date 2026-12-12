@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<account-authenticator android:label="CloverChat" android:icon="@drawable/ic_clover" android:accountType="com.alamchat.app" android:smallIcon="@drawable/ic_clover"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

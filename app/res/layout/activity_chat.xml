@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@drawable/bg_wall" android:fitsSystemWindows="true" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:background="@drawable/header_bar" android:layout_width="fill_parent" android:layout_height="72.0dip" android:paddingStart="13.0dip" android:paddingEnd="13.0dip">
+        <FrameLayout android:id="@id/btnBack" android:background="@drawable/icon_button" android:focusable="true" android:clickable="true" android:layout_width="44.0dip" android:layout_height="44.0dip">
+            <ImageView android:layout_gravity="center" android:layout_width="20.0dip" android:layout_height="20.0dip" android:src="@drawable/ic_back" android:contentDescription="@string/cd_back" />
+        </FrameLayout>
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <ImageView android:id="@id/peerAv" android:background="@drawable/tile_avatar" android:focusable="true" android:clickable="true" android:layout_width="42.0dip" android:layout_height="42.0dip" android:scaleType="centerCrop" android:contentDescription="@string/cd_peer" android:layout_marginStart="10.0dip" />
+            <LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="13.0dip">
+                <TextView android:textSize="16.0sp" android:textStyle="bold" android:textColor="@color/ink" android:ellipsize="end" android:gravity="start" android:id="@id/peerName" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxWidth="200.0dip" android:maxLines="1" />
+                <TextView android:textSize="12.0sp" android:textColor="@color/muted" android:ellipsize="end" android:id="@id/peerUser" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxWidth="200.0dip" android:maxLines="1" android:textDirection="ltr" android:textAlignment="viewStart" />
+            </LinearLayout>
+        </LinearLayout>
+        <View android:layout_width="0.0dip" android:layout_height="0.0dip" android:layout_weight="1.0" />
+    </LinearLayout>
+    <ScrollView android:id="@id/msgsScroll" android:scrollbars="none" android:layout_width="fill_parent" android:layout_height="0.0dip" android:layout_weight="1.0">
+        <LinearLayout android:orientation="vertical" android:id="@id/msgs" android:paddingTop="8.0dip" android:paddingBottom="12.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:paddingStart="12.0dip" android:paddingEnd="12.0dip" />
+    </ScrollView>
+    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:id="@id/replyBar" android:background="@drawable/card_glass_sm" android:paddingTop="8.0dip" android:paddingBottom="8.0dip" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="6.0dip" android:paddingStart="14.0dip" android:paddingEnd="8.0dip" android:layout_marginStart="12.0dip" android:layout_marginEnd="12.0dip">
+        <View android:background="@color/accent" android:layout_width="3.0dip" android:layout_height="30.0dip" />
+        <LinearLayout android:orientation="vertical" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0" android:layout_marginStart="10.0dip">
+            <TextView android:textSize="12.0sp" android:textStyle="bold" android:textColor="@color/accent" android:id="@id/replyName" android:layout_width="fill_parent" android:layout_height="wrap_content" android:maxLines="1" />
+            <TextView android:textSize="12.0sp" android:textColor="@color/muted" android:ellipsize="end" android:id="@id/replyText" android:layout_width="fill_parent" android:layout_height="wrap_content" android:maxLines="1" />
+        </LinearLayout>
+        <TextView android:textSize="22.0sp" android:textColor="@color/muted" android:gravity="center" android:id="@id/cancelReply" android:focusable="true" android:clickable="true" android:layout_width="36.0dip" android:layout_height="36.0dip" android:text="×" />
+    </LinearLayout>
+    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:paddingTop="10.0dip" android:paddingBottom="14.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:paddingStart="15.0dip" android:paddingEnd="15.0dip">
+        <FrameLayout android:id="@id/btnAttach" android:background="@drawable/attach_button" android:focusable="true" android:clickable="true" android:layout_width="45.0dip" android:layout_height="45.0dip">
+            <ImageView android:layout_gravity="center" android:layout_width="20.0dip" android:layout_height="20.0dip" android:src="@drawable/ic_image" android:contentDescription="@string/cd_attach" />
+        </FrameLayout>
+        <EditText android:textSize="14.0sp" android:textColor="@color/ink" android:textColorHint="@color/muted" android:id="@id/inputMessage" android:background="@drawable/composer_field" android:layout_width="0.0dip" android:layout_height="50.0dip" android:hint="اكتب رسالتك هنا..." android:maxLines="4" android:maxLength="500" android:layout_weight="1.0" android:inputType="textCapSentences|textMultiLine" android:paddingStart="16.0dip" android:paddingEnd="16.0dip" android:layout_marginStart="11.0dip" />
+        <FrameLayout android:id="@id/btnSend" android:background="@drawable/send_button" android:focusable="true" android:clickable="true" android:layout_width="49.0dip" android:layout_height="49.0dip" android:layout_marginStart="11.0dip">
+            <ImageView android:layout_gravity="center" android:layout_width="20.0dip" android:layout_height="20.0dip" android:src="@drawable/ic_send" android:contentDescription="@string/cd_send" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>
