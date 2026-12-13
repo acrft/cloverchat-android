@@ -668,9 +668,9 @@ public final class Accounts {
 
     private static LinearLayout.LayoutParams rowParams(Context c) {
         /* زي المرجع: الصفوف أعلى من كده بكتير */
-        /* من المرجع: ارتفاع الصف ٦٢dp على عرض ٣٦٠dp */
+        /* الحجم النهائي على الجهاز: صف ٧٦dp عشان الشيت ما يبقاش صغير */
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 62));
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 76));
         return p;
     }
 
@@ -728,7 +728,7 @@ public final class Accounts {
 
         TextView name = new TextView(act);
         name.setText(nameOf(o));
-        name.setTextSize(16f);
+        name.setTextSize(17f);
         name.setTypeface(null, android.graphics.Typeface.BOLD);
         name.setTextColor(0xffe8f3ef);
         name.setSingleLine(true);
@@ -740,7 +740,7 @@ public final class Accounts {
         /* الرقم بيتعرض في isolate LTR: من غيرها الـ+ والأرقام بيتقلبوا في سياق RTL
            فيقرأ "17767147 12 20+" وده رقم غلط */
         sub.setText(ph.length() > 0 ? "\u2066" + ph + "\u2069" : "");
-        sub.setTextSize(13f);
+        sub.setTextSize(14f);
         sub.setTextColor(0xff8aa39c);
         sub.setSingleLine(true);
         sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -750,9 +750,9 @@ public final class Accounts {
         texts.addView(name);
         texts.addView(sub);
         /* الأفاتار ٣٦dp والصح ١٨dp من المرجع */
-        row.addView(avatar(act, photoOfSlot(o), nameOf(o)), new LinearLayout.LayoutParams(dp(act, 36), dp(act, 36)));
+        row.addView(avatar(act, photoOfSlot(o), nameOf(o)), new LinearLayout.LayoutParams(dp(act, 48), dp(act, 48)));
         row.addView(texts, tlp);
-        row.addView(checkCircle(act, active), new LinearLayout.LayoutParams(dp(act, 18), dp(act, 18)));
+        row.addView(checkCircle(act, active), new LinearLayout.LayoutParams(dp(act, 20), dp(act, 20)));
 
         if (!active) {
             row.setOnLongClickListener(new View.OnLongClickListener() {
@@ -851,7 +851,7 @@ public final class Accounts {
         g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
         g.setColor(0xff20363c);
         plus.setBackground(g);
-        row.addView(plus, new LinearLayout.LayoutParams(dp(act, 36), dp(act, 36)));
+        row.addView(plus, new LinearLayout.LayoutParams(dp(act, 48), dp(act, 48)));
 
         TextView label = new TextView(act);
         label.setText("إضافة حساب تاني");
