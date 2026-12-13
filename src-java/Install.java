@@ -23,7 +23,7 @@ import java.security.MessageDigest;
 public final class Install {
 
     private static volatile boolean running = false;
-    private static volatile boolean cancelled = false;
+    static volatile boolean cancelled = false;
 
     /** عنوان تاني للملف نفسه: لو الأول فشل بنجرب ده مرة واحدة بدل ما نبدأ من الصفر */
     static volatile String alt = "";
@@ -90,38 +90,63 @@ public final class Install {
                     if (dir == null) {
                         err = "مفيش مكان مؤقت في الجهاز";
                     } else {
-                        File out = new File(dir, "update.apk");
-                        int code = download(url, out, a, bar, pct);
-                        String used = url;
-                        if (code != 200 && !cancelled) {
-                            String b = alt;
-                            if (b != null && b.length() > 0 && !b.equals(url)) {
-                                /* محاولة تانية على العنوان الاحتياطي، بمسح الملف الناقص */
+                        File out = Prefetch.ready(a);
+                        File part = Prefetch.part(a);
+                        int code = 200;
+                        if (Prefetch.readyFor(a, md5)) {
+                            /* اتنزّل خلاص في الخلفية: بنفتح المثبّت على طول */
+                        } else {
+                            if (part.exists() && !Prefetch.partMatches(a, md5)) {
+                                try {
+                                    part.delete();
+                                } catch (Throwable t) {
+                                }
+                            }
+                            code = download(url, part, a, bar, pct);
+                            if (code != 200 && !cancelled) {
+                                String b = alt;
+                                if (b != null && b.length() > 0 && !b.equals(url)) {
+                                    /* محاولة تانية على العنوان الاحتياطي، بمسح الملف الناقص */
+                                    try {
+                                        part.delete();
+                                    } catch (Throwable t) {
+                                    }
+                                    try {
+                                        if (bar != null) {
+                                            bar.setProgress(0);
+                                        }
+                                        if (pct != null) {
+                                            pct.setText(iso("0%") + " · " + iso("0 ك.ب"));
+                                        }
+                                    } catch (Throwable t) {
+                                    }
+                                    code = download(b, part, a, bar, pct);
+                                }
+                            }
+                            if (code == 200) {
                                 try {
                                     out.delete();
                                 } catch (Throwable t) {
                                 }
-                                try {
-                                    if (bar != null) {
-                                        bar.setProgress(0);
-                                    }
-                                    if (pct != null) {
-                                        pct.setText(iso("0%") + " · " + iso("0 ك.ب"));
-                                    }
-                                } catch (Throwable t) {
+                                if (!part.renameTo(out)) {
+                                    err = "مش قادر أحفظ الملف";
+                                } else {
+                                    Prefetch.markDone(a, md5);
                                 }
-                                code = download(b, out, a, bar, pct);
-                                used = b;
                             }
                         }
-                        if (code != 200) {
+                        if (err == null && code != 200) {
                             err = "فشل التنزيل: الموقع رد " + code;
-                        } else if (out.length() <= 0) {
+                        } else if (err == null && (!out.exists() || out.length() <= 0)) {
                             err = "فشل التنزيل: الملف فاضي";
-                        } else if (md5 != null && md5.length() > 0) {
+                        } else if (err == null && md5 != null && md5.length() > 0) {
                             String got = md5(out);
                             if (!got.equalsIgnoreCase(md5)) {
                                 err = "الملف اللي نزل مش مطابق للبصمة (md5)";
+                                try {
+                                    out.delete();
+                                } catch (Throwable t) {
+                                }
                             }
                         }
                         if (cancelled) {
@@ -148,13 +173,7 @@ public final class Install {
                             StripeAnim.stop();
                             if (cancelled) {
                                 try {
-                                    File dir = a.getCacheDir();
-                                    if (dir != null) {
-                                        File f = new File(dir, "update.apk");
-                                        if (f.exists()) {
-                                            f.delete();
-                                        }
-                                    }
+                                    Prefetch.clearPart(a);
                                 } catch (Throwable t) {
                                 }
                                 UpdateRow.afterCancel(a, status, btn, bar, pct);
@@ -192,17 +211,77 @@ public final class Install {
         return (b / 1024L) + " ك.ب";
     }
 
+    public interface Progress {
+        void on(long read, long all);
+    }
+
+    /** التنزيل مع واجهة: النسبة من البايتات اللي نزلت فعلًا، مش من مؤقت */
     static int download(String url, File out, final Activity a,
                         final ProgressBar bar, final TextView pct) throws Exception {
+        final Activity act = a;
+        Progress p = new Progress() {
+            public void on(final long read, final long all) {
+                if (act == null) {
+                    return;
+                }
+                act.runOnUiThread(new Runnable() {
+                    public void run() {
+                        try {
+                            if (all > 0L) {
+                                int v = (int) (read * 100L / all);
+                                if (v > 100) {
+                                    v = 100;
+                                }
+                                if (bar != null) {
+                                    bar.setIndeterminate(false);
+                                    bar.setProgress(v);
+                                }
+                                if (pct != null) {
+                                    pct.setText(iso(v + "%") + " · " + iso(bytesText(read)) + " من " + iso(bytesText(all)));
+                                }
+                            } else {
+                                if (bar != null) {
+                                    bar.setIndeterminate(true);
+                                }
+                                if (pct != null) {
+                                    pct.setText(bytesText(read));
+                                }
+                            }
+                        } catch (Throwable t) {
+                        }
+                    }
+                });
+            }
+        };
+        return download(url, out, p, a);
+    }
+
+    /**
+     * نواة التنزيل. لو الملف موجود بنكمّل من عنده بطلب Range بدل ما نبدأ من الصفر،
+     * وبنقبل 206 ونضيف على اللي موجود. 416 معناه الملف كامل أصلاً.
+     */
+    static int download(String url, File out, Progress p, Activity a) throws Exception {
+        long have = (out != null && out.exists()) ? out.length() : 0L;
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(15000);
         c.setReadTimeout(30000);
         c.setInstanceFollowRedirects(true);
         c.setRequestProperty("User-Agent", "CloverChat");
+        if (have > 0L) {
+            c.setRequestProperty("Range", "bytes=" + have + "-");
+        }
         int code = c.getResponseCode();
-        if (code != 200) {
+        if (code == 416) {
+            c.disconnect();
+            return 200;
+        }
+        if (code != 200 && code != 206) {
             c.disconnect();
             return code;
+        }
+        boolean resume = (code == 206) && have > 0L;
+        if (!resume) {
+            have = 0L;
         }
         long total = -1L;
         try {
@@ -210,97 +289,43 @@ public final class Install {
         } catch (Throwable t) {
             total = c.getContentLength();
         }
-        final boolean known = total > 0L;
+        if (total > 0L) {
+            total += have;
+        }
         conn = c;
         InputStream in = c.getInputStream();
-        FileOutputStream fos = new FileOutputStream(out);
+        FileOutputStream fos = new FileOutputStream(out, resume);
         byte[] buf = new byte[65536];
         int n;
-        long read = 0L;
+        long read = have;
         int lastPct = -1;
         long lastPost = 0L;
-        final boolean[] indet = new boolean[] { false };
+        if (p != null) {
+            p.on(read, total);
+        }
         while ((n = in.read(buf)) > 0) {
             if (cancelled) {
                 break;
             }
             fos.write(buf, 0, n);
             read += n;
-            if (bar == null && pct == null) {
+            if (p == null) {
                 continue;
             }
             long now = android.os.SystemClock.elapsedRealtime();
-            if (known) {
-                int p = (int) (read * 100L / total);
-                if (p > 100) {
-                    p = 100;
-                }
-                if (p != lastPct && (now - lastPost >= 120L || p >= 100)) {
-                    lastPct = p;
-                    lastPost = now;
-                    final int fp = p;
-                    if (bar != null) {
-                        a.runOnUiThread(new Runnable() {
-                            public void run() {
-                                try {
-                                    bar.setIndeterminate(false);
-                                    bar.setProgress(fp);
-                                } catch (Throwable t) {
-                                }
-                            }
-                        });
-                    }
-                    if (pct != null) {
-                        final String line = iso(fp + "%") + " · " + iso(bytesText(read)) + " من " + iso(bytesText(total));
-                        a.runOnUiThread(new Runnable() {
-                            public void run() {
-                                try {
-                                    pct.setText(line);
-                                } catch (Throwable t) {
-                                }
-                            }
-                        });
-                    }
-                }
-            } else if (now - lastPost >= 250L) {
+            int cur = total > 0L ? (int) (read * 100L / total) : -1;
+            if (cur != lastPct || now - lastPost >= 250L) {
+                lastPct = cur;
                 lastPost = now;
-                final String s = bytesText(read);
-                if (bar != null && !indet[0]) {
-                    indet[0] = true;
-                    a.runOnUiThread(new Runnable() {
-                        public void run() {
-                            try {
-                                bar.setIndeterminate(true);
-                            } catch (Throwable t) {
-                            }
-                        }
-                    });
-                }
-                if (pct != null) {
-                    a.runOnUiThread(new Runnable() {
-                        public void run() {
-                            try {
-                                pct.setText(s);
-                            } catch (Throwable t) {
-                            }
-                        }
-                    });
-                }
+                p.on(read, total);
             }
         }
         fos.flush();
         fos.close();
         in.close();
         c.disconnect();
-        if (known && pct != null) {
-            a.runOnUiThread(new Runnable() {
-                public void run() {
-                    try {
-                        pct.setText(iso("100%"));
-                    } catch (Throwable t) {
-                    }
-                }
-            });
+        if (p != null && total > 0L) {
+            p.on(read, total);
         }
         return 200;
     }

@@ -60,6 +60,57 @@ public final class UpdateRow {
                     start(a, status, last, btn);
                 }
             });
+            /* الصف بيتابع التنزيل اللي في الخلفية من غير ما يطلب حاجة: النسبة، وبعدها زرار تثبيت */
+            final Runnable tick = new Runnable() {
+                public void run() {
+                    try {
+                        if (a.isFinishing()) {
+                            return;
+                        }
+                        if (!Install.isRunning() && Prefetch.isRunning()) {
+                            String line = Prefetch.progressLine();
+                            if (line.length() > 0) {
+                                status.setText(line);
+                            }
+                            int p = Prefetch.progressPct();
+                            if (bar != null) {
+                                bar.setVisibility(View.VISIBLE);
+                                if (p >= 0) {
+                                    bar.setIndeterminate(false);
+                                    bar.setProgress(p);
+                                } else {
+                                    bar.setIndeterminate(true);
+                                }
+                            }
+                            if (pct != null) {
+                                String d = Prefetch.progressDetail();
+                                if (d.length() > 0) {
+                                    pct.setText(d);
+                                    pct.setVisibility(View.VISIBLE);
+                                }
+                            }
+                            btn.setText("بيتحمّل…");
+                            btn.setEnabled(false);
+                        } else if (!Install.isRunning() && pending != null && Prefetch.readyFor(a, pendingMd5)) {
+                            status.setText("التحديث جاهز للتثبيت: " + pending);
+                            btn.setText("تثبيت " + pending);
+                            btn.setEnabled(true);
+                            if (bar != null) {
+                                bar.setVisibility(View.GONE);
+                            }
+                            if (pct != null) {
+                                pct.setVisibility(View.GONE);
+                            }
+                        }
+                    } catch (Throwable t) {
+                    }
+                    try {
+                        btn.postDelayed(this, 800L);
+                    } catch (Throwable t) {
+                    }
+                }
+            };
+            btn.postDelayed(tick, 800L);
         } catch (Throwable t) {
         }
     }
@@ -202,6 +253,13 @@ public final class UpdateRow {
                         r = null;
                     }
                     final boolean hasNew = r != null && r.state == 1;
+                    if (hasNew) {
+                        /* التطبيق اتفتح وفيه نسخة أحدث: ننزّلها في الخلفية بهدوء */
+                        try {
+                            Prefetch.start(a, r.apk, r.apkAlt, r.md5);
+                        } catch (Throwable t) {
+                        }
+                    }
                     try {
                         SharedPreferences.Editor e = prefs(a).edit();
                         e.putBoolean("upd_new", hasNew);
@@ -271,7 +329,11 @@ public final class UpdateRow {
                                 pendingAlt = f.apkAlt;
                                 pendingMd5 = f.md5;
                                 status.setText("يوجد إصدار أحدث: " + f.versionName + " (" + f.tag + ")");
-                                btn.setText("تثبيت " + f.tag);
+                                boolean hot = Prefetch.readyFor(a, f.md5);
+                                btn.setText(hot ? "تثبيت " + f.tag : "تنزيل " + f.tag);
+                                if (!hot) {
+                                    Prefetch.start(a, f.apk, f.apkAlt, f.md5);
+                                }
                                 SharedPreferences.Editor e = prefs(a).edit();
                                 e.putLong(KEY_OK, System.currentTimeMillis());
                                 e.putBoolean("upd_new", true);
