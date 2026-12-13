@@ -263,3 +263,10 @@ new uid, and restart into the chat list so nothing keeps running as the previous
 Not done yet, and not claimed: the notification tag does not carry the account, the worker does not
 send the receiving uid in the payload, and there is no test yet for a removal deleting exactly one
 slot's token. The existing dedupe tests (4/4 and 7/7) still pass unchanged.
+
+## v141 self-review
+- قرأت مسار الشيل كله مقابل قواعد RTDB الحيّة: `pushTokens/$uid` بيتكتب بـ `auth.uid === $uid`، فالكتابة بتوكن حساب تاني بترجع رفض.
+- لقيت عيبين واتصلحوا: التبديل كان بيسجّل بالتوكن المخزّن (بيموت بعد ساعة)، والشيل كان بيمسح بتوكن الحساب التاني (بيترفض بصمت فالتوكن يفضل شغال).
+- التاج: الحساب بيوصل من `acct` في البوش، والوسم بيرجع لشكله القديم لو مفيش حساب، فالسلوك الحالي ما اتغيرش.
+- الاختبارات: 14/14 سلوتات، 9/9 مسار الشيل، 7/7 تاجات بالحساب، 7/7 و4/4 الديدوب القديمة.
+- ناقص: تشغيل الشيل الحيّ بحسابين مؤقتين، ولقطات من نسخة شغالة.

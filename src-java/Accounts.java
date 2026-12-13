@@ -225,15 +225,37 @@ public final class Accounts {
         }
     }
 
+    /* نفس مفتاح PushService.save بالحرف: android_ + آخر 24 حرف من التوكن، منقّى */
+    static String tokenKeyFor(String token) {
+        if (token == null) {
+            return "";
+        }
+        String tail = token.length() > 24 ? token.substring(token.length() - 24) : token;
+        return "android_" + tail.replaceAll("[^A-Za-z0-9_-]", "");
+    }
+
+    static String tokenPathFor(String uid, String token) {
+        if (uid == null || uid.length() == 0) {
+            return "";
+        }
+        String key = tokenKeyFor(token);
+        if (key.length() <= 8) {
+            return "";
+        }
+        return "pushTokens/" + uid + "/" + key;
+    }
+
     private static void writeToken(String uid, String idToken, String token) {
         try {
-            String tail = token.length() > 24 ? token.substring(token.length() - 24) : token;
-            String key = "android_" + tail.replaceAll("[^A-Za-z0-9_-]", "");
+            String path = tokenPathFor(uid, token);
+            if (path.length() == 0) {
+                return;
+            }
             JSONObject o = new JSONObject();
             o.put("token", token);
             o.put("platform", "android");
             o.put("at", System.currentTimeMillis());
-            put(RTDB + "pushTokens/" + uid + "/" + key, o.toString(), idToken);
+            put(RTDB + path, o.toString(), idToken);
         } catch (Throwable t) {
         }
     }
@@ -250,10 +272,11 @@ public final class Accounts {
                             if (t == null || !t.isSuccessful() || t.getResult() == null) {
                                 return;
                             }
-                            String tok = t.getResult();
-                            String tail = tok.length() > 24 ? tok.substring(tok.length() - 24) : tok;
-                            String key = "android_" + tail.replaceAll("[^A-Za-z0-9_-]", "");
-                            put(RTDB + "pushTokens/" + uid + "/" + key, "null", idToken);
+                            String path = tokenPathFor(uid, t.getResult());
+                            if (path.length() == 0) {
+                                return;
+                            }
+                            put(RTDB + path, "null", idToken);
                         } catch (Throwable ignored) {
                         }
                     }
@@ -408,16 +431,30 @@ public final class Accounts {
         s.save(sess);
         store(act).edit().putString(ACTIVE, target.optString("uid", "")).apply();
         /* التوكن بيتسجل للحسابين، فاللي مش نشط برضه بيوصله إشعار */
-        registerToken(act, target.optString("uid", ""), sess == null ? "" : target.optString("idToken", ""));
+        registerToken(act, target.optString("uid", ""), sess.getIdToken());
         restart(act);
     }
 
     private static void remove(Activity act, Store s, JSONObject o) {
-        int i = slotOf(act, o.optString("uid", ""));
+        String uid = o.optString("uid", "");
+        int i = slotOf(act, uid);
         if (i >= 0) {
             putSlot(act, i, null);
         }
-        removeToken(o.optString("uid", ""), o.optString("idToken", ""));
+        /* التوكن بيتشال بتوكن الحساب اللي بيتشال هو: القواعد بتسمح للحساب بمسارحه بس،
+           والتوكن المخزّن في السلوت بيموت بعد ساعة، فبنجيب واحد جديد بتوكن التجديد */
+        String tok = o.optString("idToken", "");
+        try {
+            Fb.Sess sess = Fb.INSTANCE.refresh(o.optString("refreshToken", ""));
+            if (sess != null && sess.getIdToken() != null && sess.getIdToken().length() > 0) {
+                tok = sess.getIdToken();
+            }
+        } catch (Throwable t) {
+        }
+        /* لو اللي بيتشال هو الحساب الشغال، التوكن لسه مستخدم: ده مسار الخروج مش مسار الشيل */
+        if (uid.length() > 0 && !uid.equals(s.getUid())) {
+            removeToken(uid, tok);
+        }
         toast(act, "اتشال الحساب التاني");
     }
 

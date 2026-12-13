@@ -6,10 +6,81 @@ import android.service.notification.StatusBarNotification;
 
 public final class NotifyTags {
     private static long seq = 0;
+    /* الإشعار بتاع أنهي حساب: بيتحدد من البوش (acct) قبل ما نبني الوسم،
+       عشان إشعار حساب ما يستبدلش إشعار الحساب التاني لنفس المحادثة */
+    private static final ThreadLocal<String> ACCOUNT = new ThreadLocal<String>();
+
+    public static void setAccount(String uid) {
+        try {
+            if (uid == null || uid.length() == 0) {
+                ACCOUNT.remove();
+            } else {
+                ACCOUNT.set(uid);
+            }
+        } catch (Throwable t) {
+        }
+    }
+
+    public static void clearAccount() {
+        try {
+            ACCOUNT.remove();
+        } catch (Throwable t) {
+        }
+    }
+
+    static String withAccount(String tag) {
+        String a = ACCOUNT.get();
+        if (a == null || a.length() == 0) {
+            return tag;
+        }
+        return "a" + a + "|" + tag;
+    }
+
+
+    /** نفس الرسالة لازم تطلع نفس الوسم، مهما اتبعتت مرتين (توكنين أو بوش + فحص). */
+    public static synchronized String makeFor(android.app.Notification n, String chatId) {
+        try {
+            if (n == null) {
+                return make(chatId);
+            }
+            String id = identity(n);
+            if (id.length() == 0) {
+                return make(chatId);
+            }
+            return withAccount("c" + chatId + "#" + id);
+        } catch (Throwable t) {
+            return make(chatId);
+        }
+    }
+
+    private static String identity(android.app.Notification n) {
+        try {
+            android.os.Bundle e = n.extras;
+            if (e == null) {
+                return "";
+            }
+            CharSequence title = e.getCharSequence(android.app.Notification.EXTRA_TITLE);
+            CharSequence text = e.getCharSequence(android.app.Notification.EXTRA_TEXT);
+            String body = String.valueOf(text == null ? "" : text) + "\u0000" + String.valueOf(title == null ? "" : title);
+            if (body.length() <= 1) {
+                return "";
+            }
+            long when = n.when;
+            if (when <= 0L) {
+                when = System.currentTimeMillis();
+            }
+            /* دقيقتين: نفس الرسالة اللي بتوصل مرتين بتقع في نفس النافذة، ورسالتين
+               مختلفين بنفس النص بعد دقيقتين بيفضلوا إشعارين. */
+            long bucket = when / 120000L;
+            return Integer.toHexString(body.hashCode()) + "-" + bucket;
+        } catch (Throwable t) {
+            return "";
+        }
+    }
 
     public static synchronized String make(String chatId) {
         seq++;
-        return "c" + chatId + "#" + System.currentTimeMillis() + "-" + seq;
+        return withAccount("c" + chatId + "#" + System.currentTimeMillis() + "-" + seq);
     }
 
     public static void clear(NotificationManager nm, String chatId) {

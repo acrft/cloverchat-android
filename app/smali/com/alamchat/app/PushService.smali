@@ -623,6 +623,17 @@
     # delivered means this phone received it: stamp it now, not when the chat is opened
     invoke-static {v6, v11, v1}, Lcom/alamchat/app/Delivered;->mark(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
 
+    # الحساب اللي وصل له الإشعار: بيحدد وسم الإشعار عشان حساب ما يستبدلش التاني
+    const-string v3, "acct"
+
+    invoke-interface {v0, v3}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v3
+
+    check-cast v3, Ljava/lang/String;
+
+    invoke-static {v3}, Lcom/alamchat/app/NotifyTags;->setAccount(Ljava/lang/String;)V
+
     invoke-virtual/range {p1 .. p1}, Lcom/google/firebase/messaging/RemoteMessage;->getNotification()Lcom/google/firebase/messaging/RemoteMessage$Notification;
 
     move-result-object v3
