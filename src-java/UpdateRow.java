@@ -444,40 +444,45 @@ public final class UpdateRow {
         }
     }
 
-    /** GitHub first, the site manifest as fallback. Says which step failed. */
+    /** الموقع الأول: نسخة الCDN بنفس الmd5، ولو نسخة GitHub أحدث نروح للريليس. */
     static Result fetch(int installed) {
-        String ghErr = "";
-        Result r = null;
-        try {
-            r = fromGithub(installed);
-        } catch (Throwable t) {
-            ghErr = shortErr(t);
-        }
-        if (r != null) {
-            return r;
-        }
-        if (ghErr.length() == 0) {
-            ghErr = "رد " + ghCode;
-        }
         Result s = null;
+        String siteErr = "";
         try {
             s = fromSite(installed);
         } catch (Throwable t) {
-            r = new Result();
-            r.state = 2;
-            r.detail = "GitHub: " + ghErr + " / الموقع: " + shortErr(t);
-            return r;
+            siteErr = shortErr(t);
         }
-        if (s == null) {
-            r = new Result();
-            r.state = 2;
-            r.detail = "GitHub: " + ghErr + " / الموقع: مفيش رد";
-            return r;
+        boolean siteOk = s != null && s.state <= 1 && s.version > 0;
+        Result g = null;
+        String ghErr = "";
+        try {
+            g = fromGithub(installed);
+        } catch (Throwable t) {
+            ghErr = shortErr(t);
         }
-        if (s.state >= 2) {
-            s.detail = "GitHub: " + ghErr + " / الموقع: رد " + s.code;
+        if (ghErr.length() == 0 && g == null) {
+            ghErr = "رد " + ghCode;
         }
-        return s;
+        boolean ghOk = g != null && g.state <= 1 && g.version > 0;
+        /* نفس النسخة؟ الموقع بيكسب: الCDN أسرع من أصل الريليس */
+        if (siteOk && (!ghOk || s.version >= g.version)) {
+            return s;
+        }
+        if (ghOk) {
+            if (g.detail.length() == 0 && siteErr.length() > 0) {
+                g.detail = "الموقع: " + siteErr;
+            }
+            return g;
+        }
+        if (siteOk) {
+            return s;
+        }
+        Result r = new Result();
+        r.state = 2;
+        String why = siteErr.length() > 0 ? siteErr : (s == null ? "مفيش رد" : "رد " + s.code);
+        r.detail = "الموقع: " + why + " / GitHub: " + ghErr;
+        return r;
     }
 
     static String shortErr(Throwable t) {

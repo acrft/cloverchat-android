@@ -189,7 +189,7 @@ public final class Install {
         conn = c;
         InputStream in = c.getInputStream();
         FileOutputStream fos = new FileOutputStream(out);
-        byte[] buf = new byte[8192];
+        byte[] buf = new byte[65536];
         int n;
         long read = 0L;
         int lastPct = -1;
