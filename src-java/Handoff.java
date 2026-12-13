@@ -38,7 +38,7 @@ public final class Handoff {
         try {
             String custom = redeem(nonce);
             if (custom == null || custom.length() == 0) {
-                fail(act, "الرابط ده انتهت صلاحيته. افتح الموقع وسجّل الدخول تاني");
+                fail(act, "الرابط ده مش صالح خلاص — افتح الموقع وسجّل الدخول تاني");
                 return;
             }
             Fb.Sess sess = Fb.INSTANCE.signInCustomToken(custom);

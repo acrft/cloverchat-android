@@ -461,14 +461,18 @@ public final class Accounts {
                 }), rowParams(act));
                 addedDivider = true;
             }
-            if (addedDivider) {
-                box.addView(divider(act), dividerParams(act));
-            }
-            box.addView(addRow(act, new View.OnClickListener() {
-                public void onClick(View v) {
-                    addSecond(act, s);
+            /* حسابين خلاص: صف الإضافة بيتشال من الشيت، مفيش صف مقفول ولا شرح */
+            boolean roomForMore = o == null;
+            if (roomForMore) {
+                if (addedDivider) {
+                    box.addView(divider(act), dividerParams(act));
                 }
-            }), rowParams(act));
+                box.addView(addRow(act, new View.OnClickListener() {
+                    public void onClick(View v) {
+                        addSecond(act, s);
+                    }
+                }), rowParams(act));
+            }
 
             root.addView(box, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -690,7 +694,7 @@ public final class Accounts {
             sess = null;
         }
         if (sess == null) {
-            toast(act, "الحساب المحفوظ انتهت صلاحيته. سجّل الدخول تاني");
+            toast(act, "الحساب ده محتاج تسجيل دخول تاني");
             return;
         }
         int from = slotOf(act, cur.optString("uid", ""));
