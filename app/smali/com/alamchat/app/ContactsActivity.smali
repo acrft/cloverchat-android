@@ -893,46 +893,7 @@
     invoke-static {p3, p4}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
 
     .line 190
-    new-instance p4, Landroid/content/Intent;
-
-    move-object v0, p0
-
-    check-cast v0, Landroid/content/Context;
-
-    const-class v1, Lcom/alamchat/app/ChatActivity;
-
-    invoke-direct {p4, v0, v1}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
-
-    const-string v0, "mode"
-
-    const-string v1, "dm"
-
-    .line 191
-    invoke-virtual {p4, v0, v1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
-
-    const-string v0, "peerUid"
-
-    .line 192
-    invoke-virtual {p4, v0, p1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
-
-    const-string p1, "peerName"
-
-    .line 193
-    invoke-virtual {p4, p1, p2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
-
-    const-string p1, "photo"
-
-    .line 194
-    invoke-virtual {p3, p1}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object p1
-
-    const-string p2, "peerPhoto"
-
-    invoke-virtual {p4, p2, p1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
-
-    .line 195
-    invoke-virtual {p0, p4}, Lcom/alamchat/app/ContactsActivity;->startActivity(Landroid/content/Intent;)V
+    invoke-static {p0, p1, p2, p3}, Lcom/alamchat/app/PeerOpen;->open(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;Lorg/json/JSONObject;)V
 
     return-void
 .end method

@@ -1,3 +1,10 @@
+## v188 (4.68) — 13 Dec 2026 — contacts open the same thread as the chat list
+- Database read settled the key: chats/<cid>/messages with cid = sorted(uidA,uidB).join("_"), userChats/<uid>/<cid> = {last,time,with:<peerUid>}, and usernames/<handle> = the account uid. usernames/shura_ = T3WsK34..., usernames/manso = PLnGWUJo..., and those uids are exactly the ones in the chat keys.
+- So the chat list opens with the peer uid it reads from "with". The contacts row passed the contact record's own uid, which can be empty or stale, and then cid(myUid,"") is a thread nobody wrote to: an empty conversation for every contact.
+- PeerOpen.open(Activity, uid, name, profile): uses the record uid when it is there, otherwise reads usernames/<handle> with the signed-in idToken off the main thread and opens with that. If the lookup returns nothing it opens with an empty peerUid, so a person you never messaged still gets a working empty thread and the composer.
+- ContactsActivity's row click is now a single invoke to PeerOpen.open; the intent building is gone from the lambda.
+- Nothing else changed: no launch-path file touched, no what's-new change.
+- Not verified: no device run.
 ## v187 (4.67) — 13 Dec 2026
 - ProfileActivity is the exact v179 file again (Accounts.wire back in onCreate, ProfileHide deleted from the tree and the dex).
 - Notifications: the switch asks for POST_NOTIFICATIONS on Android 13+ when it is turned on; a deny puts the switch back off (suppressSwitch stops the loop) and the off-row appears. The off-row is notifyState, styled as a tappable pill, visible only when notifications are actually off, tapping opens this app's notification settings (ACTION_APP_NOTIFICATION_SETTINGS, with ACTION_APPLICATION_DETAILS_SETTINGS as the resolve-checked fallback). Refreshed in onResume.
