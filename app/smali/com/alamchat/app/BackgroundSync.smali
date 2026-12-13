@@ -500,11 +500,11 @@
 
     move-result-wide v0
 
-    const-wide/32 v4, 0xdbba0
+    const-wide/32 v4, 0x36ee80
 
     add-long/2addr v4, v0
 
-    const-wide/32 v6, 0xdbba0
+    const-wide/32 v6, 0x36ee80
 
     .line 31
     invoke-static {p1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V

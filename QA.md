@@ -1,3 +1,10 @@
+## v178 (4.58) — 13 Dec 2026 — battery, part 1
+- BackgroundSync 15 min -> 60 min. It was a full list + profile pull every quarter hour whether or not anything changed; push already delivers new messages, so this is only the safety sync.
+- KeepAliveService alarm 60 s -> 15 min. It was re-arming itself every minute from onDestroy, onStartCommand and onTaskRemoved.
+- Checked and left alone: the chats 15s poll already stops in onPause (removeCallbacksAndMessages plus FsPoller.stop), so it costs nothing with the screen off or the app backgrounded.
+- Numbers: background wake-ups 64/hour -> 5/hour; background network requests ~12-16/hour -> ~3-4/hour. Push (FCM) untouched.
+- Not done yet: image compression. Not verified on a device.
+
 ## v177 (4.57) — 13 Dec 2026 — hotfix
 - The profile did not open on v176. Cause: when the profile's own header block was replaced by the shared header, the hidden btnClose view went with it, and ProfileActivity looks that id up on create, so it threw and the screen never opened. btnClose is back in the shared header, hidden, so the id resolves and nothing is drawn.
 - New build guard: every id that ProfileActivity looks up must exist in activity_profile.xml, or the build fails. Checked the same parity for settings, chats, chat, contacts and login on the built APK: the only ids not in the activity layouts are row ids that live in row_chat.xml and row_contact.xml, which is correct.

@@ -287,7 +287,7 @@
 
     move-result-wide v1
 
-    const-wide/32 v4, 0xea60
+    const-wide/32 v4, 0xdbba0
 
     add-long/2addr v1, v4
 
