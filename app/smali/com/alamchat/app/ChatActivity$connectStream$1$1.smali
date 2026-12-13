@@ -81,6 +81,9 @@
 .method public final invoke()V
     .locals 3
 
+    # فشل قراءة الـpoll مايتكلمش: الشاشة نفسها بتوريك اللي وصل
+    return-void
+
     .line 231
     iget-object v0, p0, Lcom/alamchat/app/ChatActivity$connectStream$1$1;->this$0:Lcom/alamchat/app/ChatActivity;
 

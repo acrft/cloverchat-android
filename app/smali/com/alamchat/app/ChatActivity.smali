@@ -7445,6 +7445,9 @@
 .method protected onCreate(Landroid/os/Bundle;)V
     .locals 11
 
+    # نبذة صاحب المحادثة تحت اسمه في الهيدر
+    invoke-static {p0}, Lcom/alamchat/app/BioLine;->fill(Landroid/app/Activity;)V
+
     const-string v0, "store"
 
     .line 84
