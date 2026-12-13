@@ -41,15 +41,31 @@ public final class ChatRows {
 
     /** ينفع أبدأ القايمة من الذاكرة؟ بس لو الذاكرة بتاعة نفس الحساب الشغال */
     public static synchronized boolean maySeed(String liveUid) {
-        return mem != null && liveUid != null && liveUid.length() > 0 && liveUid.equals(memUid);
-    }
-
-    /** الصفوف دي لسه بتاعة الحساب الشغال؟ */
-    public static boolean sameAccount(String rowsUid, int rowsGen, String liveUid) {
-        if (rowsGen != gen()) {
+        if (mem == null) {
             return false;
         }
-        return rowsUid != null && rowsUid.length() > 0 && rowsUid.equals(liveUid);
+        if (liveUid == null || liveUid.length() == 0) {
+            return true;
+        }
+        return liveUid.equals(memUid);
+    }
+
+    /**
+     * الصفوف دي لسه بتاعة الحساب الشغال؟
+     * الuid اللي مش معروف (فاضي أو null) مش اختلاف: بنستنى بدل ما نرفض.
+     * الرفض بس لما نبقى عارفين إن ده حساب تاني، أو لما الجيل يتحرك بعد ما الصفوف اتقرت.
+     */
+    public static boolean sameAccount(String rowsUid, int rowsGen, String liveUid) {
+        if (rowsGen > 0 && rowsGen != gen()) {
+            return false;
+        }
+        if (rowsUid == null || rowsUid.length() == 0) {
+            return true;
+        }
+        if (liveUid == null || liveUid.length() == 0) {
+            return true;
+        }
+        return rowsUid.equals(liveUid);
     }
 
     /** ملف قايمة الشاتس لحساب واحد بس؛ الثريدز والبروفايلات بتفضل مكانها */

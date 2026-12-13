@@ -83,3 +83,8 @@ The v154 onCreate insert used `v0`, which already held the Activity
 Writing a String into it makes the verifier reject the whole class, so the app crashed on open.
 
 `onCreate` is now `.locals 5` and the insert uses `v4`; `v0` keeps the Activity.
+
+## v156 change to the renderList guard
+
+The stale branch no longer clears the list or touches the progress bar; it returns.
+A guard that cannot prove the rows are foreign must not be able to blank a list.
