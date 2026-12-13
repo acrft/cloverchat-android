@@ -909,6 +909,49 @@ public final class Accounts {
         }
     }
 
+
+    /** بعد التبديل: بنطبع الuid وهل قراءة واحدة بتنجح بالتوكن الجديد */
+    static void probe(final Activity act, final String uid) {
+        try {
+            new Thread(new Runnable() {
+                public void run() {
+                    String token = "";
+                    boolean signedIn = false;
+                    try {
+                        Store s = Store.Companion.get(act);
+                        token = s.token();
+                        signedIn = s.signedIn();
+                    } catch (Throwable t) {
+                    }
+                    boolean ok = false;
+                    String why = "";
+                    try {
+                        String body = Rtdb.INSTANCE.get("users/" + uid + "/name", token, "");
+                        ok = body != null && body.length() > 0;
+                    } catch (Throwable t) {
+                        why = " " + t.getClass().getSimpleName();
+                    }
+                    final String msg = "uid=" + (uid.length() > 0 ? uid.substring(0, Math.min(6, uid.length())) : "-")
+                            + " · داخل=" + (signedIn ? "أيوه" : "لأ")
+                            + " · توكن=" + (token.length() > 0 ? "موجود" : "فاضي")
+                            + " · قراءة=" + (ok ? "تمام" : "فشلت") + why;
+                    try {
+                        act.runOnUiThread(new Runnable() {
+                            public void run() {
+                                try {
+                                    UiKt.toast(act, msg);
+                                } catch (Throwable t) {
+                                }
+                            }
+                        });
+                    } catch (Throwable t) {
+                    }
+                }
+            }).start();
+        } catch (Throwable t) {
+        }
+    }
+
     private static void swap(final Activity act, final Store s, final JSONObject target) {
         try {
             if (s != null && target != null && s.getUid() != null
@@ -955,6 +998,8 @@ public final class Accounts {
                                ما يبذرش صفوف الحساب القديم ويقراش شاتاته بالتوكن الجديد */
                             Rows.clearMem();
                             s.save(use);
+                            /* دليل التبديل: الuid اللي الجلسة بقت عليه، وهل قراءة واحدة بتنجح بعده */
+                            probe(act, target.optString("uid", ""));
                             /* كاش الحساب الجديد قبل الـrecreate: أول frame فيه صفوفه */
                             Rows.preload(act, target.optString("uid", ""));
                             store(act).edit().putString(ACTIVE, target.optString("uid", "")).apply();
