@@ -4106,17 +4106,17 @@
 
     move-result v0
 
-    if-eqz v0, :sig_ok
+    if-eqz v0, :cond_0
 
     const/4 v0, 0x0
 
     iput-object v0, p0, Lcom/alamchat/app/ChatsActivity;->lastSignature:Ljava/lang/String;
 
-    :sig_ok
     .line 458
+    :cond_0
     iget-object v0, p0, Lcom/alamchat/app/ChatsActivity;->globalSnapshot:Lkotlin/Pair;
 
-    if-nez v0, :cond_0
+    if-nez v0, :cond_1
 
     move-object v0, p0
 
@@ -4126,7 +4126,7 @@
 
     iget-object v0, p0, Lcom/alamchat/app/ChatsActivity;->globalSnapshot:Lkotlin/Pair;
 
-    if-nez v0, :cond_0
+    if-nez v0, :cond_1
 
     new-instance v0, Lkotlin/Pair;
 
@@ -4141,7 +4141,7 @@
     invoke-direct {v0, v1, v2}, Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
 
     .line 459
-    :cond_0
+    :cond_1
     invoke-direct {p0, v0}, Lcom/alamchat/app/ChatsActivity;->buildSignature(Lkotlin/Pair;)Ljava/lang/String;
 
     move-result-object v1
@@ -4153,12 +4153,12 @@
 
     move-result v2
 
-    if-eqz v2, :cond_1
+    if-eqz v2, :cond_2
 
     return-void
 
     .line 461
-    :cond_1
+    :cond_2
     iput-object v1, p0, Lcom/alamchat/app/ChatsActivity;->lastSignature:Ljava/lang/String;
 
     .line 462
@@ -4169,20 +4169,6 @@
 
     const/4 v2, 0x0
 
-    if-nez v1, :cond_2
-
-    const-string v1, "listChats"
-
-    invoke-static {v1}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
-
-    move-object v1, v2
-
-    :cond_2
-    invoke-virtual {v1}, Landroid/widget/LinearLayout;->removeAllViews()V
-
-    .line 464
-    iget-object v1, p0, Lcom/alamchat/app/ChatsActivity;->listChats:Landroid/widget/LinearLayout;
-
     if-nez v1, :cond_3
 
     const-string v1, "listChats"
@@ -4192,6 +4178,20 @@
     move-object v1, v2
 
     :cond_3
+    invoke-virtual {v1}, Landroid/widget/LinearLayout;->removeAllViews()V
+
+    .line 464
+    iget-object v1, p0, Lcom/alamchat/app/ChatsActivity;->listChats:Landroid/widget/LinearLayout;
+
+    if-nez v1, :cond_4
+
+    const-string v1, "listChats"
+
+    invoke-static {v1}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
+
+    move-object v1, v2
+
+    :cond_4
     const-string v4, "Clover AI"
 
     const-string v5, "\u0645\u0633\u0627\u0639\u062f\u0643 \u0627\u0644\u0630\u0643\u064a"
@@ -4265,7 +4265,7 @@
     .line 473
     iget-object v1, p0, Lcom/alamchat/app/ChatsActivity;->listChats:Landroid/widget/LinearLayout;
 
-    if-nez v1, :cond_4
+    if-nez v1, :cond_5
 
     const-string v1, "listChats"
 
@@ -4273,7 +4273,7 @@
 
     move-object v1, v2
 
-    :cond_4
+    :cond_5
     invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
     const-string v1, "chat"
@@ -4326,7 +4326,7 @@
 
     move-result-object v0
 
-    :cond_5
+    :cond_6
     :goto_0
     invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
 
@@ -4334,7 +4334,7 @@
 
     const/4 v3, 0x0
 
-    if-eqz v1, :cond_a
+    if-eqz v1, :cond_b
 
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -4374,16 +4374,16 @@
 
     move-result v6
 
-    if-nez v6, :cond_6
+    if-nez v6, :cond_7
 
     const/4 v3, 0x1
 
-    :cond_6
-    if-nez v3, :cond_5
+    :cond_7
+    if-nez v3, :cond_6
 
     iget-object v3, p0, Lcom/alamchat/app/ChatsActivity;->store:Lcom/alamchat/app/Store;
 
-    if-nez v3, :cond_7
+    if-nez v3, :cond_8
 
     const-string v3, "store"
 
@@ -4391,7 +4391,7 @@
 
     move-object v3, v2
 
-    :cond_7
+    :cond_8
     invoke-virtual {v3}, Lcom/alamchat/app/Store;->getUid()Ljava/lang/String;
 
     move-result-object v3
@@ -4400,15 +4400,15 @@
 
     move-result v3
 
-    if-eqz v3, :cond_8
+    if-eqz v3, :cond_9
 
     goto :goto_0
 
     .line 479
-    :cond_8
+    :cond_9
     iget-object v3, p0, Lcom/alamchat/app/ChatsActivity;->listChats:Landroid/widget/LinearLayout;
 
-    if-nez v3, :cond_9
+    if-nez v3, :cond_a
 
     const-string v3, "listChats"
 
@@ -4416,7 +4416,7 @@
 
     move-object v3, v2
 
-    :cond_9
+    :cond_a
     invoke-static {v4}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
 
     invoke-static {v1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
@@ -4430,10 +4430,10 @@
     goto :goto_0
 
     .line 481
-    :cond_a
+    :cond_b
     iget-object v0, p0, Lcom/alamchat/app/ChatsActivity;->emptyState:Landroid/widget/TextView;
 
-    if-nez v0, :cond_b
+    if-nez v0, :cond_c
 
     const-string v0, "emptyState"
 
@@ -4441,7 +4441,7 @@
 
     goto :goto_1
 
-    :cond_b
+    :cond_c
     move-object v2, v0
 
     :goto_1
@@ -4904,28 +4904,28 @@
     .line 337
     iget-object v1, p0, Lcom/alamchat/app/ChatsActivity;->store:Lcom/alamchat/app/Store;
 
-    if-nez v1, :mu_ok
+    if-nez v1, :cond_0
 
     const/4 v1, 0x0
 
-    goto :mu_done
+    goto :goto_0
 
-    :mu_ok
+    :cond_0
     invoke-virtual {v1}, Lcom/alamchat/app/Store;->getUid()Ljava/lang/String;
 
     move-result-object v1
 
-    :mu_done
+    :goto_0
     invoke-static {v1}, Lcom/alamchat/app/Rows;->forUid(Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object v0
 
-    if-nez v0, :cond_0
+    if-nez v0, :cond_1
 
     return-void
 
     .line 338
-    :cond_0
+    :cond_1
     iget-object v1, p0, Lcom/alamchat/app/ChatsActivity;->chats:Ljava/util/LinkedHashMap;
 
     monitor-enter v1
@@ -4937,15 +4937,15 @@
     move-result-object v2
 
     .line 340
-    :cond_1
-    :goto_0
+    :cond_2
+    :goto_1
     invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v3
 
     const/4 v4, 0x1
 
-    if-eqz v3, :cond_4
+    if-eqz v3, :cond_5
 
     .line 341
     invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
@@ -4959,11 +4959,11 @@
 
     move-result-object v5
 
-    if-nez v5, :cond_2
+    if-nez v5, :cond_3
 
-    goto :goto_0
+    goto :goto_1
 
-    :cond_2
+    :cond_3
     invoke-static {v5}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
 
     const-string v6, "with"
@@ -4983,15 +4983,15 @@
 
     move-result v6
 
-    if-lez v6, :cond_3
+    if-lez v6, :cond_4
 
-    goto :goto_1
+    goto :goto_2
 
-    :cond_3
+    :cond_4
     const/4 v4, 0x0
 
-    :goto_1
-    if-eqz v4, :cond_1
+    :goto_2
+    if-eqz v4, :cond_2
 
     iget-object v4, p0, Lcom/alamchat/app/ChatsActivity;->chats:Ljava/util/LinkedHashMap;
 
@@ -5001,10 +5001,10 @@
 
     invoke-interface {v4, v3, v5}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    goto :goto_0
+    goto :goto_1
 
     .line 345
-    :cond_4
+    :cond_5
     sget-object v0, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
@@ -5070,7 +5070,7 @@
 .method private final showWhatsNew()V
     .locals 6
 
-    const/16 v0, 0xb9
+    const/16 v0, 0xba
 
     :try_start_0
     const-string v1, "cloverchat_ui"
@@ -5141,7 +5141,7 @@
 .end method
 
 .method private final specialRow(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function0;)Landroid/view/View;
-    .locals 3
+    .locals 2
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -5160,22 +5160,6 @@
     invoke-direct {p0}, Lcom/alamchat/app/ChatsActivity;->takeRow()Landroid/view/View;
 
     move-result-object v0
-
-    const/4 v2, 0x0
-
-    if-eqz p3, :cond_tag_null
-
-    invoke-virtual {p3}, Ljava/lang/String;->length()I
-
-    move-result v1
-
-    if-nez v1, :cond_tag_done
-
-    :cond_tag_null
-
-    const/4 v2, 0x1
-
-    :cond_tag_done
 
     .line 532
     sget v1, Lcom/alamchat/app/R$id;->name:I
@@ -5291,22 +5275,20 @@
     check-cast p1, Landroid/widget/ImageView;
 
     .line 545
-    sget-object p2, Landroid/widget/ImageView$ScaleType;->FIT_CENTER:Landroid/widget/ImageView$ScaleType;
+    sget-object p2, Landroid/widget/ImageView$ScaleType;->CENTER_CROP:Landroid/widget/ImageView$ScaleType;
 
     invoke-virtual {p1, p2}, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
 
     .line 546
-    if-nez v2, :cond_mark_general
+    sget-object p2, Lcom/alamchat/app/Avatars;->INSTANCE:Lcom/alamchat/app/Avatars;
 
-    sget p2, Lcom/alamchat/app/R$drawable;->ic_mark_ai:I
+    invoke-static {p1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
 
-    goto :goto_mark
+    const-string p3, "https://cloverchat.github.io/assets/images/cloverchat.webp"
 
-    :cond_mark_general
-    sget p2, Lcom/alamchat/app/R$drawable;->ic_mark_general:I
+    sget p4, Lcom/alamchat/app/R$drawable;->ic_clover:I
 
-    :goto_mark
-    invoke-virtual {p1, p2}, Landroid/widget/ImageView;->setImageResource(I)V
+    invoke-virtual {p2, p1, p3, p4}, Lcom/alamchat/app/Avatars;->loadOr(Landroid/widget/ImageView;Ljava/lang/String;I)V
 
     .line 547
     new-instance p1, Lcom/alamchat/app/ChatsActivity$$ExternalSyntheticLambda14;

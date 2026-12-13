@@ -596,6 +596,9 @@
     .line 28
     invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
 
+    # تسجيل سبب التوقف قبل أي حاجة تانية، عشان أي كراش في الفتح يبان في إشعار
+    invoke-static {p0}, Lcom/alamchat/app/CrashReport;->install(Landroid/content/Context;)V
+
     .line 29
     sget-object p1, Lcom/alamchat/app/Store;->Companion:Lcom/alamchat/app/Store$Companion;
 

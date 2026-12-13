@@ -1,3 +1,10 @@
+## v186 (4.66) — 13 Dec 2026 — the launch crash, second attempt
+- The drawable-id theory is disproven: every R$drawable/R$id field and every raw 0x7f constant in both dexes resolves to an entry that exists in the built resource table (2113 references, 0 missing). ic_mark_ai is 0x7f04007b in the shipped table and that is what R$drawable holds.
+- specialRow is now the exact v179 body again (Avatars.loadOr + ic_clover fallback), verified byte-for-byte against the v179 smali, on the tree and again on the decoded v186. The two mark drawables stay in the APK unused.
+- New: CrashReport. It installs a default uncaught-exception handler as the first statement of LoginActivity.onCreate and posts a notification with the exception class, message and first six frames. That is the only way to see a stack trace from a device we do not have.
+- Kept: cancel + afterCancel row state, the once-per-run update check with the settings dot, meLine from the signed-in account, the single settings-tab listener, the v186 what's-new text.
+- ChatsActivity differs from v179 only by the removed settings listener and the what's-new string/threshold.
+- Not verified: no device run.
 ## v181 (4.61) — 13 Dec 2026
 - Clover AI and الشات العام rows draw their marks instead of loading an avatar: ic_mark_ai (dark green circle, light green sparkle with the small ring and plus from his reference) and ic_mark_general (same circle, chat bubble). specialRow no longer calls Avatars.loadOr and no longer carries the webp URL, so no stored or cached image can reach those two rows, and the recycled bitmap that was drawing over the AI row's text is gone.
 - Verified on the decoded APK: specialRow has zero loadOr calls and zero webp URLs, contains ic_mark_ai and ic_mark_general, both drawables are in the resource table.
