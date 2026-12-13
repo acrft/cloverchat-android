@@ -953,6 +953,8 @@ public final class Accounts {
                                ما يبذرش صفوف الحساب القديم ويقراش شاتاته بالتوكن الجديد */
                             Rows.clearMem();
                             s.save(use);
+                            /* كاش الحساب الجديد قبل الـrecreate: أول frame فيه صفوفه */
+                            Rows.preload(act, target.optString("uid", ""));
                             store(act).edit().putString(ACTIVE, target.optString("uid", "")).apply();
                             moveState(act, cur.optString("uid", ""), target.optString("uid", ""));
                             putSlot(act, from, cur);

@@ -405,3 +405,10 @@ slot's token. The existing dedupe tests (4/4 and 7/7) still pass unchanged.
 - الإصلاح: Rows.clearMem() بيتنده في swap قبل s.save(use)، فالذاكرة الساكنة بتتمسح ومفيش بذر لصفوف حساب تاني. + describeError بيرجع فاضي لأي خطأ أثناء نافذة التبديل بعد الرسالة الواحدة (والـtoast بيتجاهل النص الفاضي أصلاً، فيه isBlank check في UiKt).
 - اتأكدت من الـsmali المفكوك: describeError بقى take() ثم "لو النافذة شغالة ارجع فاضي" ثم الخطأ الحقيقي، وRows.clearMem موجودة في dex وبتتنادى من Accounts$12$1 (الـrunnable بتاع swap).
 - ما اتأكدش منه: إن الفيديو بقى نضيف على جهازه.
+
+## v163 self-review (loading state and instant rows after a switch)
+- إجابة السؤال الأول من الكود: الـlayout كان بيعرض emptyState افتراضياً (مفيش visibility attribute)، وrenderList كان بيوريها لما loadedOnce && chats.isEmpty(). وloadedOnce بيتحط في أول hydrate قبل ما أي بيانات توصل، فخلال التبديل الشاشة كانت بتقول "لسه مفيش محادثات" وهي لسه بتحمّل.
+- إجابة السؤال التاني: كاش الحساب الجديد كان بيتقرا بعد الـrecreate جوه onCreate (hydrate)، مش قبله، فأول frame مكانش فيه حاجة.
+- الإصلاح: Rows.preload(ctx, destUid) بعد s.save(use) وقبل restart، فالأكتيفيتي الجديد يبذر صفوف الحساب الجديد من الكاش فوراً. + emptyState بقى visibility="gone" في الـlayout، وListState.apply بتقرر: صفوف حقيقية / skeleton / "مفيش محادثات" بعد ما PollStat.getListOkAt() > 0 بس.
+- الـskeleton: ٦ صفوف بارتفاع ٦٢dp، دايرة ٣٦dp على اليمين، شريطين بألوان أسطح التطبيق، من غير أي مكتبة أنيميشن ومن غير شغل على الـmain thread زيادة عن بناء الـviews (بيتبني مرة واحدة لكل رسم).
+- ما اتأكدش منه: الشكل والسرعة على جهازه.
