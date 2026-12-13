@@ -346,3 +346,10 @@ slot's token. The existing dedupe tests (4/4 and 7/7) still pass unchanged.
 - Store.token على مسار القايمة: اتأكدت إنه أصلاً بره الـUI thread — connect() بيروح Flow.task، والـtokenProvider بيتنده جوه ثريد FsPoller (start$lambda$1). مفيش تغيير مطلوب.
 - نص الإشعار: contentText بقى «شغال في الخلفية لأداء أفضل»، والعنوان CloverChat زي ما هو. وصف القناة جملة تانية خالص («إشعار صامت…») فما اتلمسش، وأندرويد مش بيحدّث وصف قناة موجودة بعد إنشائها.
 - ما اتأكدش منه: إن أول frame فعلاً بيطلع من الكاش على جهاز حقيقي، وتوقيت أول poll بعد التبديل.
+
+## v154 self-review (foreign rows after a switch)
+- السبب اللي اتأكد من الكود: memChats (static) بيتنسخ في كل ChatsActivity جديد عن طريق seedFromMemory في onCreate قبل أول renderList، من غير أي ربط بحساب. والتبديل بيعمل recreate للأكتيفيتي في نفس العملية، فالنسخة الجديدة بتبدأ بصفوف الحساب القديم.
+- والأخطر: onPause بينده persistNow، وpersistNow بيكتب بالـuid اللي في الـprefs وقت الكتابة (الحساب الجديد) بينما الـmap لسه صفوف القديم، فملف filesDir/cache/<newUid>/chats.json كان بيتكتب بصفوف حساب تاني.
+- الحل: ChatRows فيها جيل بيتزود عند كل تبديل/خروج، والذاكرة الساكنة بتتخزن مع الـuid بتاعها. seedFromMemory مش بتنسخ غير لو الـuid مطابق. persistNow بيرفض يكتب (ذاكرة أو ملف) لو rowsUid/rowsGen مش مطابقين للحساب الشغال. renderList بيرفض يرسم صفوف مش بتاعة الحساب الشغال وبيسيب القايمة على حالة التحميل.
+- التبديل بيمسح chats.json للحساب الجديد بس (مش الثريدز ولا البروفايلات) عن طريق ChatRows.dropChatsFile، فملف اتسمم في v153 مش هيظهر.
+- ما اتأكدش منه: إن القايمة فعلاً بتفضل على حالة التحميل لحد أول رد على جهاز حقيقي؛ الاختبار هنا وحدة (ChatRowsTest 16/16).

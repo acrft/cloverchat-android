@@ -36,3 +36,42 @@ list. An empty cache is the same as no cache, so skipping the write loses nothin
 
 Helper: `src-java/ChatCache.java` (`noAnswer`), tested by `/tmp/harness/src/CacheGuardTest.java`
 (10 cases).
+
+# v154 smali patches (classes.dex)
+
+Four inserts and two new fields in ChatsActivity; nothing removed.
+
+## 1. Fields
+
+```
+.field private rowsGen:I
+.field private rowsUid:Ljava/lang/String;
+```
+
+## 2. onCreate: capture the account the rows belong to
+
+After `iput-object p1, ...->store`:
+
+```
+    invoke-virtual {p1}, Lcom/alamchat/app/Store;->getUid()Ljava/lang/String;
+    move-result-object v0
+    iput-object v0, p0, Lcom/alamchat/app/ChatsActivity;->rowsUid:Ljava/lang/String;
+    invoke-static {}, Lcom/alamchat/app/ChatRows;->gen()I
+    move-result v0
+    iput v0, p0, Lcom/alamchat/app/ChatsActivity;->rowsGen:I
+```
+
+## 3. seedFromMemory: seed only from this account's snapshot
+
+At method entry: `ChatRows.maySeed(rowsUid)`; if false, return without touching the map.
+
+## 4. persistNow: write nothing when the rows are not this account's
+
+Before `sput-object ...->memChats`: `ChatRows.sameAccount(rowsUid, rowsGen, liveUid)`; if false,
+return before both the memory snapshot and the cache write. If true, `ChatRows.remember(uid, node)`
+pairs the snapshot with its uid.
+
+## 5. renderList: render only rows of the signed-in account
+
+At method entry: `ChatRows.sameAccount(rowsUid, rowsGen, store.getUid())`; if false, clear the list,
+show the progress bar and return without rendering.
