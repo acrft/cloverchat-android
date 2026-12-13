@@ -385,3 +385,10 @@ slot's token. The existing dedupe tests (4/4 and 7/7) still pass unchanged.
 - classes2.dex مفيهوش ChatRows ولا Diag ولا Render، وفيه ChatCache زي 153. Accounts و Logout رجعوا لنسخة 153.
 - اللي فضل من 155/156: إصلاح الكراش (onCreate .locals 5 + v4) — وده موجود في ملف 153 المفكوك نفسه لأنه كان جزء من 155، فالتأكد إن الملف مطابق لـ153 معناه إن الكراش مش راجع.
 - ما اتأكدش منه: إن القايمة ظهرت على جهازه؛ ده اللي هيقوله هو.
+
+## v160 self-review (which of the three v158 changes stopped the paint)
+- السبب بالظبط: فحص الـthread. كتبته في v158 كـ`if-ne v0, v1, :ui_thread` حيث v0 = myLooper و v1 = getMainLooper، واللي بيتجمع كـ`if-ne ... :cond_0` والـ`:cond_0` هو مسار الرسم. `if-ne` بتقفز لما الاتنين مش متساويين، يعني على الـmain thread (متساويين) مكانش بيقفز: كان بينزل على فرع الـpost ويرجع. والـRunnable بيرجع ينادي renderList على الـmain thread، فيعمل post تاني… لوب post مالوش نهاية والرسم ما بيحصلش أبداً.
+- يعني الغلط في اتجاه المقارنة، مش في renderQueued ولا في إسقاط البصمة.
+- في v160: شلت فحص الـthread خالص (زي ما اتطلب)، وسبت تصفير renderQueued وإسقاط البصمة لما الـmap فيه صفوف وlistChats فاضي.
+- اتأكدت من الـsmali المفكوك من APK 160: مفيش Looper ولا Handler.post في الملف، والـprologue بيصفّر renderQueued وبيسأل Render.force ويسقط البصمة، وبعدها المسار الأصلي زي 153.
+- ما اتأكدش منه: إن الشاشة بترسم على جهازه من أول فتح.
