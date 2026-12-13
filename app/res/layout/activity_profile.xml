@@ -30,7 +30,7 @@
             <TextView android:textSize="13.0sp" android:textStyle="bold" android:textColor="#ffc4d8d3" android:gravity="start" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="18.0dip" android:layout_marginBottom="8.0dip" android:text="تلجرام" />
             <LinearLayout android:orientation="vertical" android:id="@id/phoneBox" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="7.0dip" />
             <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="16.0dip" android:layout_marginBottom="4.0dip">
-                <LinearLayout android:orientation="vertical" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0">
+                <LinearLayout android:visibility="gone" android:orientation="vertical" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0">
                     <TextView android:textSize="14.0sp" android:textStyle="bold" android:textColor="@color/ink" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="الإشعارات" />
                     <TextView android:textSize="11.0sp" android:textColor="@color/muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dip" android:text="إشعار لكل رسالة جديدة" />
                 </LinearLayout>
@@ -40,7 +40,7 @@
             <TextView android:textSize="11.0sp" android:textColor="@color/muted" android:visibility="gone" android:id="@id/pollState" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="6.0dip" android:text="" />
             <TextView android:textSize="11.0sp" android:textColor="@color/muted" android:visibility="gone" android:id="@id/serviceState" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="4.0dip" android:text="" />
             <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="16.0dip" android:layout_marginBottom="4.0dip">
-                <LinearLayout android:orientation="vertical" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0">
+                <LinearLayout android:visibility="gone" android:orientation="vertical" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0">
                     <TextView android:textSize="14.0sp" android:textStyle="bold" android:textColor="@color/ink" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تحديث التطبيق" />
                     <TextView android:textSize="11.0sp" android:textColor="@color/muted" android:id="@id/updVer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dip" android:text="" />
                     <TextView android:textSize="11.0sp" android:textColor="@color/muted" android:id="@id/updStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dip" android:text="" />
@@ -56,7 +56,7 @@
                 <ImageView android:layout_width="19.0dip" android:layout_height="19.0dip" android:src="@drawable/ic_contacts" android:contentDescription="@null" />
                 <TextView android:textSize="14.0sp" android:textStyle="bold" android:textColor="@color/accent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تبديل الحساب" android:layout_marginStart="12.0dip" />
             </LinearLayout>
-            <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/btnLogout" android:background="@drawable/btn_logout" android:focusable="true" android:clickable="true" android:layout_width="fill_parent" android:layout_height="55.0dip" android:layout_marginTop="7.0dip">
+            <LinearLayout android:visibility="gone" android:gravity="center" android:orientation="horizontal" android:id="@id/btnLogout" android:background="@drawable/btn_logout" android:focusable="true" android:clickable="true" android:layout_width="fill_parent" android:layout_height="55.0dip" android:layout_marginTop="7.0dip">
                 <ImageView android:layout_width="19.0dip" android:layout_height="19.0dip" android:src="@drawable/ic_logout" android:contentDescription="@null" />
                 <TextView android:textSize="14.0sp" android:textStyle="bold" android:textColor="#ffff9999" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تسجيل الخروج" android:layout_marginStart="12.0dip" />
             </LinearLayout>
