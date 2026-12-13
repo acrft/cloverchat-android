@@ -139,4 +139,5 @@
     <item type="id" name="navProfile" />
     <item type="id" name="navAvatar" />
     <item type="id" name="navProfileLabel" />
+    <item type="id" name="settingsBody" />
 </resources>

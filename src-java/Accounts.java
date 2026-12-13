@@ -39,7 +39,7 @@ public final class Accounts {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    private static JSONObject slot(Context c, int i) {
+    static JSONObject slot(Context c, int i) {
         try {
             String raw = store(c).getString(SLOT + i, "");
             if (raw == null || raw.length() == 0) {
@@ -578,7 +578,7 @@ public final class Accounts {
         sheet = null;
     }
 
-    private static void choose(final Activity act) {
+    static void choose(final Activity act) {
         try {
             final Store s = Store.Companion.get(act);
             final String me = s == null ? "" : s.getUid();

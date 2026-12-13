@@ -17,8 +17,9 @@ import java.util.HashMap;
  */
 public final class Nav {
 
-    private static final int ACTIVE = 0xff4da3ff;
-    private static final int IDLE = 0xffd5dee8;
+    /* نفس أخضر التطبيق (لون التاب النشط) ونفس رمادي التطبيق — مفيش أزرق */
+    private static final int ACTIVE = 0xff55e99d;
+    private static final int IDLE = 0xffa1b4b6;
 
     private Nav() {
     }
@@ -44,7 +45,7 @@ public final class Nav {
     }
 
     /** الخانة النشطة بس هي اللي عليها البطاقة الزرقا، والباقي رمادي */
-    private static void style(Activity a, boolean chatsActive) {
+    private static void style(Activity a, boolean chatsActive, boolean settingsActive) {
         int pill = 0;
         try {
             pill = a.getResources().getIdentifier("nav_pill", "drawable", a.getPackageName());
@@ -61,7 +62,11 @@ public final class Nav {
         }
         tint(a, "navChatsIcon", "navChatsLabel", chatsActive);
         tint(a, "navContactsIcon", "navContactsLabel", !chatsActive);
-        tint(a, "navSettingsIcon", "navSettingsLabel", false);
+        tint(a, "navSettingsIcon", "navSettingsLabel", settingsActive);
+        View st = v(a, "btnSettings");
+        if (st != null) {
+            st.setBackgroundResource(settingsActive ? pill : 0);
+        }
         View pl = v(a, "navProfileLabel");
         if (pl instanceof TextView) {
             ((TextView) pl).setTextColor(IDLE);
@@ -118,25 +123,43 @@ public final class Nav {
         }
     }
 
+    private static void wire(Activity act, String item, final Class<?> target) {
+        View v = v(act, item);
+        if (v == null) {
+            return;
+        }
+        if (v.getTag() != null) {
+            return;
+        }
+        v.setTag("nav");
+        final Activity a = act;
+        v.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View x) {
+                try {
+                    if (a.getClass() == target) {
+                        return; /* نفس الشاشة: مفيش نسخة تانية */
+                    }
+                    Intent i = new Intent(a, target);
+                    if (target == ChatsActivity.class) {
+                        i.addFlags(0x10008000); /* فوق الموجود بدل نسخة جديدة */
+                    }
+                    a.startActivity(i);
+                } catch (Throwable t) {
+                }
+            }
+        });
+    }
+
     public static void install(Activity act) {
         try {
             if (act == null || v(act, "bottomNav") == null) {
                 return;
             }
-            final Activity a = act;
-            View prof = v(act, "navProfile");
-            if (prof != null && prof.getTag() == null) {
-                prof.setTag("nav");
-                prof.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View x) {
-                        try {
-                            a.startActivity(new Intent(a, ProfileActivity.class));
-                        } catch (Throwable t) {
-                        }
-                    }
-                });
-            }
-            style(act, !act.getClass().getName().endsWith("ContactsActivity"));
+            wire(act, "tabChats", ChatsActivity.class);
+            wire(act, "tabContacts", ContactsActivity.class);
+            wire(act, "btnSettings", SettingsActivity.class);
+            wire(act, "navProfile", ProfileActivity.class);
+            style(act, act.getClass() == ChatsActivity.class, act.getClass() == SettingsActivity.class);
             refresh(act);
         } catch (Throwable t) {
         }

@@ -444,3 +444,12 @@ slot's token. The existing dedupe tests (4/4 and 7/7) still pass unchanged.
 - الأيديهات القديمة (tabChats, tabContacts, btnSettings) اتحطت على خانات الشريط، فمسارات الفتح القديمة شغالة زي ما هي في الشاشتين، وملف شخصي بقى له listener في Java.
 - الـAPK المفكوك اتأكد منه: الشريط في اللوحتين، مفيش tab_active ولا footer_bar، Nav.install بيتنادى من ListState ومن ContactsActivity، seedFromMemory بينادي forUid، وclearMem في Flow وProfileActivity وAccounts.
 - ما اتأكدش منه: الشكل على جهازه، وإن العدّاد بيعرض الرقم الصح مع محادثات حقيقية غير مقروءة، وإن خانة الملف الشخصي المفروض تفتح إيه بالظبط (فتحت ProfileActivity زي الإعدادات، لأن التطبيق فيه شاشة واحدة للاتنين).
+
+## v168 self-review (شريط بستايل التطبيق + شاشة إعدادات + كل زرار بيعمل شغله)
+- الستايل: الشريط بقى بألوان التطبيق — البطاقة واللون النشط أخضر (accent_soft)، غير النشط رمادي (muted)، خلفية الشريط bg_mid، العدّاد badge_unread، الصورة avatar_circle. مفيش أزرق في أي حاجة.
+- الترتيب بقى RTL زي باقي التطبيق: المحادثات على اليمين، وبعدها جهات الاتصال، الإعدادات، والملف الشخصي على الشمال. اتشال الـlayoutDirection=ltr اللي كان بيقلد المرجع.
+- كل خانة بتروح مكانها: المحادثات → القايمة (بـCLEAR_TOP فمفيش نسخة تانية)، جهات الاتصال → ContactsActivity، الإعدادات → SettingsActivity الجديدة، الملف الشخصي → ProfileActivity. الضغط على الشاشة اللي انت فيها مابيعملش حاجة.
+- SettingsActivity جديدة: الحسابات (بتفتح شيت الحسابات الموجود نفسه، فيه التبديل والإضافة والشيل)، مفتاح الإشعارات (Notifier.setEnabled/enabled/permitted)، تحديث التطبيق (UpdateRow.start نفسه اللي في شاشة البروفايل)، حول التطبيق (النسخة والكود)، وتسجيل الخروج (نفس مسار Logout.clean + clear + Rows.clearMem + toLogin). الشاشة مبنية بالكود في activity_settings.xml + المحتوى في Java، ومسجلة في المانيفست.
+- الشريط موجود على التلات شاشات، والبطاقة بتتنقل حسب الشاشة (Nav.style بتعرف الشاشة من كلاسها).
+- اتأكدت من الـAPK المفكوك: SettingsActivity في المانيفست وفي classes2.dex، activity_settings.xml موجود وفيه الشريط، activity_chats.xml مفيهوش layoutDirection=ltr ولا أي لون أزرق، وNav بيربط الأربع خانات.
+- ما اتأكدش منه: الشكل على جهازه، وإن شيت الحسابات بيفتح من جوه شاشة الإعدادات (الكود بينادي Accounts.choose اللي بتفتح الشيت، بس محتاج جهاز يتأكد)، ومفتاح الإشعارات على جهاز حقيقي.
