@@ -1,3 +1,8 @@
+## after v174 — audit findings, not built yet
+- Update row: while a check is running the same sentence "جارٍ التحقق…" appeared twice, once in the row status and once on the disabled button. The button now just disables and keeps its own label. Goes into the next build.
+- Layout audit, 360 and 412: login, chats list, chat (including the Clover AI and public-chat variants), contacts, accounts sheet and the profile all pass; nothing clipped, nothing overlapping, no collapsed rows, RTL sides correct (manifest sets supportsRtl, first child of each row is the start side).
+- Still to check visually: the chats search empty state, and the update row's checking / new-version / failed states on a device-sized screen (rendered, inspected, no defect found beyond the duplicate label above).
+
 ## v174 (4.54) — 13 Dec 2026
 - Nav: each of the four tabs now gets the pill and the tint only from its own screen. Before this, the contacts tab was lit whenever you were not on chats, so settings and profile showed contacts as active and the profile tab could never light up. The badge total is now kept in Nav and reused on the other screens instead of being read only on chats.
 - Profile: removed the leftover duplicate heading "الحسابات المرتبطة" that sat directly above "حسابات تسجيل الدخول" with nothing under it.

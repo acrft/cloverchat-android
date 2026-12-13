@@ -147,7 +147,7 @@ public final class UpdateRow {
             btn.setEnabled(false);
         } catch (Throwable t) {
         }
-        btn.setText("جارٍ التحقق…");
+        /* سطر واحد بس بيقول جارٍ التحقق: حالة الصف. الزرار بيتقفل وبس، من غير ما يكرر نفس الكلمة */
         status.setText("جارٍ التحقق…");
         final int installed = versionCode(a);
         new Thread(new Runnable() {
