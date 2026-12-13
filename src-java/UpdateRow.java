@@ -23,97 +23,26 @@ public final class UpdateRow {
 
     static volatile String manifestUrl = MANIFEST;
 
+    /* ── صف التحديث: حالة واحدة بس، ومفيش نص بيفضل من محاولة قديمة ── */
+
+    static final int S_IDLE = 0;
+    static final int S_CHECKING = 1;
+    static final int S_AVAILABLE = 2;
+    static final int S_DOWNLOADING = 3;
+    static final int S_READY = 4;
+    static final int S_FAILED = 5;
+
     private static volatile String pending = null;
     private static volatile String pendingUrl = "";
     private static volatile String pendingAlt = "";
     private static volatile String pendingMd5 = "";
+    private static volatile String pendingName = "";
+    private static volatile int pendingCode = 0;
 
-    public static void bind(final Activity a) {
-        try {
-            TextView ver = (TextView) a.findViewById(R.id.updVer);
-            final TextView status = (TextView) a.findViewById(R.id.updStatus);
-            final TextView last = (TextView) a.findViewById(R.id.updLast);
-            final TextView btn = (TextView) a.findViewById(R.id.updCheck);
-            final ProgressBar bar = (ProgressBar) a.findViewById(
-                    a.getResources().getIdentifier("updBar", "id", a.getPackageName()));
-            final TextView pct = (TextView) a.findViewById(
-                    a.getResources().getIdentifier("updPct", "id", a.getPackageName()));
-            if (ver == null || status == null || btn == null) {
-                return;
-            }
-            ver.setText("الإصدار " + versionName(a) + " (" + versionCode(a) + ")");
-            if (last != null) {
-                long t = prefs(a).getLong(KEY_OK, 0L);
-                last.setText(t == 0L ? "" : "آخر تحقق ناجح: " + stamp(t));
-            }
-            btn.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    if (Install.isRunning()) {
-                        Install.cancel();
-                        return;
-                    }
-                    if (pending != null) {
-                        Install.alt = pendingAlt;
-                        Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
-                        return;
-                    }
-                    start(a, status, last, btn);
-                }
-            });
-            /* الصف بيتابع التنزيل اللي في الخلفية من غير ما يطلب حاجة: النسبة، وبعدها زرار تثبيت */
-            final Runnable tick = new Runnable() {
-                public void run() {
-                    try {
-                        if (a.isFinishing()) {
-                            return;
-                        }
-                        if (!Install.isRunning() && Prefetch.isRunning()) {
-                            String line = Prefetch.progressLine();
-                            if (line.length() > 0) {
-                                status.setText(line);
-                            }
-                            int p = Prefetch.progressPct();
-                            if (bar != null) {
-                                bar.setVisibility(View.VISIBLE);
-                                if (p >= 0) {
-                                    bar.setIndeterminate(false);
-                                    bar.setProgress(p);
-                                } else {
-                                    bar.setIndeterminate(true);
-                                }
-                            }
-                            if (pct != null) {
-                                String d = Prefetch.progressDetail();
-                                if (d.length() > 0) {
-                                    pct.setText(d);
-                                    pct.setVisibility(View.VISIBLE);
-                                }
-                            }
-                            btn.setText("بيتحمّل…");
-                            btn.setEnabled(false);
-                        } else if (!Install.isRunning() && pending != null && Prefetch.readyFor(a, pendingMd5)) {
-                            status.setText("التحديث جاهز للتثبيت: " + pending);
-                            btn.setText("تثبيت " + pending);
-                            btn.setEnabled(true);
-                            if (bar != null) {
-                                bar.setVisibility(View.GONE);
-                            }
-                            if (pct != null) {
-                                pct.setVisibility(View.GONE);
-                            }
-                        }
-                    } catch (Throwable t) {
-                    }
-                    try {
-                        btn.postDelayed(this, 800L);
-                    } catch (Throwable t) {
-                    }
-                }
-            };
-            btn.postDelayed(tick, 800L);
-        } catch (Throwable t) {
-        }
-    }
+    private static volatile int state = S_IDLE;
+    private static volatile String reason = "";
+    private static volatile int asked = 0;
+    private static volatile long askedAt = 0L;
 
     static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences(PREFS, 0);
@@ -121,7 +50,8 @@ public final class UpdateRow {
 
     static String stamp(long ms) {
         try {
-            return new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(ms));
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("d/M HH:mm", java.util.Locale.US);
+            return f.format(new java.util.Date(ms));
         } catch (Throwable t) {
             return "";
         }
@@ -143,34 +73,181 @@ public final class UpdateRow {
         }
     }
 
-    /** يوصّل زر التحقق ويحط سطر البداية، من غير أي طلب شبكة على الفتح */
+    /** كل اللي الصف بيقوله بيتحسب من الحالة الحالية، مفيش نص قديم بيفضل */
+    static void draw(final Activity a, final TextView status, final TextView last,
+                     final TextView btn, final ProgressBar bar, final TextView pct) {
+        try {
+            if (last != null) {
+                last.setText("");
+                last.setVisibility(View.GONE);
+            }
+            final int st = state;
+            final boolean busy = st == S_DOWNLOADING;
+            if (bar != null) {
+                bar.setVisibility(busy ? View.VISIBLE : View.GONE);
+            }
+            if (pct != null) {
+                pct.setVisibility(busy ? View.VISIBLE : View.GONE);
+            }
+            if (status != null) {
+                if (st == S_IDLE) {
+                    status.setText("");
+                } else if (st == S_CHECKING) {
+                    status.setText("بيدوّر على تحديث…");
+                } else if (st == S_AVAILABLE) {
+                    status.setText("");
+                } else if (st == S_DOWNLOADING) {
+                    String line = Prefetch.progressLine();
+                    status.setText(line.length() > 0 ? line : "بيتحمّل…");
+                } else if (st == S_READY) {
+                    status.setText("التحديث اتنزّل — دوس تثبيت");
+                } else {
+                    status.setText(reason);
+                }
+            }
+            if (btn != null) {
+                if (st == S_IDLE || st == S_CHECKING) {
+                    btn.setVisibility(View.GONE);
+                    btn.setEnabled(false);
+                } else {
+                    btn.setVisibility(View.VISIBLE);
+                    btn.setEnabled(true);
+                    if (st == S_DOWNLOADING) {
+                        btn.setText("إلغاء");
+                    } else if (st == S_READY) {
+                        btn.setText("تثبيت " + pendingName + " (" + pendingCode + ")");
+                    } else if (st == S_FAILED) {
+                        btn.setText(pending == null ? "تحقق تاني" : "تحديث إلى " + pendingName + " (" + pendingCode + ")");
+                    } else {
+                        btn.setText("تحديث إلى " + pendingName + " (" + pendingCode + ")");
+                    }
+                }
+            }
+            if (busy && bar != null) {
+                int p = Prefetch.progressPct();
+                if (Install.isRunning()) {
+                    bar.setIndeterminate(false);
+                } else if (p >= 0) {
+                    bar.setIndeterminate(false);
+                    bar.setProgress(p);
+                } else {
+                    bar.setIndeterminate(true);
+                }
+            }
+            if (busy && pct != null) {
+                String d = Prefetch.progressDetail();
+                pct.setText(d.length() > 0 ? d : "");
+            }
+        } catch (Throwable t) {
+        }
+    }
+
+    /** الزرار الوحيد في الصف، وسلوكه بيتحدد من الحالة */
+    private static void wire(final Activity a, final TextView status, final TextView last,
+                             final TextView btn, final ProgressBar bar, final TextView pct) {
+        try {
+            btn.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    try {
+                        int st = state;
+                        if (st == S_DOWNLOADING) {
+                            Install.cancel();
+                            return;
+                        }
+                        if (st == S_READY) {
+                            Install.installNow(a);
+                            draw(a, status, last, btn, bar, pct);
+                            return;
+                        }
+                        if (pending != null && pendingUrl.length() > 0) {
+                            Install.alt = pendingAlt;
+                            state = S_DOWNLOADING;
+                            reason = "";
+                            draw(a, status, last, btn, bar, pct);
+                            Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
+                            return;
+                        }
+                        check(a, status, last, btn, bar, pct);
+                    } catch (Throwable t) {
+                    }
+                }
+            });
+        } catch (Throwable t) {
+        }
+    }
+
+    /** بيقيس الحقيقة كل نص ثانية: تنزيل خلص، ولا تثبيت مانفعش */
+    private static void ticker(final Activity a, final TextView status, final TextView last,
+                               final TextView btn, final ProgressBar bar, final TextView pct) {
+        try {
+            btn.postDelayed(new Runnable() {
+                public void run() {
+                    try {
+                        if (a.isFinishing()) {
+                            return;
+                        }
+                        if (state == S_AVAILABLE && (Prefetch.isRunning() || Install.isRunning())) {
+                            state = S_DOWNLOADING;
+                        } else if (state == S_DOWNLOADING && !Prefetch.isRunning() && !Install.isRunning()) {
+                            if (pendingMd5 != null && Prefetch.readyFor(a, pendingMd5)) {
+                                state = S_READY;
+                                reason = "";
+                            } else if (reason.length() > 0) {
+                                state = S_FAILED;
+                            } else {
+                                state = S_FAILED;
+                                reason = "التنزيل وقف — جرّب تاني";
+                            }
+                        } else if (state == S_READY && asked > 0 && versionCode(a) < asked
+                                && System.currentTimeMillis() - askedAt > 8000L) {
+                            state = S_FAILED;
+                            reason = Install.canInstall(a)
+                                    ? "التثبيت ماتمّ — جرّب تاني"
+                                    : "الجهاز مش سامح للتطبيق يثبّت — دوس وهنفتحلك السماح";
+                        }
+                        draw(a, status, last, btn, bar, pct);
+                    } catch (Throwable t) {
+                    }
+                    try {
+                        btn.postDelayed(this, 600L);
+                    } catch (Throwable t) {
+                    }
+                }
+            }, 600L);
+        } catch (Throwable t) {
+        }
+    }
+
+    /** الصف في شاشة الملف الشخصي: سطر النسخة، وبعده نفس الزرار لو الشاشة فيها الصف كامل */
+    public static void bind(final Activity a) {
+        try {
+            TextView ver = (TextView) a.findViewById(R.id.updVer);
+            TextView status = (TextView) a.findViewById(R.id.updStatus);
+            TextView last = (TextView) a.findViewById(R.id.updLast);
+            TextView btn = (TextView) a.findViewById(R.id.updCheck);
+            ProgressBar bar = (ProgressBar) a.findViewById(
+                    a.getResources().getIdentifier("updBar", "id", a.getPackageName()));
+            TextView pct = (TextView) a.findViewById(
+                    a.getResources().getIdentifier("updPct", "id", a.getPackageName()));
+            if (ver != null) {
+                ver.setText("الإصدار " + versionName(a) + " (" + versionCode(a) + ")");
+            }
+            if (status != null && btn != null) {
+                wire(a, status, last, btn, bar, pct);
+                draw(a, status, last, btn, bar, pct);
+            }
+        } catch (Throwable t) {
+        }
+    }
+
     static void arm(final Activity a, final TextView status, final TextView last, final TextView btn) {
         arm(a, status, last, btn, null, null);
     }
 
     static void arm(final Activity a, final TextView status, final TextView last, final TextView btn,
                     final ProgressBar bar, final TextView pct) {
-        try {
-            pending = null;
-            status.setText("لسه ما اتحققناش من التحديث");
-            btn.setText("تحقق");
-            btn.setEnabled(true);
-            btn.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    if (Install.isRunning()) {
-                        Install.cancel();
-                        return;
-                    }
-                    if (pending != null) {
-                        Install.alt = pendingAlt;
-                        Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
-                        return;
-                    }
-                    start(a, status, last, btn);
-                }
-            });
-        } catch (Throwable t) {
-        }
+        wire(a, status, last, btn, bar, pct);
+        draw(a, status, last, btn, bar, pct);
     }
 
     /** مرة واحدة في كل تشغيل: الشاشة بتترسم الأول، وبعدها الفحص في الخلفية لوحده */
@@ -183,6 +260,7 @@ public final class UpdateRow {
     static void auto(final Activity a, final TextView status, final TextView last, final TextView btn,
                      final ProgressBar bar, final TextView pct) {
         arm(a, status, last, btn, bar, pct);
+        ticker(a, status, last, btn, bar, pct);
         if (autoChecked) {
             return;
         }
@@ -194,48 +272,122 @@ public final class UpdateRow {
                         if (a.isFinishing()) {
                             return;
                         }
-                        start(a, status, last, btn);
+                        check(a, status, last, btn, bar, pct);
                     } catch (Throwable t) {
                     }
                 }
-            }, 600L);
+            }, 400L);
         } catch (Throwable t) {
         }
     }
 
-    /**
-     * بعد إلغاء التنزيل: مفيش تنزيل شغال، التحديث لسه متاح، والصف بيعرض "تحقق" من جديد.
-     * النقطة على تاب الإعدادات تنطفي، والسطر مايجيش فيه "يوجد إصدار أحدث" من الفحص القديم.
-     */
+    /** الفحص: مفيش نص "ناجح"، ومفيش نسخة بتتعرض غير لو اتأكد إنها أحدث من اللي على الجهاز */
+    static void check(final Activity a, final TextView status, final TextView last,
+                      final TextView btn, final ProgressBar bar, final TextView pct) {
+        final int installed = versionCode(a);
+        state = S_CHECKING;
+        reason = "";
+        draw(a, status, last, btn, bar, pct);
+        new Thread(new Runnable() {
+            public void run() {
+                Result r;
+                try {
+                    r = fetch(installed);
+                } catch (Throwable t) {
+                    r = null;
+                }
+                final Result f = r;
+                a.runOnUiThread(new Runnable() {
+                    public void run() {
+                        try {
+                            if (f == null) {
+                                state = S_FAILED;
+                                reason = "مش قادر أتأكد من التحديث دلوقتي";
+                            } else if (f.state == 1 && f.version > installed) {
+                                pending = f.tag;
+                                pendingUrl = f.apk;
+                                pendingAlt = f.apkAlt;
+                                pendingMd5 = f.md5;
+                                pendingName = f.versionName.length() > 0 ? f.versionName : ("4." + f.version);
+                                pendingCode = f.version;
+                                reason = "";
+                                if (Prefetch.readyFor(a, pendingMd5)) {
+                                    state = S_READY;
+                                } else {
+                                    state = S_AVAILABLE;
+                                    Prefetch.start(a, f.apk, f.apkAlt, f.md5);
+                                }
+                                SharedPreferences.Editor e = prefs(a).edit();
+                                e.putLong(KEY_OK, System.currentTimeMillis());
+                                e.putBoolean("upd_new", true);
+                                e.putString("upd_tag", f.tag);
+                                e.apply();
+                            } else if (f.state == 0 || (f.state == 1 && f.version <= installed)) {
+                                pending = null;
+                                pendingUrl = "";
+                                pendingMd5 = "";
+                                state = S_IDLE;
+                                reason = "";
+                                SharedPreferences.Editor e = prefs(a).edit();
+                                e.putLong(KEY_OK, System.currentTimeMillis());
+                                e.putBoolean("upd_new", false);
+                                e.remove("upd_tag");
+                                e.apply();
+                            } else if (f.state == 5) {
+                                state = S_FAILED;
+                                reason = "فيه إصدار أحدث بس مفيهوش رابط تحميل";
+                            } else if (f.state == 2) {
+                                state = S_FAILED;
+                                reason = "مفيش نت — مش قادر أتأكد من التحديث";
+                            } else {
+                                state = S_FAILED;
+                                reason = "مش قادر أتأكد من التحديث دلوقتي";
+                            }
+                            Nav.refresh(a);
+                            draw(a, status, last, btn, bar, pct);
+                        } catch (Throwable t) {
+                        }
+                    }
+                });
+            }
+        }).start();
+    }
+
+    static void noteReady(Activity a) {
+        state = S_READY;
+        reason = "";
+    }
+
+    static void noteDownloadFailed(Activity a, String why) {
+        state = S_FAILED;
+        reason = why == null || why.length() == 0 ? "التنزيل مانفعش" : why;
+    }
+
+    static void noteInstallLaunched(Activity a, int version) {
+        asked = version;
+        askedAt = System.currentTimeMillis();
+        state = S_READY;
+        reason = "";
+    }
+
+    static void noteInstallFailed(Activity a, String why) {
+        state = S_FAILED;
+        reason = why;
+    }
+
     static void afterCancel(Activity a, TextView status, TextView btn, ProgressBar bar, TextView pct) {
         try {
-            pending = null;
-            pendingUrl = "";
-            pendingAlt = "";
-            pendingMd5 = "";
-            if (bar != null) {
-                bar.setProgress(0);
-                bar.setVisibility(View.GONE);
-            }
-            if (pct != null) {
-                pct.setVisibility(View.GONE);
-            }
-            if (status != null) {
-                status.setText("مفيش تنزيل شغال — التحديث لسه متاح، اضغط تحقق");
-            }
-            if (btn != null) {
-                btn.setText("تحقق");
-                btn.setEnabled(true);
-            }
+            state = pending != null ? S_AVAILABLE : S_IDLE;
+            reason = "";
             SharedPreferences.Editor e = prefs(a).edit();
-            e.putBoolean("upd_new", false);
+            e.putBoolean("upd_new", pending != null);
             e.apply();
             Nav.refresh(a);
+            draw(a, status, null, btn, bar, pct);
         } catch (Throwable t) {
         }
     }
 
-    /** فحص التحديث مرة واحدة في كل تشغيل، من غير أي نافذة ولا إشعار: النتيجة نقطة على تاب الإعدادات */
     private static volatile boolean kicked = false;
 
     public static void kick(final Activity a) {
@@ -253,6 +405,19 @@ public final class UpdateRow {
                         r = null;
                     }
                     final boolean hasNew = r != null && r.state == 1;
+                    if (hasNew && r.version > versionCode(a)) {
+                        pending = r.tag;
+                        pendingUrl = r.apk;
+                        pendingAlt = r.apkAlt;
+                        pendingMd5 = r.md5;
+                        pendingName = r.versionName.length() > 0 ? r.versionName : ("4." + r.version);
+                        pendingCode = r.version;
+                        if (Prefetch.readyFor(a, pendingMd5)) {
+                            state = S_READY;
+                        } else {
+                            state = S_AVAILABLE;
+                        }
+                    }
                     if (hasNew) {
                         /* التطبيق اتفتح وفيه نسخة أحدث: ننزّلها في الخلفية بهدوء */
                         try {
@@ -285,88 +450,9 @@ public final class UpdateRow {
         }
     }
 
+    /** توافق قديم: أي حد بينادي start بيوصّل للفحص الجديد */
     static void start(final Activity a, final TextView status, final TextView last, final TextView btn) {
-        pending = null;
-        try {
-            btn.setEnabled(false);
-        } catch (Throwable t) {
-        }
-        /* سطر واحد بس بيقول جارٍ التحقق: حالة الصف. الزرار بيتقفل وبس، من غير ما يكرر نفس الكلمة */
-        status.setText("جارٍ التحقق…");
-        final int installed = versionCode(a);
-        new Thread(new Runnable() {
-            public void run() {
-                Result r;
-                try {
-                    r = fetch(installed);
-                } catch (Throwable t) {
-                    r = new Result();
-                    r.state = 4;
-                }
-                final Result f = r;
-                a.runOnUiThread(new Runnable() {
-                    public void run() {
-                        try {
-                            btn.setEnabled(true);
-                            if (f.state == 0) {
-                                long now = System.currentTimeMillis();
-                                pending = null;
-                                pendingUrl = "";
-                                pendingMd5 = "";
-                                status.setText("أنت على أحدث إصدار (" + versionName(a) + ")");
-                                btn.setText("تحقق من التحديث");
-                                SharedPreferences.Editor e = prefs(a).edit();
-                                e.putLong(KEY_OK, now);
-                                e.putBoolean("upd_new", false);
-                                e.apply();
-                                if (last != null) {
-                                    last.setText("آخر تحقق ناجح: " + stamp(now));
-                                }
-                                Nav.refresh(a);
-                            } else if (f.state == 1) {
-                                pending = f.tag;
-                                pendingUrl = f.apk;
-                                pendingAlt = f.apkAlt;
-                                pendingMd5 = f.md5;
-                                status.setText("يوجد إصدار أحدث: " + f.versionName + " (" + f.tag + ")");
-                                boolean hot = Prefetch.readyFor(a, f.md5);
-                                btn.setText(hot ? "تثبيت " + f.tag : "تنزيل " + f.tag);
-                                if (!hot) {
-                                    Prefetch.start(a, f.apk, f.apkAlt, f.md5);
-                                }
-                                SharedPreferences.Editor e = prefs(a).edit();
-                                e.putLong(KEY_OK, System.currentTimeMillis());
-                                e.putBoolean("upd_new", true);
-                                e.putString("upd_tag", f.tag);
-                                e.putString("upd_body", f.note);
-                                e.apply();
-                                if (last != null) {
-                                    last.setText("آخر تحقق ناجح: " + stamp(System.currentTimeMillis()));
-                                }
-                                Nav.refresh(a);
-                            } else if (f.state == 5) {
-                                pending = null;
-                                status.setText("فيه إصدار أحدث " + f.tag + " بس مفيهوش رابط APK");
-                                btn.setText("تحقق من التحديث");
-                            } else if (f.state == 2) {
-                                pending = null;
-                                status.setText("مش قادر أتأكد من التحديث دلوقتي — مفيش نت");
-                                btn.setText("تحقق من التحديث");
-                            } else if (f.state == 3) {
-                                pending = null;
-                                status.setText("مش قادر أتأكد من التحديث دلوقتي، جرّب تاني");
-                                btn.setText("تحقق من التحديث");
-                            } else {
-                                pending = null;
-                                status.setText("مش قادر أتأكد من التحديث دلوقتي، جرّب تاني");
-                                btn.setText("تحقق من التحديث");
-                            }
-                        } catch (Throwable t) {
-                        }
-                    }
-                });
-            }
-        }).start();
+        check(a, status, last, btn, null, null);
     }
 
     static final class Result {
