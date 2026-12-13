@@ -411,6 +411,34 @@
 
     move-result-object p1
 
+    # a link that carries a one-time code gets it redeemed into a session; the old id_token link falls through
+    const-string v0, "n"
+
+    invoke-interface {p1, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Ljava/lang/String;
+
+    if-eqz v0, :cond_no_nonce
+
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    const/16 v2, 0x24
+
+    if-ne v1, v2, :cond_no_nonce
+
+    move-object v1, p0
+
+    check-cast v1, Landroid/app/Activity;
+
+    invoke-static {v1, v0}, Lcom/alamchat/app/Handoff;->start(Landroid/app/Activity;Ljava/lang/String;)V
+
+    return-void
+
+    :cond_no_nonce
     const-string v0, "id_token"
 
     .line 23

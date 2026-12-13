@@ -150,3 +150,27 @@ Today no user action produces one:
 
 So the row is not "tested working". It is wired and unobservable. Do not describe it as verified
 on a real page until some write actually fails.
+
+## App handoff by one-time code (v135)
+
+The link from the site used to carry `id_token` and `refresh_token` in an `alamchat://` URL. v135 adds
+a second shape: `alamchat://auth?n=<36 hex>`, where the code is single use and dies after 60 seconds.
+
+- Worker `cloverchat-handoff` (separate script, own `FIREBASE_SA` secret) mints the code: it verifies
+  the caller's idToken, stores uid + a 5-minute custom token + a 60-second expiry in Firestore
+  `handoff/<nonce>`, and returns the code. Nothing readable by a client.
+- `POST /redeem` deletes the record first, then answers: 200 with the custom token, or 410 when the
+  code was used, unknown or expired. A replay can never win because the record is gone before the
+  expiry check.
+- `Handoff.start(Activity, nonce)` in the app redeems the code on a background thread, signs in with
+  `Fb.signInCustomToken`, saves the session, then opens the chats list. Any failure toasts and goes to
+  the login screen: it fails closed, never half-signed-in.
+- The old `id_token`/`refresh_token` path is untouched and still runs when the link has no `n=`.
+
+Proven against the live worker (not a mock): code → 200 with a custom token, and signing in with it
+gives a session whose uid is the right account; replay → 410 "used or unknown"; a code redeemed 66
+seconds after it was minted → 410 "expired"; garbage idToken → 401 with no code issued.
+
+Not proven without a device: tapping the `alamchat://auth?n=...` link on the phone and landing in the
+chats list. The HTTP shape the app uses was run from a JVM with the same code, so what is left is the
+Android intent plumbing, not the protocol.
