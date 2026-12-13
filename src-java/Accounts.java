@@ -608,9 +608,10 @@ public final class Accounts {
 
             LinearLayout box = new LinearLayout(act);
             box.setOrientation(LinearLayout.VERTICAL);
+            /* زي المرجع: مفيش إطار، والفرق عن الشيت في التعبئة بس */
             android.graphics.drawable.GradientDrawable boxBg = new android.graphics.drawable.GradientDrawable();
-            boxBg.setColor(0xff192b31);
-            boxBg.setCornerRadius(dp(act, 15));
+            boxBg.setColor(0x33000000);
+            boxBg.setCornerRadius(dp(act, 13));
             box.setBackground(boxBg);
 
             /* ترتيب الصفوف ثابت زي ما هي محفوظة: اللي بيتغير هو علامة الصح بس */
@@ -667,22 +668,24 @@ public final class Accounts {
 
     private static LinearLayout.LayoutParams rowParams(Context c) {
         /* زي المرجع: الصفوف أعلى من كده بكتير */
+        /* من المرجع: ارتفاع الصف ٦٢dp على عرض ٣٦٠dp */
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 76));
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 62));
         return p;
     }
 
     private static LinearLayout.LayoutParams dividerParams(Context c) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, dp(c, 1)));
-        p.leftMargin = dp(c, 16);
-        p.rightMargin = dp(c, 16);
+        p.leftMargin = dp(c, 12);
+        p.rightMargin = dp(c, 12);
         return p;
     }
 
     private static View divider(Context c) {
         View v = new View(c);
-        v.setBackgroundColor(0x1affffff);
+        /* الفاصل في المرجع يكاد ما يتشافش */
+        v.setBackgroundColor(0x0dffffff);
         return v;
     }
 
@@ -706,17 +709,22 @@ public final class Accounts {
         LinearLayout row = new LinearLayout(act);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(act, 18), 0, dp(act, 18), 0);
+        /* الشيت عربي دايماً: الاتجاه مثبت عشان ترتيب الصف ما يتوقفش على لغة الجهاز.
+           في RTL أول عنصر بيقعد على اليمين: الأفاتار يمين، النص جنبه، الصح على الشمال */
+        row.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_RTL);
+        row.setPaddingRelative(dp(act, 10), 0, dp(act, 15), 0);
         row.setClickable(true);
         if (click != null) {
             row.setOnClickListener(click);
         }
         LinearLayout texts = new LinearLayout(act);
         texts.setOrientation(LinearLayout.VERTICAL);
+        /* النص ملزوق في الأفاتار: البلوك كله على اليمين بفاصل صغير، والفراغ على الشمال */
+        texts.setGravity(android.view.Gravity.RIGHT);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        tlp.leftMargin = dp(act, 12);
-        tlp.rightMargin = dp(act, 12);
+        tlp.leftMargin = 0;
+        tlp.rightMargin = dp(act, 10);
 
         TextView name = new TextView(act);
         name.setText(nameOf(o));
@@ -725,6 +733,7 @@ public final class Accounts {
         name.setTextColor(0xffe8f3ef);
         name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        name.setGravity(android.view.Gravity.RIGHT);
 
         TextView sub = new TextView(act);
         String ph = secondaryOfSlot(o);
@@ -735,15 +744,15 @@ public final class Accounts {
         sub.setTextColor(0xff8aa39c);
         sub.setSingleLine(true);
         sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        sub.setGravity(android.view.Gravity.RIGHT);
         sub.setVisibility(ph.length() > 0 ? View.VISIBLE : View.GONE);
 
         texts.addView(name);
         texts.addView(sub);
+        /* الأفاتار ٣٦dp والصح ١٨dp من المرجع */
+        row.addView(avatar(act, photoOfSlot(o), nameOf(o)), new LinearLayout.LayoutParams(dp(act, 36), dp(act, 36)));
         row.addView(texts, tlp);
-
-        row.addView(avatar(act, photoOfSlot(o), nameOf(o)), new LinearLayout.LayoutParams(dp(act, 50), dp(act, 50)));
-        /* الترتيب في RTL: الأفاتار يمين، الاسم في النص، دايرة الصح على الشمال */
-        row.addView(checkCircle(act, active), new LinearLayout.LayoutParams(dp(act, 26), dp(act, 26)));
+        row.addView(checkCircle(act, active), new LinearLayout.LayoutParams(dp(act, 18), dp(act, 18)));
 
         if (!active) {
             row.setOnLongClickListener(new View.OnLongClickListener() {
@@ -827,7 +836,8 @@ public final class Accounts {
         LinearLayout row = new LinearLayout(act);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(act, 14), 0, dp(act, 14), 0);
+        row.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_RTL);
+        row.setPaddingRelative(dp(act, 10), 0, dp(act, 15), 0);
         row.setClickable(true);
         row.setOnClickListener(click);
 
@@ -841,7 +851,7 @@ public final class Accounts {
         g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
         g.setColor(0xff20363c);
         plus.setBackground(g);
-        row.addView(plus, new LinearLayout.LayoutParams(dp(act, 44), dp(act, 44)));
+        row.addView(plus, new LinearLayout.LayoutParams(dp(act, 36), dp(act, 36)));
 
         TextView label = new TextView(act);
         label.setText("إضافة حساب تاني");
@@ -850,7 +860,7 @@ public final class Accounts {
         label.setTextColor(0xff18cf79);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.rightMargin = dp(act, 12);
+        lp.rightMargin = dp(act, 10);
         row.addView(label, lp);
         return row;
     }
