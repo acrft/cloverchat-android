@@ -1214,17 +1214,7 @@
 
     .line 40
     :cond_2
-    sget p1, Lcom/alamchat/app/R$id;->btnSettings:I
-
-    invoke-virtual {p0, p1}, Lcom/alamchat/app/ContactsActivity;->findViewById(I)Landroid/view/View;
-
-    move-result-object p1
-
-    if-eqz p1, :cond_3
-
-
     .line 45
-    :cond_3
     sget p1, Lcom/alamchat/app/R$id;->tabChats:I
 
     invoke-virtual {p0, p1}, Lcom/alamchat/app/ContactsActivity;->findViewById(I)Landroid/view/View;

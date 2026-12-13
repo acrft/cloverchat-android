@@ -1,3 +1,9 @@
+## v189 (4.69) — 13 Dec 2026
+- The accounts row on the profile is hidden again, the safe way: Accounts.wire stays exactly where v179 has it in onCreate, and the very next instructions in the same try block find btnSwitchAccount and set it GONE. No separate class, nothing that can be dropped by a revert, and the whole thing is inside the existing catch.
+- The profile's notification off-state is now the same as settings: NotifRow.bind in onCreate and NotifRow.refresh in onResume, so the line is a tappable pill that opens this app's notification settings when notifications are off, and disappears when they are on.
+- Dead settings-tab listeners: the listener code was already gone in v188; what was left was the lookup. Removed the leftover findViewById in ChatsActivity and the empty if-block in ContactsActivity, so Nav is the only path and neither file mentions btnSettings.
+- Not done on purpose: removing the duplicated rows from the profile layout, which needs the onResume guard patched first.
+- Not verified: no device run.
 ## v188 (4.68) — 13 Dec 2026 — contacts open the same thread as the chat list
 - Database read settled the key: chats/<cid>/messages with cid = sorted(uidA,uidB).join("_"), userChats/<uid>/<cid> = {last,time,with:<peerUid>}, and usernames/<handle> = the account uid. usernames/shura_ = T3WsK34..., usernames/manso = PLnGWUJo..., and those uids are exactly the ones in the chat keys.
 - So the chat list opens with the peer uid it reads from "with". The contacts row passed the contact record's own uid, which can be empty or stale, and then cid(myUid,"") is a thread nobody wrote to: an empty conversation for every contact.

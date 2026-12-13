@@ -5604,12 +5604,6 @@
     iput-object p1, p0, Lcom/alamchat/app/ChatsActivity;->meProfile:Lorg/json/JSONObject;
 
     .line 65
-    sget p1, Lcom/alamchat/app/R$id;->btnSettings:I
-
-    invoke-virtual {p0, p1}, Lcom/alamchat/app/ChatsActivity;->findViewById(I)Landroid/view/View;
-
-    move-result-object p1
-
 
     .line 69
     sget p1, Lcom/alamchat/app/R$id;->tabContacts:I
