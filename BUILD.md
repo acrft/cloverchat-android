@@ -66,3 +66,11 @@ previous one.
 - Server side (not in this repo): a Cloudflare Worker `cloverchat-push` sends FCM
   messages, and Firebase rules allow a chat member to write only the `dlv`/`rd`
   receipt fields on a message.
+
+## Release checklist (standing)
+- [ ] versionCode/versionName bumped, signed with the app keystore, md5 recorded
+- [ ] in-app what's-new entry for this versionCode: one short user-visible line per change,
+      his tone, nothing about internals. No publish without it. It goes in update.json `note`
+      and in the GitHub release body.
+- [ ] release asset md5 == site copy md5 == build md5, verified live
+- [ ] QA.md self-review with a plain "what I did NOT verify" line

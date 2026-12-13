@@ -75,3 +75,11 @@ pairs the snapshot with its uid.
 
 At method entry: `ChatRows.sameAccount(rowsUid, rowsGen, store.getUid())`; if false, clear the list,
 show the progress bar and return without rendering.
+
+## v155 fix to the onCreate insert
+
+The v154 onCreate insert used `v0`, which already held the Activity
+(`move-object v0, p0` + `check-cast v0, Activity`) and is used later by `Flow.toLogin(Activity)`.
+Writing a String into it makes the verifier reject the whole class, so the app crashed on open.
+
+`onCreate` is now `.locals 5` and the insert uses `v4`; `v0` keeps the Activity.
