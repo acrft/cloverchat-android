@@ -1,0 +1,168 @@
+package com.alamchat.app;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import java.lang.reflect.Field;
+import java.util.HashMap;
+
+/**
+ * الشريط السفلي: أربع خانات (المحادثات، جهات الاتصال، الإعدادات، الملف الشخصي).
+ * الشكل في الـXML، واللي بيتغيّر وقت التشغيل هنا: الخانة النشطة، عدّاد غير المقروء
+ * الحقيقي (مجموع كل المحادثات)، وحرف صاحب الحساب في خانة الملف الشخصي.
+ * كل حاجة بالاسم مش بـR، فمفيش أرقام موارد ثابتة تتغير مع البيلد.
+ */
+public final class Nav {
+
+    private static final int ACTIVE = 0xff4da3ff;
+    private static final int IDLE = 0xffd5dee8;
+
+    private Nav() {
+    }
+
+    private static View v(Activity a, String name) {
+        try {
+            int id = a.getResources().getIdentifier(name, "id", a.getPackageName());
+            return id == 0 ? null : a.findViewById(id);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static void tint(Activity a, String iconId, String labelId, boolean on) {
+        View icon = v(a, iconId);
+        if (icon instanceof ImageView) {
+            ((ImageView) icon).setColorFilter(on ? ACTIVE : IDLE);
+        }
+        View label = v(a, labelId);
+        if (label instanceof TextView) {
+            ((TextView) label).setTextColor(on ? ACTIVE : IDLE);
+        }
+    }
+
+    /** الخانة النشطة بس هي اللي عليها البطاقة الزرقا، والباقي رمادي */
+    private static void style(Activity a, boolean chatsActive) {
+        int pill = 0;
+        try {
+            pill = a.getResources().getIdentifier("nav_pill", "drawable", a.getPackageName());
+        } catch (Throwable t) {
+            pill = 0;
+        }
+        View chats = v(a, "tabChats");
+        if (chats != null) {
+            chats.setBackgroundResource(chatsActive ? pill : 0);
+        }
+        View contacts = v(a, "tabContacts");
+        if (contacts != null) {
+            contacts.setBackgroundResource(chatsActive ? 0 : pill);
+        }
+        tint(a, "navChatsIcon", "navChatsLabel", chatsActive);
+        tint(a, "navContactsIcon", "navContactsLabel", !chatsActive);
+        tint(a, "navSettingsIcon", "navSettingsLabel", false);
+        View pl = v(a, "navProfileLabel");
+        if (pl instanceof TextView) {
+            ((TextView) pl).setTextColor(IDLE);
+        }
+    }
+
+    /** مجموع غير المقروء من كاش المحادثات نفسه، مش رقم مكتوب */
+    private static int unreadTotal(Activity a) {
+        try {
+            Field f = ChatsActivity.class.getDeclaredField("unreadCache");
+            f.setAccessible(true);
+            Object o = f.get(a);
+            if (!(o instanceof HashMap)) {
+                return 0;
+            }
+            int n = 0;
+            for (Object val : ((HashMap) o).values()) {
+                if (val instanceof Number) {
+                    n += ((Number) val).intValue();
+                } else if (val != null) {
+                    try {
+                        n += Integer.parseInt(String.valueOf(val).trim());
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+            return n;
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    private static String initial(Activity a) {
+        try {
+            Store s = Store.Companion.get(a);
+            if (s == null) {
+                return "";
+            }
+            org.json.JSONObject p = s.profile();
+            String name = p == null ? "" : p.optString("name", "");
+            if (name.length() == 0) {
+                name = p == null ? "" : p.optString("username", "");
+            }
+            if (name.length() == 0) {
+                return "";
+            }
+            int i = 0;
+            while (i < name.length() && Character.isWhitespace(name.charAt(i))) {
+                i++;
+            }
+            return i < name.length() ? String.valueOf(name.charAt(i)).toUpperCase() : "";
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    public static void install(Activity act) {
+        try {
+            if (act == null || v(act, "bottomNav") == null) {
+                return;
+            }
+            final Activity a = act;
+            View prof = v(act, "navProfile");
+            if (prof != null && prof.getTag() == null) {
+                prof.setTag("nav");
+                prof.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View x) {
+                        try {
+                            a.startActivity(new Intent(a, ProfileActivity.class));
+                        } catch (Throwable t) {
+                        }
+                    }
+                });
+            }
+            style(act, !act.getClass().getName().endsWith("ContactsActivity"));
+            refresh(act);
+        } catch (Throwable t) {
+        }
+    }
+
+    public static void refresh(Activity act) {
+        try {
+            if (act == null || v(act, "bottomNav") == null) {
+                return;
+            }
+            View b = v(act, "navBadge");
+            if (b instanceof TextView) {
+                TextView t = (TextView) b;
+                int n = unreadTotal(act);
+                if (n > 0) {
+                    t.setText(n > 99 ? "99+" : String.valueOf(n));
+                    t.setVisibility(View.VISIBLE);
+                } else {
+                    t.setVisibility(View.GONE);
+                }
+            }
+            View av = v(act, "navAvatar");
+            if (av instanceof TextView) {
+                ((TextView) av).setText(initial(act));
+            }
+        } catch (Throwable t) {
+        }
+    }
+}

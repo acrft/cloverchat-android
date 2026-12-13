@@ -1285,6 +1285,8 @@
 
     .line 48
     :cond_4
+    invoke-static {p0}, Lcom/alamchat/app/Nav;->install(Landroid/app/Activity;)V
+
     sget p1, Lcom/alamchat/app/R$id;->btnSync:I
 
     invoke-virtual {p0, p1}, Lcom/alamchat/app/ContactsActivity;->findViewById(I)Landroid/view/View;

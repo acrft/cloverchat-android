@@ -2,25 +2,9 @@
 <LinearLayout android:orientation="vertical" android:background="@drawable/bg_app" android:fitsSystemWindows="true" android:layout_width="fill_parent" android:layout_height="fill_parent"
   xmlns:android="http://schemas.android.com/apk/res/android">
     <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:background="@drawable/header_bar" android:layout_width="fill_parent" android:layout_height="88.0dip" android:paddingStart="24.0dip" android:paddingEnd="24.0dip">
-        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0">
-            <ImageView android:id="@id/logoMark" android:background="@drawable/avatar_circle" android:padding="9.0dip" android:layout_width="44.0dip" android:layout_height="44.0dip" android:src="@drawable/ic_clover" android:contentDescription="@string/cd_clover" />
-            <LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12.0dip">
-                <TextView android:textSize="19.0sp" android:textStyle="bold" android:textColor="@color/ink" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CloverChat" android:fontFamily="sans-serif-black" />
-                <TextView android:textSize="11.0sp" android:textColor="@color/muted" android:id="@id/meLine" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dip" android:text="مساحتك للتواصل" />
-            </LinearLayout>
-        </LinearLayout>
-        <FrameLayout android:id="@id/btnSettings" android:background="@drawable/icon_button" android:focusable="true" android:clickable="true" android:layout_width="42.0dip" android:layout_height="42.0dip">
-            <ImageView android:layout_gravity="center" android:layout_width="20.0dip" android:layout_height="20.0dip" android:src="@drawable/ic_gear" android:contentDescription="@string/cd_settings" />
-        </FrameLayout>
-    </LinearLayout>
-    <LinearLayout android:orientation="horizontal" android:paddingTop="13.0dip" android:paddingBottom="5.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:paddingStart="15.0dip" android:paddingEnd="15.0dip">
-        <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/tabChats" android:background="@drawable/tab_active" android:focusable="true" android:clickable="true" android:layout_width="0.0dip" android:layout_height="43.0dip" android:layout_weight="1.0">
-            <ImageView android:layout_width="18.0dip" android:layout_height="18.0dip" android:src="@drawable/ic_chat" android:contentDescription="@null" />
-            <TextView android:textSize="13.0sp" android:textStyle="bold" android:textColor="@color/accent_soft" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="المحادثات" android:layout_marginStart="7.0dip" />
-        </LinearLayout>
-        <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/tabContacts" android:background="@drawable/tab_idle" android:focusable="true" android:clickable="true" android:layout_width="0.0dip" android:layout_height="43.0dip" android:layout_weight="1.0" android:layout_marginStart="8.0dip">
-            <ImageView android:layout_width="18.0dip" android:layout_height="18.0dip" android:src="@drawable/ic_contacts" android:contentDescription="@null" />
-            <TextView android:textSize="13.0sp" android:textStyle="bold" android:textColor="@color/muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="جهات الاتصال" android:layout_marginStart="7.0dip" />
+        <LinearLayout android:orientation="vertical" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0">
+            <TextView android:textSize="19.0sp" android:textStyle="bold" android:textColor="@color/ink" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CloverChat" android:fontFamily="sans-serif-black" />
+            <TextView android:textSize="11.0sp" android:textColor="@color/muted" android:id="@id/meLine" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dip" android:text="مساحتك للتواصل" />
         </LinearLayout>
     </LinearLayout>
     <EditText android:textSize="14.0sp" android:textColor="@color/ink" android:textColorHint="@color/muted" android:id="@id/searchInput" android:background="@drawable/search_field" android:layout_width="fill_parent" android:layout_height="45.0dip" android:layout_marginTop="9.0dip" android:layout_marginBottom="15.0dip" android:hint="ابحث عن مستخدم..." android:maxLines="1" android:drawablePadding="9.0dip" android:inputType="text" android:imeOptions="actionSearch" android:drawableStart="@drawable/ic_search" android:paddingStart="13.0dip" android:paddingEnd="13.0dip" android:layout_marginStart="16.0dip" android:layout_marginEnd="16.0dip" />
@@ -29,10 +13,31 @@
         <LinearLayout android:orientation="vertical" android:id="@id/listChats" android:paddingTop="4.0dip" android:paddingBottom="10.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:paddingStart="11.0dip" android:paddingEnd="11.0dip" />
     </ScrollView>
     <ProgressBar android:layout_gravity="center" android:id="@id/progress" android:visibility="gone" android:layout_width="28.0dip" android:layout_height="28.0dip" android:layout_marginBottom="8.0dip" android:indeterminateTint="@color/accent" />
-    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:background="@drawable/footer_bar" android:layout_width="fill_parent" android:layout_height="62.0dip" android:paddingStart="22.0dip" android:paddingEnd="22.0dip">
-        <View android:background="@drawable/dot_online" android:layout_width="8.0dip" android:layout_height="8.0dip" />
-        <TextView android:textSize="11.5sp" android:textColor="@color/muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="متصل بحسابك" android:layout_marginStart="9.0dip" />
-        <View android:layout_width="0.0dip" android:layout_height="1.0dip" android:layout_weight="1.0" />
-        <TextView android:textSize="10.0sp" android:textStyle="bold" android:textColor="@color/muted" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CLOVERCHAT" android:alpha="0.5" android:letterSpacing="0.1" />
+    <LinearLayout android:orientation="horizontal" android:layoutDirection="ltr" android:gravity="center_vertical" android:id="@id/bottomNav" android:background="@drawable/nav_bar" android:layout_width="fill_parent" android:layout_height="58.0dip" android:layout_marginStart="16.0dip" android:layout_marginEnd="16.0dip" android:layout_marginTop="6.0dip" android:layout_marginBottom="10.0dip" android:paddingStart="6.0dip" android:paddingEnd="6.0dip">
+        <LinearLayout android:id="@id/tabChats" android:orientation="vertical" android:gravity="center" android:focusable="true" android:clickable="true" android:background="@drawable/nav_pill" android:layout_width="0.0dip" android:layout_height="46.0dip" android:layout_weight="1.0" android:paddingStart="6.0dip" android:paddingEnd="6.0dip">
+            <FrameLayout android:layout_width="30.0dip" android:layout_height="24.0dip">
+                <ImageView android:id="@id/navChatsIcon" android:layout_gravity="center" android:layout_width="22.0dip" android:layout_height="22.0dip" android:src="@drawable/ic_chat" android:tint="#ff4da3ff" android:contentDescription="@null" />
+                <TextView android:id="@id/navBadge" android:layout_gravity="top|right" android:background="@drawable/nav_badge" android:gravity="center" android:textSize="9.0sp" android:textStyle="bold" android:textColor="#ffffffff" android:minWidth="16.0dip" android:layout_width="wrap_content" android:layout_height="16.0dip" android:paddingStart="4.0dip" android:paddingEnd="4.0dip" android:visibility="gone" />
+            </FrameLayout>
+            <TextView android:id="@id/navChatsLabel" android:textSize="10.0sp" android:textStyle="bold" android:textColor="#ff4da3ff" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="المحادثات" />
+        </LinearLayout>
+        <LinearLayout android:id="@id/tabContacts" android:orientation="vertical" android:gravity="center" android:focusable="true" android:clickable="true" android:layout_width="0.0dip" android:layout_height="46.0dip" android:layout_weight="1.0" android:paddingStart="6.0dip" android:paddingEnd="6.0dip">
+            <FrameLayout android:layout_width="30.0dip" android:layout_height="24.0dip">
+                <ImageView android:id="@id/navContactsIcon" android:layout_gravity="center" android:layout_width="22.0dip" android:layout_height="22.0dip" android:src="@drawable/ic_contacts" android:tint="#ffd5dee8" android:contentDescription="@null" />
+            </FrameLayout>
+            <TextView android:id="@id/navContactsLabel" android:textSize="10.0sp" android:textStyle="bold" android:textColor="#ffd5dee8" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="جهات الاتصال" />
+        </LinearLayout>
+        <LinearLayout android:id="@id/btnSettings" android:orientation="vertical" android:gravity="center" android:focusable="true" android:clickable="true" android:layout_width="0.0dip" android:layout_height="46.0dip" android:layout_weight="1.0" android:paddingStart="6.0dip" android:paddingEnd="6.0dip">
+            <FrameLayout android:layout_width="30.0dip" android:layout_height="24.0dip">
+                <ImageView android:id="@id/navSettingsIcon" android:layout_gravity="center" android:layout_width="22.0dip" android:layout_height="22.0dip" android:src="@drawable/ic_gear" android:tint="#ffd5dee8" android:contentDescription="@string/cd_settings" />
+            </FrameLayout>
+            <TextView android:id="@id/navSettingsLabel" android:textSize="10.0sp" android:textStyle="bold" android:textColor="#ffd5dee8" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="الإعدادات" />
+        </LinearLayout>
+        <LinearLayout android:id="@id/navProfile" android:orientation="vertical" android:gravity="center" android:focusable="true" android:clickable="true" android:layout_width="0.0dip" android:layout_height="46.0dip" android:layout_weight="1.0" android:paddingStart="6.0dip" android:paddingEnd="6.0dip">
+            <FrameLayout android:layout_width="30.0dip" android:layout_height="24.0dip">
+                <TextView android:id="@id/navAvatar" android:layout_gravity="center" android:background="@drawable/nav_avatar" android:gravity="center" android:textSize="11.0sp" android:textStyle="bold" android:textColor="#ffffffff" android:layout_width="22.0dip" android:layout_height="22.0dip" />
+            </FrameLayout>
+            <TextView android:id="@id/navProfileLabel" android:textSize="10.0sp" android:textStyle="bold" android:textColor="#ffd5dee8" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="الملف الشخصي" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

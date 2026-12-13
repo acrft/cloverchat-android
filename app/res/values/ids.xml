@@ -128,4 +128,15 @@
     <item type="id" name="unread" />
     <item type="id" name="user" />
     <item type="id" name="diagLine" />
+    <item type="id" name="bottomNav" />
+    <item type="id" name="navChatsIcon" />
+    <item type="id" name="navChatsLabel" />
+    <item type="id" name="navBadge" />
+    <item type="id" name="navContactsIcon" />
+    <item type="id" name="navContactsLabel" />
+    <item type="id" name="navSettingsIcon" />
+    <item type="id" name="navSettingsLabel" />
+    <item type="id" name="navProfile" />
+    <item type="id" name="navAvatar" />
+    <item type="id" name="navProfileLabel" />
 </resources>

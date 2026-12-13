@@ -421,6 +421,8 @@
     :cond_0
     invoke-virtual {p1}, Lcom/alamchat/app/Store;->clear()V
 
+    invoke-static {}, Lcom/alamchat/app/Rows;->clearMem()V
+
     .line 122
     sget-object p0, Lcom/alamchat/app/Flow;->INSTANCE:Lcom/alamchat/app/Flow;
 

@@ -877,6 +877,8 @@ public final class Accounts {
         } catch (Throwable t) {
         }
         s.clear();
+        /* ذاكرة القايمة الساكنة بتتمسح هنا كمان: الحساب الجديد ما يبذرش صفوف القديم */
+        Rows.clearMem();
         toast(act, "الحساب اتحفظ. سجّل دخول الحساب التاني");
         Flow.INSTANCE.toLogin(act);
     }

@@ -2982,6 +2982,8 @@
     .line 386
     sput-object v1, Lcom/alamchat/app/ChatsActivity;->memChats:Lorg/json/JSONObject;
 
+    invoke-static {v1, v0}, Lcom/alamchat/app/Rows;->put(Lorg/json/JSONObject;Ljava/lang/String;)V
+
     .line 387
     invoke-virtual {p0}, Lcom/alamchat/app/ChatsActivity;->getApplicationContext()Landroid/content/Context;
 
@@ -4900,7 +4902,23 @@
     .locals 8
 
     .line 337
-    sget-object v0, Lcom/alamchat/app/ChatsActivity;->memChats:Lorg/json/JSONObject;
+    iget-object v1, p0, Lcom/alamchat/app/ChatsActivity;->store:Lcom/alamchat/app/Store;
+
+    if-nez v1, :mu_ok
+
+    const/4 v1, 0x0
+
+    goto :mu_done
+
+    :mu_ok
+    invoke-virtual {v1}, Lcom/alamchat/app/Store;->getUid()Ljava/lang/String;
+
+    move-result-object v1
+
+    :mu_done
+    invoke-static {v1}, Lcom/alamchat/app/Rows;->forUid(Ljava/lang/String;)Lorg/json/JSONObject;
+
+    move-result-object v0
 
     if-nez v0, :cond_0
 

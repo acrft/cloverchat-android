@@ -430,6 +430,8 @@
     invoke-static {p2, p1}, Lcom/alamchat/app/Logout;->clean(Landroid/content/Context;Lcom/alamchat/app/Store;)V
     invoke-virtual {p1}, Lcom/alamchat/app/Store;->clear()V
 
+    invoke-static {}, Lcom/alamchat/app/Rows;->clearMem()V
+
     .line 376
     sget-object p1, Lcom/alamchat/app/CloverAccount;->INSTANCE:Lcom/alamchat/app/CloverAccount;
 
