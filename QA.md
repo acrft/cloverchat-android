@@ -113,3 +113,40 @@ before `Store.clear()` wipes the uid it needs.
 - Not verified without a device: that the shade is empty right after sign-out, and that a message
   sent from another account reaches nothing. The deletion only removes this device's token, so
   any other device still signed in keeps pushing.
+
+## RTDB rules, verified from outside (2026-12-13)
+
+Export of the live rules as the database returned them: `qa/rtdb-rules-2026-12-13.json`.
+
+The pair check is in production and holds. On `chats/$chatId/messages/$id` the write is allowed
+only when `auth.uid` is the prefix or the suffix of `$chatId`, and the message's own `uid` must
+equal `auth.uid`. `userChats/$uid/$chatId` lets either member of that pair write. `reads/$uid`
+is owner-only.
+
+Matrix run with throwaway accounts against the live database, not the emulator:
+
+| Attempt | Result |
+| --- | --- |
+| A writes a message into `chats/D_F` (F not paired with A) | denied, 401 Permission denied |
+| A writes a message into `chats/F_A` | allowed, and correct: that id is A's own chat with F |
+| A writes `userChats/D/D_F` (D's list, chat A is not in) | denied |
+| A writes a message into `chats/D_A` | allowed |
+| A writes `reads/D/D_F` (someone else's receipt) | denied |
+| A writes `reads/A/D_A` | allowed |
+
+A chat id is `cid(a, b)`, so a test chat id must be a pair the account is not part of; using
+`<peer>_<me>` tests the opposite of what it looks like, because that is the account's own chat.
+
+## The failed-send row: wired, but it cannot fire in normal use (2026-12-13)
+
+`showSendFailure` in `index.js` builds the row under the bubble with "الرسالة ما اتبعتتش",
+إعادة المحاولة and حذف. It is reachable only when the RTDB write rejects with a non-auth error.
+Today no user action produces one:
+
+- Chat writes are never denied for a real member; the rules allow exactly the two people in the id.
+- Offline is not a rejection. The write queues and flushes on reconnect, which is the correct
+  behaviour and matches the app's outbox.
+- An expired session takes the other branch, the sign-in row.
+
+So the row is not "tested working". It is wired and unobservable. Do not describe it as verified
+on a real page until some write actually fails.
