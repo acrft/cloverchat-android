@@ -80,6 +80,46 @@ public final class Fail {
                 : "مش قادر أجيب المحادثات دلوقتي. هحاول تاني لوحدي");
     }
 
+    /** تصنيف سريع للخطأ عشان سطر واحد مقصوص يفضل مفهوم */
+    public static String code(Throwable t) {
+        try {
+            if (t == null) {
+                return "OTHER";
+            }
+            String m = t.getMessage();
+            String msg = m == null ? "" : m;
+            String low = msg.toLowerCase();
+            if (t instanceof java.net.UnknownHostException
+                    || t instanceof java.net.ConnectException
+                    || t instanceof java.net.SocketTimeoutException
+                    || t instanceof java.io.IOException && !low.contains("401") && !low.contains("403")
+                    || low.contains("unable to resolve host") || low.contains("timeout")
+                    || low.contains("timed out") || low.contains("econnrefused")) {
+                return "NET";
+            }
+            if (low.contains("401") || low.contains("unauthorized") || low.contains("unauthenticated")
+                    || low.contains("invalid credential") || low.contains("token expired")
+                    || low.contains("id token")) {
+                return "401";
+            }
+            if (low.contains("403") || low.contains("permission denied") || low.contains("permission_denied")) {
+                return "403";
+            }
+            if (t instanceof org.json.JSONException || low.contains("json") || low.contains("parse")
+                    || low.contains("end of input") || low.contains("expected")) {
+                return "PARSE";
+            }
+            String first = msg.trim();
+            int sp = first.indexOf(' ');
+            if (sp > 0) {
+                first = first.substring(0, sp);
+            }
+            return "OTHER:" + (first.length() > 18 ? first.substring(0, 18) : first);
+        } catch (Throwable x) {
+            return "OTHER";
+        }
+    }
+
     /** فشل جلب المحادثات، ومعاه الدليل: أول ٨ من الuid، طول التوكن، ونص الخطأ */
     public static void listDiag(Activity a, Throwable t) {
         String uid = "";
@@ -106,7 +146,7 @@ public final class Fail {
         if (err.length() > 90) {
             err = err.substring(0, 90);
         }
-        String line = "مش قادر أجيب المحادثات · uid=" + (short8.length() == 0 ? "فاضي" : short8)
+        String line = "ERR=" + code(t) + " · uid=" + (short8.length() == 0 ? "فاضي" : short8)
                 + " · tok=" + tokLen + " · " + err;
         set(line);
         SessionGuard.log(a, "list fail uid=[" + uid + "] tokenLen=" + tokLen + " err=" + err);
@@ -185,8 +225,50 @@ public final class Fail {
             pending = null;
             lastSaid = p;
             lastSaidAt = now;
-            UiKt.toast(a, p);
+            if (!showDialog(a, p)) {
+                UiKt.toast(a, p);
+            }
         } catch (Throwable t) {
+        }
+    }
+
+    /** رسالة كاملة قابلة للقراءة والنسخ: التوست بيقص، والديلوج بيدي كل النص */
+    private static boolean showDialog(final Activity a, final String text) {
+        try {
+            if (a == null || a.isFinishing()) {
+                return false;
+            }
+            final android.widget.TextView tv = new android.widget.TextView(a);
+            tv.setText(text);
+            tv.setTextIsSelectable(true);
+            tv.setPadding(36, 28, 36, 28);
+            int pad = 24;
+            android.widget.LinearLayout box = new android.widget.LinearLayout(a);
+            box.setOrientation(android.widget.LinearLayout.VERTICAL);
+            box.setPadding(pad, pad, pad, 0);
+            box.addView(tv, new android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT));
+            final String t2 = text;
+            new android.app.AlertDialog.Builder(a)
+                    .setTitle("تفاصيل الخطأ")
+                    .setView(box)
+                    .setPositiveButton("نسخ", new android.content.DialogInterface.OnClickListener() {
+                        public void onClick(android.content.DialogInterface d, int w) {
+                            try {
+                                android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                                        a.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                                cm.setPrimaryClip(android.content.ClipData.newPlainText("CloverChat", t2));
+                                UiKt.toast(a, "اتنسخ");
+                            } catch (Throwable t) {
+                            }
+                        }
+                    })
+                    .setNegativeButton("تمام", null)
+                    .show();
+            return true;
+        } catch (Throwable t) {
+            return false;
         }
     }
 }
