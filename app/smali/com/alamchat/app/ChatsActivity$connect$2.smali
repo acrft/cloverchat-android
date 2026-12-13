@@ -136,9 +136,13 @@
     goto/16 :goto_2
 
     :catch_0
-    nop
+    move-exception v3
 
-    invoke-static {}, Lcom/alamchat/app/Fail;->list()V
+    iget-object v4, p0, Lcom/alamchat/app/ChatsActivity$connect$2;->this$0:Lcom/alamchat/app/ChatsActivity;
+
+    check-cast v4, Landroid/app/Activity;
+
+    invoke-static {v4, v3}, Lcom/alamchat/app/Fail;->listDiag(Landroid/app/Activity;Ljava/lang/Throwable;)V
 
     move-object v3, v2
 

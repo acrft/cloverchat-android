@@ -80,6 +80,38 @@ public final class Fail {
                 : "مش قادر أجيب المحادثات دلوقتي. هحاول تاني لوحدي");
     }
 
+    /** فشل جلب المحادثات، ومعاه الدليل: أول ٨ من الuid، طول التوكن، ونص الخطأ */
+    public static void listDiag(Activity a, Throwable t) {
+        String uid = "";
+        int tokLen = 0;
+        try {
+            Store s = Store.Companion.get(a);
+            if (s != null) {
+                String u = s.getUid();
+                uid = u == null ? "" : u;
+                String k = s.token();
+                tokLen = k == null ? 0 : k.length();
+            }
+        } catch (Throwable x) {
+        }
+        String short8 = uid.length() > 8 ? uid.substring(0, 8) : uid;
+        String err = "";
+        try {
+            if (t != null) {
+                String m = t.getMessage();
+                err = m == null ? t.getClass().getSimpleName() : m;
+            }
+        } catch (Throwable x) {
+        }
+        if (err.length() > 90) {
+            err = err.substring(0, 90);
+        }
+        String line = "مش قادر أجيب المحادثات · uid=" + (short8.length() == 0 ? "فاضي" : short8)
+                + " · tok=" + tokLen + " · " + err;
+        set(line);
+        SessionGuard.log(a, "list fail uid=[" + uid + "] tokenLen=" + tokLen + " err=" + err);
+    }
+
     /** نفس الرسالة من مكان مفيش فيه الاستثناء في الإيد */
     public static void list() {
         set("مش قادر أجيب المحادثات دلوقتي. هحاول تاني لوحدي");
