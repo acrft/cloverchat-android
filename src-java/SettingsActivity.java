@@ -152,16 +152,7 @@ public class SettingsActivity extends Activity {
             return;
         }
 
-        LinearLayout acc = card();
-        acc.addView(row("الحسابات", accountsLine(), new View.OnClickListener() {
-            public void onClick(View v) {
-                try {
-                    Accounts.choose(SettingsActivity.this);
-                } catch (Throwable t) {
-                }
-            }
-        }));
-        root.addView(acc);
+        /* شيلنا صف الحسابات: التطبيق بقى حساب واحد بس */
 
         // الإشعارات: نفس صف الملف الشخصي
         final Switch sw = (Switch) byId("swNotify");

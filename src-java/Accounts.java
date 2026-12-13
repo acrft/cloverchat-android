@@ -998,8 +998,6 @@ public final class Accounts {
                                ما يبذرش صفوف الحساب القديم ويقراش شاتاته بالتوكن الجديد */
                             Rows.clearMem();
                             s.save(use);
-                            /* دليل التبديل: الuid اللي الجلسة بقت عليه، وهل قراءة واحدة بتنجح بعده */
-                            probe(act, target.optString("uid", ""));
                             /* كاش الحساب الجديد قبل الـrecreate: أول frame فيه صفوفه */
                             Rows.preload(act, target.optString("uid", ""));
                             store(act).edit().putString(ACTIVE, target.optString("uid", "")).apply();

@@ -2245,29 +2245,6 @@
 
     invoke-virtual {p0, p1}, Lcom/alamchat/app/ProfileActivity;->setContentView(I)V
 
-    :try_start_0
-    invoke-static {p0}, Lcom/alamchat/app/Accounts;->wire(Lcom/alamchat/app/ProfileActivity;)V
-
-    # wire بيخلي صف تبديل الحساب ظاهر، فبنخبيه بعدها على طول في نفس المكان
-    sget v0, Lcom/alamchat/app/R$id;->btnSwitchAccount:I
-
-    invoke-virtual {p0, v0}, Lcom/alamchat/app/ProfileActivity;->findViewById(I)Landroid/view/View;
-
-    move-result-object v0
-
-    if-eqz v0, :cond_acc_hidden
-
-    const/16 v1, 0x8
-
-    invoke-virtual {v0, v1}, Landroid/view/View;->setVisibility(I)V
-
-    :cond_acc_hidden
-    :try_end_0
-    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
-
-    goto :goto_0
-
-    .line 126
     :catch_0
     :goto_0
     invoke-static {p0}, Lcom/alamchat/app/NotifRow;->bind(Landroid/app/Activity;)V
