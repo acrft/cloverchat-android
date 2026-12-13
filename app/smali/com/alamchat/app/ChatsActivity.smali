@@ -2432,6 +2432,15 @@
 .method private final onListEvent(Ljava/lang/String;Ljava/lang/String;)V
     .locals 6
 
+    invoke-static {p1, p2}, Lcom/alamchat/app/ChatCache;->noAnswer(Ljava/lang/String;Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    return-void
+
+    :cond_0
     const/4 v0, 0x1
 
     new-array v1, v0, [C
@@ -2456,17 +2465,17 @@
 
     move-result v1
 
-    if-nez v1, :cond_0
+    if-nez v1, :cond_1
 
     const/4 v1, 0x1
 
     goto :goto_0
 
-    :cond_0
+    :cond_1
     const/4 v1, 0x0
 
     :goto_0
-    if-eqz v1, :cond_4
+    if-eqz v1, :cond_5
 
     .line 269
     iget-object p1, p0, Lcom/alamchat/app/ChatsActivity;->chats:Ljava/util/LinkedHashMap;
@@ -2484,7 +2493,7 @@
 
     monitor-exit p1
 
-    if-eqz p2, :cond_8
+    if-eqz p2, :cond_9
 
     .line 272
     :try_start_1
@@ -2498,13 +2507,13 @@
     move-result-object p2
 
     .line 274
-    :cond_1
+    :cond_2
     :goto_1
     invoke-interface {p2}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v1
 
-    if-eqz v1, :cond_8
+    if-eqz v1, :cond_9
 
     .line 275
     invoke-interface {p2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
@@ -2518,11 +2527,11 @@
 
     move-result-object v2
 
-    if-nez v2, :cond_2
+    if-nez v2, :cond_3
 
     goto :goto_1
 
-    :cond_2
+    :cond_3
     const-string v4, "with"
 
     .line 277
@@ -2540,17 +2549,17 @@
 
     move-result v4
 
-    if-lez v4, :cond_3
+    if-lez v4, :cond_4
 
     const/4 v4, 0x1
 
     goto :goto_2
 
-    :cond_3
+    :cond_4
     const/4 v4, 0x0
 
     :goto_2
-    if-eqz v4, :cond_1
+    if-eqz v4, :cond_2
 
     iget-object v4, p0, Lcom/alamchat/app/ChatsActivity;->chats:Ljava/util/LinkedHashMap;
 
@@ -2593,8 +2602,8 @@
 
     throw p2
 
-    :cond_4
-    if-nez p2, :cond_5
+    :cond_5
+    if-nez p2, :cond_6
 
     .line 284
     iget-object p2, p0, Lcom/alamchat/app/ChatsActivity;->chats:Ljava/util/LinkedHashMap;
@@ -2624,7 +2633,7 @@
     throw p1
 
     .line 287
-    :cond_5
+    :cond_6
     :try_start_5
     new-instance v1, Lorg/json/JSONObject;
 
@@ -2647,15 +2656,15 @@
 
     move-result p2
 
-    if-lez p2, :cond_6
+    if-lez p2, :cond_7
 
     goto :goto_3
 
-    :cond_6
+    :cond_7
     const/4 v0, 0x0
 
     :goto_3
-    if-eqz v0, :cond_7
+    if-eqz v0, :cond_8
 
     iget-object p2, p0, Lcom/alamchat/app/ChatsActivity;->chats:Ljava/util/LinkedHashMap;
 
@@ -2687,7 +2696,7 @@
 
     throw p1
 
-    :cond_7
+    :cond_8
     iget-object p2, p0, Lcom/alamchat/app/ChatsActivity;->chats:Ljava/util/LinkedHashMap;
 
     monitor-enter p2
@@ -2719,7 +2728,7 @@
 
     .line 294
     :catch_0
-    :cond_8
+    :cond_9
     :goto_5
     invoke-direct {p0}, Lcom/alamchat/app/ChatsActivity;->scheduleRender()V
 
@@ -2749,7 +2758,7 @@
 
     move-result-object v1
 
-    if-nez v1, :cond_9
+    if-nez v1, :cond_a
 
     invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
@@ -2759,7 +2768,7 @@
 
     move-result-object v1
 
-    :cond_9
+    :cond_a
     invoke-static {v1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
 
     invoke-virtual {p2, v0, v3, v1}, Lcom/alamchat/app/PollStat;->record(Ljava/lang/String;ZLjava/lang/String;)V
@@ -3003,7 +3012,16 @@
 
     invoke-static {p2, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
 
+    invoke-virtual {p2}, Lorg/json/JSONObject;->length()I
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    return-void
+
     .line 388
+    :cond_0
     sget-object v0, Lcom/alamchat/app/Cache;->INSTANCE:Lcom/alamchat/app/Cache;
 
     invoke-static {p0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
@@ -4077,6 +4095,22 @@
 .method private final renderList()V
     .locals 12
 
+    .line 456
+    const/4 v0, 0x0
+
+    iput-boolean v0, p0, Lcom/alamchat/app/ChatsActivity;->renderQueued:Z
+
+    invoke-static {p0}, Lcom/alamchat/app/Render;->force(Landroid/app/Activity;)Z
+
+    move-result v0
+
+    if-eqz v0, :sig_ok
+
+    const/4 v0, 0x0
+
+    iput-object v0, p0, Lcom/alamchat/app/ChatsActivity;->lastSignature:Ljava/lang/String;
+
+    :sig_ok
     .line 458
     iget-object v0, p0, Lcom/alamchat/app/ChatsActivity;->globalSnapshot:Lkotlin/Pair;
 
@@ -4409,25 +4443,7 @@
     move-object v2, v0
 
     :goto_1
-    iget-boolean v0, p0, Lcom/alamchat/app/ChatsActivity;->loadedOnce:Z
-
-    if-eqz v0, :cond_c
-
-    iget-object v0, p0, Lcom/alamchat/app/ChatsActivity;->chats:Ljava/util/LinkedHashMap;
-
-    invoke-virtual {v0}, Ljava/util/LinkedHashMap;->isEmpty()Z
-
-    move-result v0
-
-    if-eqz v0, :cond_c
-
-    goto :goto_2
-
-    :cond_c
-    const/16 v3, 0x8
-
-    :goto_2
-    invoke-virtual {v2, v3}, Landroid/widget/TextView;->setVisibility(I)V
+    invoke-static {p0}, Lcom/alamchat/app/ListState;->apply(Landroid/app/Activity;)V
 
     return-void
 
@@ -5033,6 +5049,79 @@
     return-void
 .end method
 
+.method private final showWhatsNew()V
+    .locals 6
+
+    const/16 v0, 0x79
+
+    :try_start_0
+    const-string v1, "cloverchat_ui"
+
+    const/4 v2, 0x0
+
+    invoke-virtual {p0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v1
+
+    const-string v3, "seen_ver"
+
+    invoke-interface {v1, v3, v2}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
+
+    move-result v3
+
+    if-lt v3, v0, :cond_0
+
+    return-void
+
+    :cond_0
+    invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v1
+
+    const-string v3, "seen_ver"
+
+    invoke-interface {v1, v3, v0}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v1
+
+    invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    new-instance v1, Landroid/app/AlertDialog$Builder;
+
+    invoke-direct {v1, p0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
+
+    const-string v3, "\u0627\u0644\u062c\u062f\u064a\u062f \u0641\u064a \u0647\u0630\u0627 \u0627\u0644\u062a\u062d\u062f\u064a\u062b"
+
+    invoke-virtual {v1, v3}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    const-string v3, "\u2022 \u0625\u0634\u0639\u0627\u0631 \u0648\u0627\u062d\u062f \u0644\u0643\u0644 \u0631\u0633\u0627\u0644\u0629\u060c \u0645\u0634 \u0627\u062a\u0646\u064a\u0646 \u0644\u0648 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0648\u0635\u0644\u062a \u0645\u0631\u062a\u064a\u0646\n\u2022 \u0635\u0648\u0631\u0629 \u0627\u0644\u0644\u064a \u0628\u0639\u062a \u0628\u0642\u062a \u0641\u064a \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u060c \u0648\u0644\u0648 \u0645\u0641\u064a\u0634 \u0635\u0648\u0631\u0629 \u0628\u064a\u0638\u0647\u0631 \u0627\u0644\u062d\u0631\u0641 \u0627\u0644\u0623\u0648\u0644\n\u2022 \u0625\u0635\u0644\u0627\u062d \u0627\u0644\u062d\u0631\u0648\u0641 \u0627\u0644\u0644\u064a \u0643\u0627\u0646\u062a \u0628\u062a\u0637\u0644\u0639 \u0645\u0631\u0628\u0639\u0627\u062a \u0641\u064a \u0635\u0641 \u0627\u0644\u062a\u062d\u062f\u064a\u062b \u0648\u0631\u0633\u0627\u064a\u0644 \u0627\u0644\u0623\u062e\u0637\u0627\u0621\n\u2022 \u0643\u0644 \u0646\u0648\u0627\u0641\u0630 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0628\u0634\u0643\u0644 \u0648\u0627\u062d\u062f \u062f\u0627\u0643\u0646 \u0628\u062d\u0648\u0627\u0641 \u0645\u062f\u0648\u0631\u0629\n\u2022 \u0627\u0644\u062a\u062d\u062f\u064a\u062b \u0628\u0642\u0649 \u0628\u064a\u0642\u0631\u0623 \u0645\u0646 \u0635\u0641\u062d\u0629 \u0627\u0644\u0625\u0635\u062f\u0627\u0631\u0627\u062a \u0627\u0644\u0639\u0627\u0645\u0629 \u0639\u0644\u0649 GitHub"
+
+    invoke-virtual {v1, v3}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    const-string v3, "\u062a\u0645\u0627\u0645"
+
+    const/4 v4, 0x0
+
+    invoke-virtual {v1, v3, v4}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-void
+
+    :catch_0
+    move-exception v0
+
+    return-void
+.end method
+
 .method private final specialRow(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function0;)Landroid/view/View;
     .locals 2
     .annotation system Ldalvik/annotation/Signature;
@@ -5589,19 +5678,19 @@
 
     invoke-direct {p0}, Lcom/alamchat/app/ChatsActivity;->showWhatsNew()V
 
-    :try_start_upd
+    :try_start_0
     invoke-static {p0}, Lcom/alamchat/app/Updater;->check(Landroid/app/Activity;)V
 
     invoke-static {p0}, Lcom/alamchat/app/Updater;->showBanner(Landroid/app/Activity;)V
-    :try_end_upd
-    .catch Ljava/lang/Throwable; {:try_start_upd .. :try_end_upd} :catch_upd
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
-    goto :goto_upd
+    goto :goto_1
 
-    :catch_upd
+    :catch_0
     move-exception v0
 
-    :goto_upd
+    :goto_1
     return-void
 .end method
 
@@ -5889,78 +5978,5 @@
     invoke-virtual {p1}, Lcom/alamchat/app/FsPoller;->refreshNow()V
 
     :cond_0
-    return-void
-.end method
-
-.method private final showWhatsNew()V
-    .locals 6
-
-    const/16 v0, 0x79
-
-    :try_start_wn
-    const-string v1, "cloverchat_ui"
-
-    const/4 v2, 0x0
-
-    invoke-virtual {p0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
-
-    move-result-object v1
-
-    const-string v3, "seen_ver"
-
-    invoke-interface {v1, v3, v2}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
-
-    move-result v3
-
-    if-lt v3, v0, :cond_wn0
-
-    return-void
-
-    :cond_wn0
-    invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v1
-
-    const-string v3, "seen_ver"
-
-    invoke-interface {v1, v3, v0}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v1
-
-    invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->apply()V
-
-    new-instance v1, Landroid/app/AlertDialog$Builder;
-
-    invoke-direct {v1, p0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
-
-    const-string v3, "\u0627\u0644\u062c\u062f\u064a\u062f \u0641\u064a \u0647\u0630\u0627 \u0627\u0644\u062a\u062d\u062f\u064a\u062b"
-
-    invoke-virtual {v1, v3}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
-
-    move-result-object v1
-
-    const-string v3, "\u2022 \u0625\u0634\u0639\u0627\u0631 \u0648\u0627\u062d\u062f \u0644\u0643\u0644 \u0631\u0633\u0627\u0644\u0629\u060c \u0645\u0634 \u0627\u062a\u0646\u064a\u0646 \u0644\u0648 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0648\u0635\u0644\u062a \u0645\u0631\u062a\u064a\u0646\n\u2022 \u0635\u0648\u0631\u0629 \u0627\u0644\u0644\u064a \u0628\u0639\u062a \u0628\u0642\u062a \u0641\u064a \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u060c \u0648\u0644\u0648 \u0645\u0641\u064a\u0634 \u0635\u0648\u0631\u0629 \u0628\u064a\u0638\u0647\u0631 \u0627\u0644\u062d\u0631\u0641 \u0627\u0644\u0623\u0648\u0644\n\u2022 \u0625\u0635\u0644\u0627\u062d \u0627\u0644\u062d\u0631\u0648\u0641 \u0627\u0644\u0644\u064a \u0643\u0627\u0646\u062a \u0628\u062a\u0637\u0644\u0639 \u0645\u0631\u0628\u0639\u0627\u062a \u0641\u064a \u0635\u0641 \u0627\u0644\u062a\u062d\u062f\u064a\u062b \u0648\u0631\u0633\u0627\u064a\u0644 \u0627\u0644\u0623\u062e\u0637\u0627\u0621\n\u2022 \u0643\u0644 \u0646\u0648\u0627\u0641\u0630 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0628\u0634\u0643\u0644 \u0648\u0627\u062d\u062f \u062f\u0627\u0643\u0646 \u0628\u062d\u0648\u0627\u0641 \u0645\u062f\u0648\u0631\u0629\n\u2022 \u0627\u0644\u062a\u062d\u062f\u064a\u062b \u0628\u0642\u0649 \u0628\u064a\u0642\u0631\u0623 \u0645\u0646 \u0635\u0641\u062d\u0629 \u0627\u0644\u0625\u0635\u062f\u0627\u0631\u0627\u062a \u0627\u0644\u0639\u0627\u0645\u0629 \u0639\u0644\u0649 GitHub"
-
-    invoke-virtual {v1, v3}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
-
-    move-result-object v1
-
-    const-string v3, "\u062a\u0645\u0627\u0645"
-
-    const/4 v4, 0x0
-
-    invoke-virtual {v1, v3, v4}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
-
-    move-result-object v1
-
-    invoke-virtual {v1}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
-    :try_end_wn
-    .catch Ljava/lang/Throwable; {:try_start_wn .. :try_end_wn} :catch_wn
-
-    return-void
-
-    :catch_wn
-    move-exception v0
-
     return-void
 .end method

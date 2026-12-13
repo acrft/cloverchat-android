@@ -61,19 +61,29 @@
     .locals 10
 
     # أثناء تبديل الحساب: الرفض أثر انتقالي، مش رسالة للمستخدم
-    invoke-static {}, Lcom/alamchat/app/Switching;->active()Z
-
-    move-result v0
-
-    if-eqz v0, :cc_no_switch
-
-    invoke-static {}, Lcom/alamchat/app/Switching;->message()Ljava/lang/String;
+    invoke-static {}, Lcom/alamchat/app/Switching;->take()Ljava/lang/String;
 
     move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    if-eqz v1, :cc_no_switch
 
     return-object v0
 
     :cc_no_switch
+    # بعد الرسالة الواحدة: أي خطأ أثناء نافذة التبديل بيترجع فاضي (الـtoast بيتجاهل الفاضي)
+    invoke-static {}, Lcom/alamchat/app/Switching;->active()Z
+
+    move-result v1
+
+    if-eqz v1, :cc_real_error
+
+    return-object v0
+
+    :cc_real_error
     const-string v0, "error"
 
     .line 20

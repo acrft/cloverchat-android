@@ -127,4 +127,5 @@
     <item type="id" name="ucUser" />
     <item type="id" name="unread" />
     <item type="id" name="user" />
+    <item type="id" name="diagLine" />
 </resources>
