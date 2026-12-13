@@ -287,7 +287,9 @@
 
     move-result-wide v1
 
-    const-wide/32 v4, 0xdbba0
+    invoke-static {}, Lcom/alamchat/app/Alive;->intervalMs()J
+
+    move-result-wide v4
 
     add-long/2addr v1, v4
 

@@ -171,6 +171,7 @@ public final class Nav {
             wire(act, "tabContacts", ContactsActivity.class);
             wire(act, "btnSettings", SettingsActivity.class);
             wire(act, "navProfile", ProfileActivity.class);
+            Foreground.touch();
             style(act, act.getClass() == ChatsActivity.class,
                     act.getClass() == ContactsActivity.class,
                     act.getClass() == SettingsActivity.class,
