@@ -762,7 +762,7 @@
     move-object/from16 v3, p0
 
     :try_start_2
-    invoke-static {v1}, Lcom/alamchat/app/NotifyTags;->make(Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v2, v1}, Lcom/alamchat/app/NotifyTags;->makeFor(Landroid/app/Notification;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v1
 
