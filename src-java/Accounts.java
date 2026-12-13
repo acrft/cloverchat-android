@@ -388,6 +388,13 @@ public final class Accounts {
                 SharedPreferences sp = c.getSharedPreferences(files[i] + "@" + uid, Context.MODE_PRIVATE);
                 sp.edit().clear().commit();
             }
+            /* كاش الشاتس والبروفايلات والثريدز بتاع الحساب اللي بيتشال:
+               filesDir/cache/<uid>. لو سيبناه، الحساب المتمسوح يفضل على الجهاز
+               ولو رجع دخل تاني تطلعله قائمة قديمة. */
+            try {
+                Cache.INSTANCE.clearAccount(c, uid);
+            } catch (Throwable t) {
+            }
         } catch (Throwable t) {
         }
     }

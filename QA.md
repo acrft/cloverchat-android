@@ -337,3 +337,12 @@ slot's token. The existing dedupe tests (4/4 and 7/7) still pass unchanged.
 - صف 76dp، أفاتار 50dp، اسم 16sp bold، سطر تاني 13sp muted، دايرة صح 26dp، padding أفقي 18dp.
 - الترتيب ثابت، الفاصل hairline، وصف الإضافة آخر صف جوه نفس الكونتينر. الألوان ألوان التطبيق (#18cf79).
 - ما اتأكدش منه: الشكل على جهاز حقيقي.
+
+## v153 self-review (chat-list cache)
+- الكاش كان موجود أصلاً في Cache (ملف لكل uid في filesDir/cache/<uid>): hydrate() بيقراه في onCreate قبل أول renderList، وpersistNow بيكتبه بعد كل رد ناجح، وBackgroundSync كمان. اللي اتضاف مش كاش جديد، ده تثبيت المسار.
+- onListEvent: أي root event من غير data (null / "" / "null") بقى بيرجع على طول بدل ما يفضّي الـmap. الفرق بين «السيرفر قال مفيش شاتس» (بييجي "{}") و«مفيش رد» (null). اتختبر ١٠ حالات في CacheGuardTest.
+- persistNow$lambda$24: مش بيكتب ملف كاش فاضي، فالقايمة المحفوظة مبتتمسحش بكرة فاضية.
+- dropAccountFiles بقى بينده Cache.clearAccount(uid) بعد ما التوكن يتمسح، فكاش الحساب المتمسوح (شاتس/ثريدز/بروفايلات/AI) بيمشي من الجهاز. الحساب الشغال مش بيدخل المسار ده أصلاً (remove() بترفض الـlive uid).
+- Store.token على مسار القايمة: اتأكدت إنه أصلاً بره الـUI thread — connect() بيروح Flow.task، والـtokenProvider بيتنده جوه ثريد FsPoller (start$lambda$1). مفيش تغيير مطلوب.
+- نص الإشعار: contentText بقى «شغال في الخلفية لأداء أفضل»، والعنوان CloverChat زي ما هو. وصف القناة جملة تانية خالص («إشعار صامت…») فما اتلمسش، وأندرويد مش بيحدّث وصف قناة موجودة بعد إنشائها.
+- ما اتأكدش منه: إن أول frame فعلاً بيطلع من الكاش على جهاز حقيقي، وتوقيت أول poll بعد التبديل.
