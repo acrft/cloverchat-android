@@ -59,8 +59,29 @@ public final class Handoff {
                 fail(act, "تعذر إكمال الدخول من الموقع");
                 return;
             }
+            String su = "";
+            String st = "";
+            try {
+                su = sess.getUid();
+                st = sess.getIdToken();
+            } catch (Throwable t) {
+            }
+            boolean noUid = su == null || su.trim().length() == 0;
+            boolean noTok = st == null || st.trim().length() == 0;
+            SessionGuard.log(act, "handoff uid=[" + (su == null ? "" : su) + "] tokenLen="
+                    + (st == null ? 0 : st.length()));
+            if (noUid || noTok) {
+                /* جلسة من غير معرّف أو من غير توكن مش جلسة: مانفتحش التطبيق على حساب فاضي */
+                fail(act, "الدخول مكتملش من ناحية الحساب — اضغط الدخول عبر الموقع تاني");
+                return;
+            }
             final Store store = Store.Companion.get(act);
             store.save(sess);
+            try {
+                SessionGuard.log(act, "saved uid=[" + (store.getUid() == null ? "" : store.getUid())
+                        + "] tokenLen=" + (store.token() == null ? 0 : store.token().length()));
+            } catch (Throwable t) {
+            }
             try {
                 Fs.INSTANCE.profile(store.getUid(), store.token());
             } catch (Throwable ignored) {

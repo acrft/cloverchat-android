@@ -5759,6 +5759,17 @@
     # صندوق البحث مايفتحش الكيبورد لوحده لما نرجع للشاشة
     invoke-static {p0}, Lcom/alamchat/app/SearchFocus;->quiet(Landroid/app/Activity;)V
 
+    # جلسة ناقصة (uid فاضي) مالهاش تفتح التطبيق على حساب فاضي
+    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->check(Landroid/app/Activity;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_sg
+
+    return-void
+
+    :cond_sg
+
     invoke-static {p0}, Lcom/alamchat/app/Nav;->install(Landroid/app/Activity;)V
 
     .line 100
