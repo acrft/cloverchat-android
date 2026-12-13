@@ -1,3 +1,8 @@
+## v181 (4.61) — 13 Dec 2026
+- Clover AI and الشات العام rows draw their marks instead of loading an avatar: ic_mark_ai (dark green circle, light green sparkle with the small ring and plus from his reference) and ic_mark_general (same circle, chat bubble). specialRow no longer calls Avatars.loadOr and no longer carries the webp URL, so no stored or cached image can reach those two rows, and the recycled bitmap that was drawing over the AI row's text is gone.
+- Verified on the decoded APK: specialRow has zero loadOr calls and zero webp URLs, contains ic_mark_ai and ic_mark_general, both drawables are in the resource table.
+- What I did NOT verify: no device run.
+
 ## v180 (4.60) — 13 Dec 2026
 - The profile no longer shows a switch-accounts row. The label he saw ("تبديل الحسابات", plural) was never the layout row I had hidden ("تبديل الحساب", singular): Accounts.wire(ProfileActivity) found the row, set it VISIBLE over the layout's gone, relabelled it from the account state and attached its click listener. ProfileActivity no longer calls it, so the row stays hidden and nothing relabels it.
 - The accounts sheet still opens from الحسابات in settings (SettingsActivity calls Accounts.choose), unchanged.

@@ -5141,7 +5141,7 @@
 .end method
 
 .method private final specialRow(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function0;)Landroid/view/View;
-    .locals 2
+    .locals 3
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -5160,6 +5160,18 @@
     invoke-direct {p0}, Lcom/alamchat/app/ChatsActivity;->takeRow()Landroid/view/View;
 
     move-result-object v0
+
+    const/4 v2, 0x0
+
+    invoke-virtual {p3}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    if-nez v1, :cond_tag_done
+
+    const/4 v2, 0x1
+
+    :cond_tag_done
 
     .line 532
     sget v1, Lcom/alamchat/app/R$id;->name:I
@@ -5275,20 +5287,22 @@
     check-cast p1, Landroid/widget/ImageView;
 
     .line 545
-    sget-object p2, Landroid/widget/ImageView$ScaleType;->CENTER_CROP:Landroid/widget/ImageView$ScaleType;
+    sget-object p2, Landroid/widget/ImageView$ScaleType;->FIT_CENTER:Landroid/widget/ImageView$ScaleType;
 
     invoke-virtual {p1, p2}, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
 
     .line 546
-    sget-object p2, Lcom/alamchat/app/Avatars;->INSTANCE:Lcom/alamchat/app/Avatars;
+    if-nez v2, :cond_mark_general
 
-    invoke-static {p1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
+    sget p2, Lcom/alamchat/app/R$drawable;->ic_mark_ai:I
 
-    const-string p3, "https://cloverchat.github.io/assets/images/cloverchat.webp"
+    goto :goto_mark
 
-    sget p4, Lcom/alamchat/app/R$drawable;->ic_clover:I
+    :cond_mark_general
+    sget p2, Lcom/alamchat/app/R$drawable;->ic_mark_general:I
 
-    invoke-virtual {p2, p1, p3, p4}, Lcom/alamchat/app/Avatars;->loadOr(Landroid/widget/ImageView;Ljava/lang/String;I)V
+    :goto_mark
+    invoke-virtual {p1, p2}, Landroid/widget/ImageView;->setImageResource(I)V
 
     .line 547
     new-instance p1, Lcom/alamchat/app/ChatsActivity$$ExternalSyntheticLambda14;
