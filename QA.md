@@ -373,3 +373,9 @@ slot's token. The existing dedupe tests (4/4 and 7/7) still pass unchanged.
 - فضّلت الحقول rowsUid/rowsGen + قراءتهم في onCreate (مالهمش أي تأثير على السلوك) عشان سطر التشخيص يقول قيمهم الحقيقية.
 - سطر التشخيص: Diag.show بيتنده في آخر renderList وبعد renderList في onCreate، بيقرأ الحقول بالـreflection (store, rowsUid, rowsGen, chats, listChats) وبيقرأ PollStat.getListErr للحالة. لو الـrender اتخطى، سطر onCreate بيفضل يوري map/shown.
 - ما اتأكدش منه: إن القايمة رجعت على جهازه، وإن سطر التشخيص مقروء في سكرين شوت.
+
+## v158 self-review (list drawn but not painted)
+- من سطر التشخيص: uid == rows، map 6، shown 8، load ok. يعني البيانات وصلت والرسم أضاف صفوف فعلاً، واللي ناقص هو إن الشاشة ما اتعرضتش غير لما يروح ويرجع.
+- الإصلاح: renderList بقى يتأكد إنه على الـUI thread قبل ما يلمس أي view (لو مش عليه، بيعمل post لـRender ويرجع). وبقى بيصفّر renderQueued عند الدخول، عشان علامة "مستني يرسم" لو علقت تمنع كل رسم بعده.
+- وكمان: لو الـmap فيه صفوف وlistChats فاضي، بيتجاهل بصمة lastSignature ويعيد الرسم. البصمة لوحدها مش دليل إن اللي على الشاشة فيه صفوف.
+- ما اتأكدش منه: إن الشاشة بقت بترسم على جهازه من أول فتح؛ مفيش جهاز هنا. اللي اتأكدت منه: الكود المفكوك من الـAPK فيه التلاتة (فكرة الـUI thread، تصفير renderQueued، وإسقاط البصمة) والـsmali متوازن الريجيسترات.
