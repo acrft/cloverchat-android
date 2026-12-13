@@ -43,38 +43,61 @@ public final class ListState {
         return v;
     }
 
-    /** صفوف هيكلية بنفس شكل صف الشات: دايرة على اليمين وشريطين مكان الاسم وآخر رسالة */
+    /** صفوف هيكلية بنفس شكل المرجع: دايرة على اليمين، شريطين في النص، وحبة صغيرة على الشمال */
     private static void skeleton(Activity act, LinearLayout list) {
         if (list == null || list.getChildCount() > 0) {
             return;
         }
-        for (int i = 0; i < 6; i++) {
+        android.util.DisplayMetrics dm = act.getResources().getDisplayMetrics();
+        float scale = Math.min(1.35f, dm.widthPixels / (dm.density * 360f));
+        int rowH = dp(act, 65);
+        int avail = list.getHeight();
+        if (avail <= 0) {
+            avail = dm.heightPixels - dp(act, 260);
+        }
+        int count = Math.max(8, avail / Math.max(1, rowH) + 1);
+        int nameW = Math.round(dp(act, 231) * scale);
+        int subW = Math.round(dp(act, 201) * scale);
+        int pillW = Math.round(dp(act, 27) * scale);
+        int grey = 0xff2c3134;
+        for (int i = 0; i < count; i++) {
             LinearLayout row = new LinearLayout(act);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(android.view.Gravity.CENTER_VERTICAL);
             row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-            row.setPaddingRelative(dp(act, 10), 0, dp(act, 15), 0);
+            row.setPaddingRelative(dp(act, 10), 0, dp(act, 10), 0);
 
-            View av = block(act, 36, 36, 0xff20363c, 18);
-            row.addView(av, new LinearLayout.LayoutParams(dp(act, 36), dp(act, 36)));
+            View av = block(act, 41, 41, grey, 21);
+            row.addView(av, new LinearLayout.LayoutParams(dp(act, 41), dp(act, 41)));
 
             LinearLayout tx = new LinearLayout(act);
             tx.setOrientation(LinearLayout.VERTICAL);
             tx.setGravity(android.view.Gravity.RIGHT);
-            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(nameW,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
             tlp.rightMargin = dp(act, 10);
-            View name = block(act, 120, 12, 0xff233a40, 6);
-            tx.addView(name, new LinearLayout.LayoutParams(dp(act, 120), dp(act, 12)));
-            View sub = block(act, 86, 10, 0xff1d3137, 5);
-            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(dp(act, 86), dp(act, 10));
-            slp.topMargin = dp(act, 7);
+            View name = block(act, nameW, 14, grey, 4);
+            tx.addView(name, new LinearLayout.LayoutParams(nameW, dp(act, 14)));
+            View sub = block(act, subW, 10, grey, 3);
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(subW, dp(act, 10));
+            slp.topMargin = dp(act, 8);
             tx.addView(sub, slp);
             row.addView(tx, tlp);
 
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(act, 62));
-            list.addView(row, lp);
+            View spacer = new View(act);
+            row.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
+
+            LinearLayout pillBox = new LinearLayout(act);
+            pillBox.setOrientation(LinearLayout.VERTICAL);
+            pillBox.setGravity(android.view.Gravity.TOP);
+            pillBox.setPadding(0, dp(act, 18), 0, 0);
+            View pill = block(act, pillW, 10, grey, 5);
+            pillBox.addView(pill, new LinearLayout.LayoutParams(pillW, dp(act, 10)));
+            row.addView(pillBox, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+            list.addView(row, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, rowH));
         }
     }
 

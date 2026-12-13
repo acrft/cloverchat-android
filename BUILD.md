@@ -76,6 +76,5 @@ previous one.
 - [ ] QA.md self-review with a plain "what I did NOT verify" line
 
 ## Next build (not built yet)
-- First item: read receipts must not read the token on the main thread. The exact smali
-  edit and the retry-once logic are in `NOTES-v165-receipts.md`. It goes out batched with
-  whatever he reports next, not on its own.
+- (empty: the receipt token fix and the skeleton both went out in v165, see
+  `NOTES-v165-receipts.md` for what was done and how it was verified.)

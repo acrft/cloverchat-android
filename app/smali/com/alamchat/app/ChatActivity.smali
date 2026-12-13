@@ -439,10 +439,10 @@
     return-void
 .end method
 
-.method public static synthetic $r8$lambda$G3NGgnj3iUq6drLr-Ptn-qtC9eM(Ljava/lang/String;Ljava/lang/String;)V
+.method public static synthetic $r8$lambda$G3NGgnj3iUq6drLr-Ptn-qtC9eM(Ljava/lang/String;Lcom/alamchat/app/Store;)V
     .locals 0
 
-    invoke-static {p0, p1}, Lcom/alamchat/app/ChatActivity;->markReceipts$lambda$25(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {p0, p1}, Lcom/alamchat/app/ChatActivity;->markReceipts$lambda$25(Ljava/lang/String;Lcom/alamchat/app/Store;)V
 
     return-void
 .end method
@@ -513,10 +513,10 @@
     return-void
 .end method
 
-.method public static synthetic $r8$lambda$cf8EhY_J2TzgrqNmunS86nGn4X0(Ljava/lang/String;Ljava/lang/String;)V
+.method public static synthetic $r8$lambda$cf8EhY_J2TzgrqNmunS86nGn4X0(Ljava/lang/String;Lcom/alamchat/app/Store;)V
     .locals 0
 
-    invoke-static {p0, p1}, Lcom/alamchat/app/ChatActivity;->markReceipts$lambda$24(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {p0, p1}, Lcom/alamchat/app/ChatActivity;->markReceipts$lambda$24(Ljava/lang/String;Lcom/alamchat/app/Store;)V
 
     return-void
 .end method
@@ -3816,9 +3816,6 @@
     move-object v0, v1
 
     :cond_0
-    invoke-virtual {v0}, Lcom/alamchat/app/Store;->token()Ljava/lang/String;
-
-    move-result-object v0
     :try_end_1
     .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_0
 
@@ -3986,7 +3983,7 @@
 
     new-instance v10, Lcom/alamchat/app/ChatActivity$$ExternalSyntheticLambda1;
 
-    invoke-direct {v10, v6, v0}, Lcom/alamchat/app/ChatActivity$$ExternalSyntheticLambda1;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v10, v6, v0}, Lcom/alamchat/app/ChatActivity$$ExternalSyntheticLambda1;-><init>(Ljava/lang/String;Lcom/alamchat/app/Store;)V
 
     invoke-direct {v7, v10}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
 
@@ -4017,7 +4014,7 @@
 
     new-instance v5, Lcom/alamchat/app/ChatActivity$$ExternalSyntheticLambda2;
 
-    invoke-direct {v5, v6, v0}, Lcom/alamchat/app/ChatActivity$$ExternalSyntheticLambda2;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-direct {v5, v6, v0}, Lcom/alamchat/app/ChatActivity$$ExternalSyntheticLambda2;-><init>(Ljava/lang/String;Lcom/alamchat/app/Store;)V
 
     invoke-direct {v4, v5}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
 
@@ -4030,22 +4027,72 @@
     return-void
 .end method
 
-.method private static final markReceipts$lambda$24(Ljava/lang/String;Ljava/lang/String;)V
-    .locals 7
+.method private static final receiptWrite(Ljava/lang/String;Lcom/alamchat/app/Store;Ljava/lang/String;)V
+    .locals 9
 
-    const-string v0, "$path"
+    const-string v0, "path"
 
     invoke-static {p0, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
 
-    const-string v0, "$token"
+    const-string v0, "store"
 
     invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
 
-    .line 842
-    :try_start_0
-    sget-object v1, Lcom/alamchat/app/Fs;->INSTANCE:Lcom/alamchat/app/Fs;
+    const-string v0, "field"
 
-    const-string v4, "dlv"
+    invoke-static {p2, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    :try_start_0
+    invoke-virtual {p1}, Lcom/alamchat/app/Store;->getIdToken()Ljava/lang/String;
+
+    move-result-object v0
+
+    move-object v1, v0
+
+    check-cast v1, Ljava/lang/CharSequence;
+
+    invoke-static {v1}, Lkotlin/text/StringsKt;->isBlank(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-nez v1, :have
+
+    invoke-virtual {p1}, Lcom/alamchat/app/Store;->token()Ljava/lang/String;
+
+    move-result-object v0
+
+    move-object v1, v0
+
+    check-cast v1, Ljava/lang/CharSequence;
+
+    invoke-static {v1}, Lkotlin/text/StringsKt;->isBlank(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-nez v1, :have
+
+    const-wide/16 v7, 0x258
+
+    invoke-static {v7, v8}, Ljava/lang/Thread;->sleep(J)V
+
+    invoke-virtual {p1}, Lcom/alamchat/app/Store;->token()Ljava/lang/String;
+
+    move-result-object v0
+
+    move-object v1, v0
+
+    check-cast v1, Ljava/lang/CharSequence;
+
+    invoke-static {v1}, Lkotlin/text/StringsKt;->isBlank(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-nez v1, :have
+
+    return-void
+
+    :have
+    sget-object v1, Lcom/alamchat/app/Fs;->INSTANCE:Lcom/alamchat/app/Fs;
 
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
 
@@ -4053,7 +4100,9 @@
 
     move-object v2, p0
 
-    move-object v3, p1
+    move-object v3, v0
+
+    move-object v4, p2
 
     invoke-virtual/range {v1 .. v6}, Lcom/alamchat/app/Fs;->patchField(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
     :try_end_0
@@ -4063,36 +4112,23 @@
     return-void
 .end method
 
-.method private static final markReceipts$lambda$25(Ljava/lang/String;Ljava/lang/String;)V
-    .locals 7
+.method private static final markReceipts$lambda$24(Ljava/lang/String;Lcom/alamchat/app/Store;)V
+    .locals 1
 
-    const-string v0, "$path"
+    const-string v0, "dlv"
 
-    invoke-static {p0, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+    invoke-static {p0, p1, v0}, Lcom/alamchat/app/ChatActivity;->receiptWrite(Ljava/lang/String;Lcom/alamchat/app/Store;Ljava/lang/String;)V
 
-    const-string v0, "$token"
+    return-void
+.end method
 
-    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+.method private static final markReceipts$lambda$25(Ljava/lang/String;Lcom/alamchat/app/Store;)V
+    .locals 1
 
-    .line 845
-    :try_start_0
-    sget-object v1, Lcom/alamchat/app/Fs;->INSTANCE:Lcom/alamchat/app/Fs;
+    const-string v0, "rd"
 
-    const-string v4, "rd"
+    invoke-static {p0, p1, v0}, Lcom/alamchat/app/ChatActivity;->receiptWrite(Ljava/lang/String;Lcom/alamchat/app/Store;Ljava/lang/String;)V
 
-    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
-
-    move-result-wide v5
-
-    move-object v2, p0
-
-    move-object v3, p1
-
-    invoke-virtual/range {v1 .. v6}, Lcom/alamchat/app/Fs;->patchField(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
-    :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
-
-    :catch_0
     return-void
 .end method
 
