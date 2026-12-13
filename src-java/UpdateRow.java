@@ -101,6 +101,31 @@ public final class UpdateRow {
         }
     }
 
+    /** مرة واحدة في كل تشغيل: الشاشة بتترسم الأول، وبعدها الفحص في الخلفية لوحده */
+    private static volatile boolean autoChecked = false;
+
+    static void auto(final Activity a, final TextView status, final TextView last, final TextView btn) {
+        arm(a, status, last, btn);
+        if (autoChecked) {
+            return;
+        }
+        autoChecked = true;
+        try {
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                public void run() {
+                    try {
+                        if (a.isFinishing()) {
+                            return;
+                        }
+                        start(a, status, last, btn);
+                    } catch (Throwable t) {
+                    }
+                }
+            }, 600L);
+        } catch (Throwable t) {
+        }
+    }
+
     static void start(final Activity a, final TextView status, final TextView last, final TextView btn) {
         pending = null;
         try {
