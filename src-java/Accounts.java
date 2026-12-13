@@ -522,6 +522,19 @@ public final class Accounts {
         return "";
     }
 
+    /* السطر التاني في الشيت: اسم المستخدم @، ولو مفيش نرجع للرقم */
+    static String secondaryOfSlot(JSONObject o) {
+        try {
+            JSONObject p = o == null ? null : o.optJSONObject("profile");
+            String u = p == null ? "" : p.optString("username", "");
+            if (u.length() > 0) {
+                return u.startsWith("@") ? u : "@" + u;
+            }
+        } catch (Throwable t) {
+        }
+        return phoneOfSlot(o);
+    }
+
     static String phoneOfSlot(JSONObject o) {
         try {
             if (o == null) {
@@ -646,8 +659,9 @@ public final class Accounts {
     }
 
     private static LinearLayout.LayoutParams rowParams(Context c) {
+        /* زي المرجع: الصفوف أعلى من كده بكتير */
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 62));
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 76));
         return p;
     }
 
@@ -685,7 +699,7 @@ public final class Accounts {
         LinearLayout row = new LinearLayout(act);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(act, 14), 0, dp(act, 14), 0);
+        row.setPadding(dp(act, 18), 0, dp(act, 18), 0);
         row.setClickable(true);
         if (click != null) {
             row.setOnClickListener(click);
@@ -699,18 +713,18 @@ public final class Accounts {
 
         TextView name = new TextView(act);
         name.setText(nameOf(o));
-        name.setTextSize(15f);
+        name.setTextSize(16f);
         name.setTypeface(null, android.graphics.Typeface.BOLD);
         name.setTextColor(0xffe8f3ef);
         name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
 
         TextView sub = new TextView(act);
-        String ph = phoneOfSlot(o);
+        String ph = secondaryOfSlot(o);
         /* الرقم بيتعرض في isolate LTR: من غيرها الـ+ والأرقام بيتقلبوا في سياق RTL
            فيقرأ "17767147 12 20+" وده رقم غلط */
         sub.setText(ph.length() > 0 ? "\u2066" + ph + "\u2069" : "");
-        sub.setTextSize(12f);
+        sub.setTextSize(13f);
         sub.setTextColor(0xff8aa39c);
         sub.setSingleLine(true);
         sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -720,9 +734,9 @@ public final class Accounts {
         texts.addView(sub);
         row.addView(texts, tlp);
 
-        row.addView(avatar(act, photoOfSlot(o), nameOf(o)), new LinearLayout.LayoutParams(dp(act, 44), dp(act, 44)));
+        row.addView(avatar(act, photoOfSlot(o), nameOf(o)), new LinearLayout.LayoutParams(dp(act, 50), dp(act, 50)));
         /* الترتيب في RTL: الأفاتار يمين، الاسم في النص، دايرة الصح على الشمال */
-        row.addView(checkCircle(act, active), new LinearLayout.LayoutParams(dp(act, 24), dp(act, 24)));
+        row.addView(checkCircle(act, active), new LinearLayout.LayoutParams(dp(act, 26), dp(act, 26)));
 
         if (!active) {
             row.setOnLongClickListener(new View.OnLongClickListener() {
