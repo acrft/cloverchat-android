@@ -289,6 +289,111 @@ public final class Accounts {
         }
     }
 
+    /* مسح التوكن مع نتيجة حقيقية: بيحصل على thread بره الـUI وبيرجّع هل اتمسح فعلاً */
+    private static boolean removeTokenSync(final String uid, final String idToken) {
+        final boolean[] ok = new boolean[]{false};
+        final Object lock = new Object();
+        try {
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken()
+                .addOnCompleteListener(new com.google.android.gms.tasks.OnCompleteListener<String>() {
+                    public void onComplete(com.google.android.gms.tasks.Task<String> t) {
+                        try {
+                            if (t != null && t.isSuccessful() && t.getResult() != null) {
+                                String path = tokenPathFor(uid, t.getResult());
+                                if (path.length() > 0) {
+                                    ok[0] = putChecked(RTDB + path, "null", idToken);
+                                }
+                            }
+                        } catch (Throwable x) {
+                        }
+                        synchronized (lock) {
+                            lock.notifyAll();
+                        }
+                    }
+                });
+            synchronized (lock) {
+                lock.wait(6000);
+            }
+        } catch (Throwable t) {
+        }
+        return ok[0];
+    }
+
+    private static boolean putChecked(String url, String body, String idToken) {
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(url + ".json?auth=" + idToken).openConnection();
+            c.setRequestMethod("PUT");
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(15000);
+            c.setDoOutput(true);
+            c.setRequestProperty("content-type", "application/json");
+            OutputStream os = c.getOutputStream();
+            os.write(body.getBytes("UTF-8"));
+            os.close();
+            int code = c.getResponseCode();
+            try {
+                if (code >= 400 && c.getErrorStream() != null) {
+                    c.getErrorStream().close();
+                } else if (c.getInputStream() != null) {
+                    c.getInputStream().close();
+                }
+            } catch (Throwable t) {
+            }
+            return code >= 200 && code < 300;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /* ملفات الحساب اللي على الجهاز: read/notify/contacts بنسختها اللي باسم الحساب */
+    private static void dropAccountFiles(Context c, String uid) {
+        try {
+            if (uid == null || uid.length() == 0) {
+                return;
+            }
+            String[] files = new String[]{"cloverchat_read", "cloverchat_notify", "cloverchat_contacts"};
+            for (int i = 0; i < files.length; i++) {
+                SharedPreferences sp = c.getSharedPreferences(files[i] + "@" + uid, Context.MODE_PRIVATE);
+                sp.edit().clear().commit();
+            }
+        } catch (Throwable t) {
+        }
+    }
+
+    /* الخروج بيمسح توكن الحساب الشغال؛ الحساب المحفوظ التاني توكنه برضه لازم يمشي */
+    static void cleanParkedTokens(final Context c, final String liveUid) {
+        try {
+            for (int i = 0; i < 2; i++) {
+                final JSONObject o = slot(c, i);
+                if (o == null) {
+                    continue;
+                }
+                final String uid = o.optString("uid", "");
+                if (uid.length() == 0 || uid.equals(liveUid)) {
+                    continue;
+                }
+                String tok = o.optString("idToken", "");
+                try {
+                    Fb.Sess sess = Fb.INSTANCE.refresh(o.optString("refreshToken", ""));
+                    if (sess != null && sess.getIdToken() != null && sess.getIdToken().length() > 0) {
+                        tok = sess.getIdToken();
+                    }
+                } catch (Throwable t) {
+                }
+                final String useTok = tok;
+                new Thread(new Runnable() {
+                    public void run() {
+                        try {
+                            removeTokenSync(uid, useTok);
+                        } catch (Throwable t) {
+                        }
+                    }
+                }).start();
+            }
+        } catch (Throwable t) {
+        }
+    }
+
     private static void put(String url, String body, String idToken) {
         try {
             HttpURLConnection c = (HttpURLConnection) new URL(url + ".json?auth=" + idToken).openConnection();
@@ -681,7 +786,34 @@ public final class Accounts {
         Flow.INSTANCE.toLogin(act);
     }
 
+    /* الحساب اللي داخل بيه لازم يكون له سلوت. من غيره التبديل بيكتب فوق سلوت
+       الحساب المحفوظ وبعدها يمسحه، فالحسابين يضيعوا */
+    static void ensureLiveSlot(Activity act) {
+        try {
+            Store s = Store.Companion.get(act);
+            if (s == null || !s.signedIn()) {
+                return;
+            }
+            String uid = s.getUid();
+            if (uid == null || uid.length() == 0 || slotOf(act, uid) >= 0) {
+                return;
+            }
+            JSONObject cur = capture(s);
+            if (cur == null) {
+                return;
+            }
+            for (int i = 0; i < 2; i++) {
+                if (slot(act, i) == null) {
+                    putSlot(act, i, cur);
+                    return;
+                }
+            }
+        } catch (Throwable t) {
+        }
+    }
+
     private static void swap(Activity act, Store s, JSONObject target) {
+        ensureLiveSlot(act);
         JSONObject cur = capture(s);
         if (cur == null) {
             toast(act, "مفيش حساب داخل بيه دلوقتي");
@@ -699,9 +831,14 @@ public final class Accounts {
         }
         int from = slotOf(act, cur.optString("uid", ""));
         int to = slotOf(act, target.optString("uid", ""));
+        /* مفيش سلوت للحسابين: بنرفض بدل ما نكتب فوق حساب محفوظ */
+        if (from < 0 || to < 0 || from == to) {
+            toast(act, "الحساب ده مش محفوظ في مكانه. افتح الشيت وجرّب تاني");
+            return;
+        }
         moveState(act, cur.optString("uid", ""), target.optString("uid", ""));
-        putSlot(act, from >= 0 ? from : 0, cur);
-        putSlot(act, to >= 0 ? to : 1, null);
+        putSlot(act, from, cur);
+        putSlot(act, to, null);
         s.save(sess);
         store(act).edit().putString(ACTIVE, target.optString("uid", "")).apply();
         /* التوكن بيتسجل للحسابين، فاللي مش نشط برضه بيوصله إشعار */
@@ -715,6 +852,8 @@ public final class Accounts {
         if (i >= 0) {
             putSlot(act, i, null);
         }
+        /* ملفات الحساب اللي على الجهاز بتمشي معاه */
+        dropAccountFiles(act, uid);
         /* التوكن بيتشال بتوكن الحساب اللي بيتشال هو: القواعد بتسمح للحساب بمسارحه بس،
            والتوكن المخزّن في السلوت بيموت بعد ساعة، فبنجيب واحد جديد بتوكن التجديد */
         String tok = o.optString("idToken", "");
@@ -727,9 +866,12 @@ public final class Accounts {
         }
         /* لو اللي بيتشال هو الحساب الشغال، التوكن لسه مستخدم: ده مسار الخروج مش مسار الشيل */
         if (uid.length() > 0 && !uid.equals(s.getUid())) {
-            removeToken(uid, tok);
+            final boolean gone = removeTokenSync(uid, tok);
+            /* لو التوكن ما اتشالش، الحساب لسه ممكن يبعت إشعارات: بنقولها صريحة */
+            toast(act, gone ? "اتشال الحساب التاني" : "اتشال من الموبايل، بس الإشعارات ممكن تفضل توصل لحد ما تسجّل دخول وتخرج تاني");
+        } else {
+            toast(act, "اتشال الحساب التاني");
         }
-        toast(act, "اتشال الحساب التاني");
     }
 
     private static void confirmRemove(final Activity act, final JSONObject o) {

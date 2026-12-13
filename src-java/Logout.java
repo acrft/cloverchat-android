@@ -16,6 +16,10 @@ public final class Logout {
     public static void clean(Context c, Store s) {
         cancelNotifications(c);
         try {
+            Accounts.cleanParkedTokens(c, s == null ? null : s.getUid());
+        } catch (Throwable t) {
+        }
+        try {
             final String uid = s == null ? null : s.getUid();
             final String idToken = s == null ? null : s.token();
             if (uid == null || uid.length() == 0 || idToken == null || idToken.length() == 0) {

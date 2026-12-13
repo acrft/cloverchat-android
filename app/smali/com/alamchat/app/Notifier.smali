@@ -438,8 +438,21 @@
     .line 102
     new-instance v11, Landroid/content/Intent;
 
+    # إشعار من حساب مش شغال: الضغط بيفتح القايمة مش شات حساب تاني
+    invoke-static {v0}, Lcom/alamchat/app/AccountTapGuard;->parked(Landroid/content/Context;)Z
+
+    move-result v13
+
+    if-nez v13, :cc_acct_chat
+
+    const-class v13, Lcom/alamchat/app/ChatsActivity;
+
+    goto :cc_acct_cls
+
+    :cc_acct_chat
     const-class v13, Lcom/alamchat/app/ChatActivity;
 
+    :cc_acct_cls
     invoke-direct {v11, v0, v13}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
 
     .line 103

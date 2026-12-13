@@ -28,6 +28,16 @@ public final class NotifyTags {
         }
     }
 
+    /* الحساب اللي الإشعار ده بتاعه، للضغط عليه بعدين */
+    public static String currentAccount() {
+        try {
+            String a = ACCOUNT.get();
+            return a == null ? "" : a;
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
     static String withAccount(String tag) {
         String a = ACCOUNT.get();
         if (a == null || a.length() == 0) {
@@ -83,6 +93,25 @@ public final class NotifyTags {
         return withAccount("c" + chatId + "#" + System.currentTimeMillis() + "-" + seq);
     }
 
+    /* الوسم اللي اتبعت ممكن يكون فيه بادئة الحساب "a<uid>|" — بنشيلها قبل المقارنة،
+       فالمنادي بيستخدم نفس الدالة اللي بتبني الوسم بدل ما يخمّن شكله */
+    static boolean sameChat(String tag, String chatId) {
+        try {
+            if (tag == null || chatId == null) {
+                return false;
+            }
+            String bare = tag;
+            int bar = bare.indexOf('|');
+            if (bar > 0 && bare.startsWith("a")) {
+                bare = bare.substring(bar + 1);
+            }
+            String legacy = "c" + chatId;
+            return bare.equals(legacy) || bare.startsWith(legacy + "#");
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     public static void clear(NotificationManager nm, String chatId) {
         try {
             if (nm == null || chatId == null) {
@@ -99,7 +128,7 @@ public final class NotifyTags {
                         if (t == null) {
                             continue;
                         }
-                        if (t.equals(legacy) || t.startsWith(prefix)) {
+                        if (sameChat(t, chatId)) {
                             nm.cancel(t, s.getId());
                         }
                     }

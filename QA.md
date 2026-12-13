@@ -295,3 +295,12 @@ slot's token. The existing dedupe tests (4/4 and 7/7) still pass unchanged.
 - اللي ما اتغيرش: مفيش تغيير في الشكل ولا في التحميل، الصف بيعرض الحرف لحد ما الصورة توصل.
 - الاختبارات: 14/14، 9/9، 8/8 زي ما هي.
 - ناقص: قياس على جهاز حقيقي (مفيش إيمولاتور هنا)، والتحقق إن القايمة ما بتتجمّدش على جهاز.
+
+## v145 self-review (audit findings 1,2,4,5,6,7)
+1. السلوتات: addSecond كان بيحفظ الحساب الشغال في slot0 وبعدها يسجّل خروج، والحساب الجديد ما كانش بيتحط في سلوت. swap كان بياخد from=-1 ويحطه في slot0 (فوق الحساب المحفوظ) وبعدها يمسح slot0. اتصلح بـ ensureLiveSlot (كل حساب داخل بيه له سلوت) و swap بيرفض لو from<0 أو to<0 أو from==to.
+2. NotifyTags.clear: كان بيدور على "c<chat>#..." والوسم بقى "a<uid>|c<chat>#...". اتضاف sameChat اللي بيشيل بادئة الحساب، وبيغطي الحساب المحفوظ كمان. الاختبارات: 7/7 في tags.sh بعد 3 اختبارات جديدة.
+4. Logout.clean: بقى بينده Accounts.cleanParkedTokens اللي بيجدد توكن الحساب المحفوظ (Fb.refresh) ويمسح pushTokens/<uid>/<key>.
+5. الضغط: AccountTapGuard.parked بيقارن حساب الإشعار بالحساب الشغال، وNotifier.post بيفتح ChatsActivity بدل ChatActivity لما يختلفوا.
+6. remove: removeTokenSync بيرجّع نجاح/فشل حقيقي (كود HTTP)، والتوست بيقول لو التوكن ممكن يفضل شغال.
+7. remove: dropAccountFiles بيمسح cloverchat_read/notify/contacts@<uid>.
+ما اتأكدش منه: سلوك الجهاز الحقيقي (مفيش إيمولاتور)، والـprefs (محتاجة Context حقيقي).
