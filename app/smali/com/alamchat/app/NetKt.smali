@@ -60,6 +60,20 @@
 .method private static final describeError(ILjava/lang/String;)Ljava/lang/String;
     .locals 10
 
+    # أثناء تبديل الحساب: الرفض أثر انتقالي، مش رسالة للمستخدم
+    invoke-static {}, Lcom/alamchat/app/Switching;->active()Z
+
+    move-result v0
+
+    if-eqz v0, :cc_no_switch
+
+    invoke-static {}, Lcom/alamchat/app/Switching;->message()Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cc_no_switch
     const-string v0, "error"
 
     .line 20

@@ -593,27 +593,31 @@ public final class Accounts {
             boxBg.setCornerRadius(dp(act, 15));
             box.setBackground(boxBg);
 
-            JSONObject cur = capture(s);
-            boolean addedDivider = false;
-            if (cur != null) {
-                box.addView(accountRow(act, cur, true, null), rowParams(act));
-                addedDivider = true;
-            }
-            if (o != null) {
-                if (addedDivider) {
+            /* ترتيب الصفوف ثابت زي ما هي محفوظة: اللي بيتغير هو علامة الصح بس */
+            ensureLiveSlot(act);
+            String liveUid = s == null ? "" : s.getUid();
+            boolean firstRow = true;
+            for (int i = 0; i < 2; i++) {
+                final JSONObject rowJson = slot(act, i);
+                if (rowJson == null) {
+                    continue;
+                }
+                if (!firstRow) {
                     box.addView(divider(act), dividerParams(act));
                 }
-                box.addView(accountRow(act, o, false, new View.OnClickListener() {
+                boolean isLive = liveUid != null && liveUid.length() > 0
+                        && liveUid.equals(rowJson.optString("uid", ""));
+                box.addView(accountRow(act, rowJson, isLive, isLive ? null : new View.OnClickListener() {
                     public void onClick(View v) {
-                        swap(act, s, o);
+                        swap(act, s, rowJson);
                     }
                 }), rowParams(act));
-                addedDivider = true;
+                firstRow = false;
             }
             /* حسابين خلاص: صف الإضافة بيتشال من الشيت، مفيش صف مقفول ولا شرح */
-            boolean roomForMore = o == null;
+            boolean roomForMore = slot(act, 0) == null || slot(act, 1) == null;
             if (roomForMore) {
-                if (addedDivider) {
+                if (!firstRow) {
                     box.addView(divider(act), dividerParams(act));
                 }
                 box.addView(addRow(act, new View.OnClickListener() {
@@ -912,11 +916,13 @@ public final class Accounts {
                                 toast(act, "الحساب ده محتاج تسجيل دخول تاني");
                                 return;
                             }
+                            /* الجلسة الجديدة الأول: أي قراءة بعد كده بتيجي بتوكن الحساب الجديد */
+                            Switching.start();
+                            s.save(use);
+                            store(act).edit().putString(ACTIVE, target.optString("uid", "")).apply();
                             moveState(act, cur.optString("uid", ""), target.optString("uid", ""));
                             putSlot(act, from, cur);
                             putSlot(act, to, null);
-                            s.save(use);
-                            store(act).edit().putString(ACTIVE, target.optString("uid", "")).apply();
                             registerToken(act, target.optString("uid", ""), use.getIdToken());
                             closeSheet();
                             restart(act);
