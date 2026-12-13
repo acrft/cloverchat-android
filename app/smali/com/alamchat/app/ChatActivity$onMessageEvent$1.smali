@@ -396,6 +396,17 @@
     .line 281
     invoke-static {v0, v1}, Lcom/alamchat/app/ChatActivity;->access$markReceipts(Lcom/alamchat/app/ChatActivity;Ljava/util/List;)V
 
+    # نفس المسار اللي بيشتغل: بعد ما الرسايل الجديدة تتعلّم، علّم اللي على الشاشة فعلاً
+    :try_start_stamp0
+    invoke-static {v0}, Lcom/alamchat/app/Stamp;->onOpen(Lcom/alamchat/app/ChatActivity;)V
+    :try_end_stamp0
+    .catch Ljava/lang/Throwable; {:try_start_stamp0 .. :try_end_stamp0} :catch_stamp0
+
+    goto :goto_stamp0
+
+    :catch_stamp0
+    :goto_stamp0
+
     .line 282
     iget-object v0, p0, Lcom/alamchat/app/ChatActivity$onMessageEvent$1;->this$0:Lcom/alamchat/app/ChatActivity;
 
@@ -493,6 +504,17 @@
 
     .line 287
     invoke-static {v0, v3}, Lcom/alamchat/app/ChatActivity;->access$markReceipts(Lcom/alamchat/app/ChatActivity;Ljava/util/List;)V
+
+    # نفس المسار اللي بيشتغل: بعد ما الرسايل الجديدة تتعلّم، علّم اللي على الشاشة فعلاً
+    :try_start_stamp1
+    invoke-static {v0}, Lcom/alamchat/app/Stamp;->onOpen(Lcom/alamchat/app/ChatActivity;)V
+    :try_end_stamp1
+    .catch Ljava/lang/Throwable; {:try_start_stamp1 .. :try_end_stamp1} :catch_stamp1
+
+    goto :goto_stamp1
+
+    :catch_stamp1
+    :goto_stamp1
 
     .line 288
     iget-object v0, p0, Lcom/alamchat/app/ChatActivity$onMessageEvent$1;->this$0:Lcom/alamchat/app/ChatActivity;

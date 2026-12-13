@@ -233,3 +233,15 @@ wrong; v138 puts the app's delivered stamp back on Firestore, which is what v136
 The RTDB rules change from today (member may stamp only `dlv`/`rd` on a mirrored message) is kept
 so the mirror stays writable, but it is not what makes a tick work. The Firestore rule that matters
 was already there: `allow update: if member(chatId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dlv','rd'])`.
+
+## Messages already on screen count as read (v139)
+
+`markReceipts` was only called from `ChatActivity$onMessageEvent$1`, so it stamped messages that
+arrived while the chat was open and never the ones already on screen when the chat opened. v139 adds
+`Stamp.onOpen(activity)` at those same two call sites (no lifecycle hook, no new thread): it hands the
+activity's own message map to the existing `markReceipts`, filtered to messages that are not his own
+and do not already carry both `dlv` and `rd`, so a render cannot turn into a write storm.
+
+Proven without a device: the exact PATCH the app issues for a message that already exists returns 200
+with a real reader token, and the sender reads `dlv` and `rd` back on the document; a repeat PATCH is
+also 200. Not proven: the on-device path, i.e. opening a chat and seeing the other side turn blue.
