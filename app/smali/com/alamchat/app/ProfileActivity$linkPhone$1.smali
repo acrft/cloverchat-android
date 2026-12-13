@@ -342,7 +342,7 @@
     :cond_7
     new-instance v0, Lcom/alamchat/app/ApiError;
 
-    const-string v1, "\u062a\u0639\u0630\u0631 \u0625\u0646\u0634\u0627\u0621 \u0637\u0644\u0628 \u0631\u0628\u0637 \u0627\u0644\u0647\u0627\u062a\u0641"
+    const-string v1, "\u062a\u0639\u0630\u0631 \u0625\u0646\u0634\u0627\u0621 \u0637\u0644\u0628 \u0631\u0628\u0637 \u062a\u0644\u062c\u0631\u0627\u0645"
 
     invoke-direct {v0, v1, v9, v10, v2}, Lcom/alamchat/app/ApiError;-><init>(Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 

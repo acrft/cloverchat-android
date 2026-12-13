@@ -380,6 +380,8 @@
     :catch_0
     nop
 
+    invoke-static {}, Lcom/alamchat/app/Fail;->contacts()V
+
     goto :goto_4
 
     .line 142

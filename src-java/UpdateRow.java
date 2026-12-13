@@ -20,7 +20,11 @@ public final class UpdateRow {
     private static final String PREFS = "cloverchat_ui";
     private static final String KEY_OK = "upd_ok_at";
 
+    static volatile String manifestUrl = MANIFEST;
+
     private static volatile String pending = null;
+    private static volatile String pendingUrl = "";
+    private static volatile String pendingMd5 = "";
 
     public static void bind(final Activity a) {
         try {
@@ -39,7 +43,7 @@ public final class UpdateRow {
             btn.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     if (pending != null) {
-                        Updater.install(a, pending);
+                        Install.start(a, pendingUrl, pendingMd5, status, btn);
                         return;
                     }
                     start(a, status, last, btn);
@@ -103,6 +107,8 @@ public final class UpdateRow {
                             if (f.state == 0) {
                                 long now = System.currentTimeMillis();
                                 pending = null;
+                                pendingUrl = "";
+                                pendingMd5 = "";
                                 status.setText("أنت على أحدث إصدار (" + versionName(a) + ")");
                                 btn.setText("تحقق من التحديث");
                                 SharedPreferences.Editor e = prefs(a).edit();
@@ -114,6 +120,8 @@ public final class UpdateRow {
                                 }
                             } else if (f.state == 1) {
                                 pending = f.tag;
+                                pendingUrl = f.apk;
+                                pendingMd5 = f.md5;
                                 status.setText("يوجد إصدار أحدث: " + f.versionName + " (" + f.tag + ")");
                                 btn.setText("تثبيت " + f.tag);
                                 SharedPreferences.Editor e = prefs(a).edit();
@@ -127,19 +135,19 @@ public final class UpdateRow {
                                 }
                             } else if (f.state == 5) {
                                 pending = null;
-                                status.setText("فيه إصدار أحدث " + f.tag + " بس المنيفست مفيهوش رابط APK");
+                                status.setText("فيه إصدار أحدث " + f.tag + " بس مفيهوش رابط APK");
                                 btn.setText("تحقق من التحديث");
                             } else if (f.state == 2) {
                                 pending = null;
-                                status.setText("مفيش اتصال بالإنترنت — اتأكد من الشبكة وجرّب تاني");
+                                status.setText("مش قادر أتأكد من التحديث دلوقتي — مفيش نت");
                                 btn.setText("تحقق من التحديث");
                             } else if (f.state == 3) {
                                 pending = null;
-                                status.setText("تعذر التحقق (الموقع رد " + f.code + ") — جرّب تاني");
+                                status.setText("مش قادر أتأكد من التحديث دلوقتي، جرّب تاني");
                                 btn.setText("تحقق من التحديث");
                             } else {
                                 pending = null;
-                                status.setText("رد غير مفهوم من الموقع — جرّب تاني");
+                                status.setText("مش قادر أتأكد من التحديث دلوقتي، جرّب تاني");
                                 btn.setText("تحقق من التحديث");
                             }
                         } catch (Throwable t) {
@@ -158,12 +166,86 @@ public final class UpdateRow {
         String tag = "";
         String apk = "";
         String note = "";
+        String md5 = "";
+        String detail = "";
     }
 
-    static Result fetch(int installed) {
+    static final String API = "https://api.github.com/repos/acrft/cloverchat-android/releases/latest";
+
+    static volatile int ghCode = 0;
+
+    /** Primary source: the public GitHub release. Null when it cannot be used. */
+    static Result fromGithub(int installed) {
+        String body;
+        try {
+            body = get(API);
+        } catch (Throwable t) {
+            return null;
+        }
+        ghCode = lastCode;
+        if (body == null) {
+            return null;
+        }
+        JSONObject o;
+        try {
+            o = new JSONObject(body);
+        } catch (Throwable t) {
+            return null;
+        }
+        String tag = o.optString("tag_name", "");
+        int v = tagVersion(tag);
+        if (v <= 0) {
+            return null;
+        }
+        Result r = new Result();
+        r.version = v;
+        r.tag = "v" + v;
+        r.versionName = o.optString("name", "");
+        r.note = o.optString("body", "");
+        String url = "";
+        org.json.JSONArray arr = o.optJSONArray("assets");
+        if (arr != null) {
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject a = arr.optJSONObject(i);
+                if (a == null) {
+                    continue;
+                }
+                if (a.optString("name", "").toLowerCase(Locale.US).endsWith(".apk")) {
+                    url = a.optString("browser_download_url", "");
+                    break;
+                }
+            }
+        }
+        r.apk = url;
+        if (v <= installed) {
+            r.state = 0;
+            return r;
+        }
+        if (url.length() == 0) {
+            r.state = 5;
+            return r;
+        }
+        try {
+            Result s = fromSite(installed);
+            if (s != null && s.version == v) {
+                if (s.md5.length() > 0) {
+                    r.md5 = s.md5;
+                }
+                if (s.versionName.length() > 0) {
+                    r.versionName = s.versionName;
+                }
+            }
+        } catch (Throwable t) {
+        }
+        r.state = 1;
+        return r;
+    }
+
+    /** Fallback source: the site manifest, which also carries the md5. */
+    static Result fromSite(int installed) {
         Result r = new Result();
         try {
-            String body = get(MANIFEST);
+            String body = get(manifestUrl);
             r.code = lastCode;
             if (body == null) {
                 r.state = 3;
@@ -174,6 +256,7 @@ public final class UpdateRow {
             r.versionName = o.optString("versionName", "");
             r.apk = o.optString("apk", "");
             r.note = o.optString("note", "");
+            r.md5 = o.optString("md5", "");
             if (r.version <= 0) {
                 r.state = 4;
                 return r;
@@ -195,6 +278,72 @@ public final class UpdateRow {
             r.state = 4;
         }
         return r;
+    }
+
+    static int tagVersion(String tag) {
+        try {
+            StringBuilder d = new StringBuilder();
+            for (int i = 0; i < tag.length(); i++) {
+                char c = tag.charAt(i);
+                if (c >= '0' && c <= '9') {
+                    d.append(c);
+                } else if (d.length() > 0) {
+                    break;
+                }
+            }
+            if (d.length() == 0) {
+                return 0;
+            }
+            return Integer.parseInt(d.toString());
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    /** GitHub first, the site manifest as fallback. Says which step failed. */
+    static Result fetch(int installed) {
+        String ghErr = "";
+        Result r = null;
+        try {
+            r = fromGithub(installed);
+        } catch (Throwable t) {
+            ghErr = shortErr(t);
+        }
+        if (r != null) {
+            return r;
+        }
+        if (ghErr.length() == 0) {
+            ghErr = "رد " + ghCode;
+        }
+        Result s = null;
+        try {
+            s = fromSite(installed);
+        } catch (Throwable t) {
+            r = new Result();
+            r.state = 2;
+            r.detail = "GitHub: " + ghErr + " / الموقع: " + shortErr(t);
+            return r;
+        }
+        if (s == null) {
+            r = new Result();
+            r.state = 2;
+            r.detail = "GitHub: " + ghErr + " / الموقع: مفيش رد";
+            return r;
+        }
+        if (s.state >= 2) {
+            s.detail = "GitHub: " + ghErr + " / الموقع: رد " + s.code;
+        }
+        return s;
+    }
+
+    static String shortErr(Throwable t) {
+        if (t instanceof java.net.UnknownHostException) {
+            return "مفيش اتصال";
+        }
+        if (t instanceof java.net.SocketTimeoutException) {
+            return "انتهى الوقت";
+        }
+        return t.getClass().getSimpleName();
     }
 
     static volatile int lastCode = 0;

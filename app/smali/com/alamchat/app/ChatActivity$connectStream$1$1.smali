@@ -86,19 +86,7 @@
 
     check-cast v0, Landroid/app/Activity;
 
-    new-instance v1, Ljava/lang/StringBuilder;
-
-    const-string v2, "\u062a\u0639\u0630\u0631 \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0631\u0633\u0627\u0626\u0644: "
-
-    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    iget-object v2, p0, Lcom/alamchat/app/ChatActivity$connectStream$1$1;->$why:Ljava/lang/String;
-
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v1
+    const-string v1, "\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062c\u064a\u0628 \u0627\u0644\u0631\u0633\u0627\u0626\u0644\u060c \u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a"
 
     invoke-static {v0, v1}, Lcom/alamchat/app/UiKt;->toast(Landroid/app/Activity;Ljava/lang/String;)V
 

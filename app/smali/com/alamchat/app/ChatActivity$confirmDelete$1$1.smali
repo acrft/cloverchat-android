@@ -304,6 +304,8 @@
     :catch_0
     move-exception v4
 
+    invoke-static {v4}, Lcom/alamchat/app/Fail;->delete(Ljava/lang/Throwable;)V
+
     .line 677
     new-instance v5, Ljava/lang/StringBuilder;
 

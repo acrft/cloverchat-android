@@ -468,7 +468,7 @@
 
     invoke-direct {v0, v1}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
 
-    const-string v1, "\u062a\u0641\u0635\u0644 \u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062a\u0641 \u0639\u0646 \u062d\u0633\u0627\u0628\u0643\u061f"
+    const-string v1, "\u062a\u0641\u0635\u0644 \u062a\u0644\u062c\u0631\u0627\u0645 \u0639\u0646 \u062d\u0633\u0627\u0628\u0643\u061f"
 
     .line 354
     check-cast v1, Ljava/lang/CharSequence;
@@ -1265,7 +1265,7 @@
     :cond_6
     if-eqz v4, :cond_7
 
-    const-string v3, "\u0631\u0628\u0637 \u0631\u0642\u0645 \u0647\u0627\u062a\u0641 \u0639\u0628\u0631 Telegram"
+    const-string v3, "\u0631\u0628\u0637 \u062a\u0644\u062c\u0631\u0627\u0645"
 
     goto :goto_2
 
@@ -1273,7 +1273,7 @@
     :cond_7
     new-instance v3, Ljava/lang/StringBuilder;
 
-    const-string v4, "\u2705 \u0627\u0644\u0647\u0627\u062a\u0641 \u0627\u0644\u0645\u0631\u062a\u0628\u0637: "
+    const-string v4, "\u2705 \u062a\u0644\u062c\u0631\u0627\u0645 \u0627\u0644\u0645\u0631\u062a\u0628\u0637: "
 
     invoke-direct {v3, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 

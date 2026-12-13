@@ -139,6 +139,7 @@ public final class ListState {
     public static void apply(Activity act) {
         try {
             Nav.install(act);
+            Fail.drain(act);
             int rows = 0;
             Object chats = field(act, "chats");
             if (chats instanceof LinkedHashMap) {

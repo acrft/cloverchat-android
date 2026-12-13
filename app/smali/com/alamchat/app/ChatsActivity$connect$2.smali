@@ -138,6 +138,8 @@
     :catch_0
     nop
 
+    invoke-static {}, Lcom/alamchat/app/Fail;->list()V
+
     move-object v3, v2
 
     :goto_0

@@ -6222,6 +6222,8 @@
 
     invoke-direct {p0, v0}, Lcom/alamchat/app/ChatActivity;->sendMessage(Lorg/json/JSONObject;)V
 
+    invoke-static {p0}, Lcom/alamchat/app/Fail;->soon(Landroid/app/Activity;)V
+
     :goto_2
     return-void
 .end method

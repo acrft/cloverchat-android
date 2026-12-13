@@ -87,7 +87,7 @@
 
     check-cast v0, Landroid/app/Activity;
 
-    const-string v1, "\u062a\u0645 \u0631\u0628\u0637 \u0631\u0642\u0645\u0643"
+    const-string v1, "\u062a\u0645 \u0631\u0628\u0637 \u062a\u0644\u062c\u0631\u0627\u0645"
 
     invoke-static {v0, v1}, Lcom/alamchat/app/UiKt;->toast(Landroid/app/Activity;Ljava/lang/String;)V
 
