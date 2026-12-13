@@ -1,3 +1,10 @@
+## v173 (4.53) — 13 Dec 2026
+- Settings now carries the profile's own rows, moved verbatim: the notification row with its switch, the update row with its version/status lines and its 55dp check button, and the logout button with its icon. Byte-identical blocks, no restyle. The profile keeps them as `gone` views so its findViewById still resolves.
+- Fixed a v171 defect: the profile hid the label column inside those rows instead of the rows, so a bare switch and a bare check button were still visible on the profile. Whole rows are hidden now.
+- Update download shows a real progress bar: percent from bytes read against Content-Length, redrawn at most every 120ms, unknown length falls back to bytes downloaded with no percentage, and the bar disappears on finish or failure.
+- The notification state line no longer repeats the row's own subtitle when notifications are on.
+- What I did NOT verify: no device run. The progress bar's on-screen behaviour during a real download was not observed on hardware; the numbers come from the code path.
+
 # QA list
 
 Every build gets a self-review pass before it goes out. What was checked, what it proves, and what still needs a phone.

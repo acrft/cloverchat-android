@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.view.View;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -32,6 +33,10 @@ public final class UpdateRow {
             final TextView status = (TextView) a.findViewById(R.id.updStatus);
             final TextView last = (TextView) a.findViewById(R.id.updLast);
             final TextView btn = (TextView) a.findViewById(R.id.updCheck);
+            final ProgressBar bar = (ProgressBar) a.findViewById(
+                    a.getResources().getIdentifier("updBar", "id", a.getPackageName()));
+            final TextView pct = (TextView) a.findViewById(
+                    a.getResources().getIdentifier("updPct", "id", a.getPackageName()));
             if (ver == null || status == null || btn == null) {
                 return;
             }
@@ -43,7 +48,7 @@ public final class UpdateRow {
             btn.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     if (pending != null) {
-                        Install.start(a, pendingUrl, pendingMd5, status, btn);
+                        Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
                         return;
                     }
                     start(a, status, last, btn);
@@ -83,6 +88,11 @@ public final class UpdateRow {
 
     /** يوصّل زر التحقق ويحط سطر البداية، من غير أي طلب شبكة على الفتح */
     static void arm(final Activity a, final TextView status, final TextView last, final TextView btn) {
+        arm(a, status, last, btn, null, null);
+    }
+
+    static void arm(final Activity a, final TextView status, final TextView last, final TextView btn,
+                    final ProgressBar bar, final TextView pct) {
         try {
             pending = null;
             status.setText("لسه ما اتحققناش من التحديث");
@@ -91,7 +101,7 @@ public final class UpdateRow {
             btn.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     if (pending != null) {
-                        Install.start(a, pendingUrl, pendingMd5, status, btn);
+                        Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
                         return;
                     }
                     start(a, status, last, btn);
@@ -105,7 +115,12 @@ public final class UpdateRow {
     private static volatile boolean autoChecked = false;
 
     static void auto(final Activity a, final TextView status, final TextView last, final TextView btn) {
-        arm(a, status, last, btn);
+        auto(a, status, last, btn, null, null);
+    }
+
+    static void auto(final Activity a, final TextView status, final TextView last, final TextView btn,
+                     final ProgressBar bar, final TextView pct) {
+        arm(a, status, last, btn, bar, pct);
         if (autoChecked) {
             return;
         }

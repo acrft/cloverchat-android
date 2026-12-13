@@ -140,4 +140,6 @@
     <item type="id" name="navAvatar" />
     <item type="id" name="navProfileLabel" />
     <item type="id" name="settingsBody" />
+    <item type="id" name="updBar" />
+    <item type="id" name="updPct" />
 </resources>
