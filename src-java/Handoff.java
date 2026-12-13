@@ -7,6 +7,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import org.json.JSONObject;
 
 /**
@@ -18,11 +21,20 @@ public final class Handoff {
 
     private static final String REDEEM = "https://cloverchat-handoff.eldinalam91.workers.dev/redeem";
 
+    /* كل nonce بيتجرّب مرة واحدة بس في عمر التطبيق: الرابط بيتحرق من أول استعمال،
+       فإعادة المحاولة بنفس الرابط هي اللي كانت بتطلع "الرابط ده مش صالح خلاص". */
+    private static final Set<String> TRIED = Collections.synchronizedSet(new HashSet<String>());
+
     public static void start(final Activity act, final String nonce) {
         if (act == null || nonce == null || nonce.length() != 36) {
             if (act != null) {
                 Flow.INSTANCE.toLogin(act);
             }
+            return;
+        }
+        if (!TRIED.add(nonce)) {
+            /* جرّبناه قبل كده: مفيش فايدة نحرقه تاني، بنقول له ياخد رابط جديد */
+            fail(act, "الرابط ده استعملناه قبل كده — اضغط الدخول عبر الموقع وهات رابط جديد");
             return;
         }
         Thread t = new Thread(new Runnable() {
@@ -38,7 +50,8 @@ public final class Handoff {
         try {
             String custom = redeem(nonce);
             if (custom == null || custom.length() == 0) {
-                fail(act, "الرابط ده مش صالح خلاص — افتح الموقع وسجّل الدخول تاني");
+                /* رابط جديد كل محاولة: مش بنعيد نفس الرابط، وبنطلب واحد طازة من الموقع */
+                fail(act, "الرابط ده مش صالح خلاص — اضغط الدخول عبر الموقع وهات رابط جديد");
                 return;
             }
             Fb.Sess sess = Fb.INSTANCE.signInCustomToken(custom);
