@@ -89,6 +89,9 @@ public final class Fail {
             String m = t.getMessage();
             String msg = m == null ? "" : m;
             String low = msg.toLowerCase();
+            if (low.contains("429") || low.contains("محاولات كتير") || low.contains("too many")) {
+                return "429";
+            }
             if (t instanceof java.net.UnknownHostException
                     || t instanceof java.net.ConnectException
                     || t instanceof java.net.SocketTimeoutException
@@ -146,8 +149,12 @@ public final class Fail {
         if (err.length() > 90) {
             err = err.substring(0, 90);
         }
-        String line = "ERR=" + code(t) + " · uid=" + (short8.length() == 0 ? "فاضي" : short8)
-                + " · tok=" + tokLen + " · " + err;
+        String cls = code(t);
+        String shown = "429".equals(cls)
+                ? "السيرفر مشغول من كتر المحاولات — استنى دقيقة وهيرجع لوحده"
+                : err;
+        String line = "ERR=" + cls + " · uid=" + (short8.length() == 0 ? "فاضي" : short8)
+                + " · tok=" + tokLen + " · " + shown;
         set(line);
         SessionGuard.log(a, "list fail uid=[" + uid + "] tokenLen=" + tokLen + " err=" + err);
     }
