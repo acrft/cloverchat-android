@@ -195,3 +195,22 @@ the same write from a non-member returns 403, and the POST + `X-HTTP-Method-Over
 (the branch the app takes if the stack refuses the verb) also returns 200.
 Not proven without a device: the real background push writing the stamp, and the sender's tick moving
 to ✓✓ while the recipient never opens the chat.
+
+## Receipts live in the Realtime Database (v137)
+
+Messages are RTDB nodes (`chats/<chatId>/messages/<key>`), so `dlv` and `rd` belong there too. v136
+wrote `dlv` to Firestore, which nothing reads; v137 removes that and writes the RTDB child instead.
+
+- `Delivered.mark` now PUTs `chats/<chatId>/messages/<key>/dlv` with the stored idToken, and refreshes
+  the session once on 401/403 before giving up.
+- The rules now allow it: `dlv` and `rd` are declared children of a message with a number check, the
+  message write rule accepts a member update only when every content field is unchanged, and the
+  validate accepts an unchanged uid so a recipient can stamp a message they did not write.
+  Applied ruleset saved at `qa/rtdb-rules-2026-12-13-applied.json`; the pre-change export is
+  `qa/rtdb-rules-2026-12-13.json`.
+
+Matrix against the live database, actual codes: create 200, member sets dlv 200, member sets rd 200,
+member changes text 401, uid 401, time 401, non-member sets dlv 401, delete someone else's 401,
+delete own 200. The Java request shape was run from a JVM: 200, and the sender reads dlv on the node.
+
+Not proven without a device: the push handler stamping in the background, and the sender's tick.
