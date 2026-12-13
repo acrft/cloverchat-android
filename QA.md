@@ -311,3 +311,9 @@ slot's token. The existing dedupe tests (4/4 and 7/7) still pass unchanged.
 - الضغط على الحساب الشغال: closeSheet فقط، وswap بيرفض بهدوء لو الهدف هو الحساب الشغال.
 - AccountTapGuard كل مساراته catch(Throwable) وبيرجّع false، فنداء الـsmali ما بيرميش.
 - ما اتأكدش منه: سلوك الجهاز (مفيش إيمولاتور) وتوقيت الشبكة الحقيقي.
+
+## v148 self-review (audit leftovers)
+1. cleanParkedTokens: Fb.refresh بقى جوه thread لكل سلوت، مش على زرار الخروج.
+2. Logout.clean: مسح توكن الحساب الشغال بقى على thread عبر Accounts.removeTokenAsync، مش Rtdb.put جوه callback على الـmain.
+3. سباق الشيل: remove() بقى يسيب السلوت مشغول لحد ما المسح يخلص وبعدها يمسح السلوت والملفات — فالسلوت ما يتعادش استخدامه والـDELETE المتأخرة ما تقعش على توكن جديد.
+ما اتأكدش منه: سلوك الجهاز، والتوقيت الحقيقي للشبكة.

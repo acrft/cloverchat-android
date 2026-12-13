@@ -295,7 +295,7 @@ public final class Accounts {
         void done(boolean ok);
     }
 
-    private static void removeTokenAsync(final String uid, final String idToken, final TokenDone cb) {
+    static void removeTokenAsync(final String uid, final String idToken, final TokenDone cb) {
         new Thread(new Runnable() {
             public void run() {
                 boolean ok = false;
@@ -386,16 +386,22 @@ public final class Accounts {
                 if (uid.length() == 0 || uid.equals(liveUid)) {
                     continue;
                 }
-                String tok = o.optString("idToken", "");
-                try {
-                    Fb.Sess sess = Fb.INSTANCE.refresh(o.optString("refreshToken", ""));
-                    if (sess != null && sess.getIdToken() != null && sess.getIdToken().length() > 0) {
-                        tok = sess.getIdToken();
+                final String stored = o.optString("idToken", "");
+                final String refresh = o.optString("refreshToken", "");
+                /* التجديد نفسه HTTP: بيتعمل جوه الـworker، مش على زرار الخروج */
+                new Thread(new Runnable() {
+                    public void run() {
+                        String tok = stored;
+                        try {
+                            Fb.Sess sess = Fb.INSTANCE.refresh(refresh);
+                            if (sess != null && sess.getIdToken() != null && sess.getIdToken().length() > 0) {
+                                tok = sess.getIdToken();
+                            }
+                        } catch (Throwable t) {
+                        }
+                        removeTokenAsync(uid, tok, null);
                     }
-                } catch (Throwable t) {
-                }
-                final String useTok = tok;
-                removeTokenAsync(uid, useTok, null);
+                }).start();
             }
         } catch (Throwable t) {
         }
@@ -905,20 +911,16 @@ public final class Accounts {
 
     private static void remove(final Activity act, Store s, JSONObject o) {
         final String uid = o.optString("uid", "");
-        int i = slotOf(act, uid);
-        if (i >= 0) {
-            putSlot(act, i, null);
-        }
-        /* ملفات الحساب اللي على الجهاز بتمشي معاه */
-        dropAccountFiles(act, uid);
+        final int idx = slotOf(act, uid);
         final String storedTok = o.optString("idToken", "");
         final String refreshTok = o.optString("refreshToken", "");
-        toast(act, "اتشال الحساب التاني");
-        /* لو اللي بيتشال هو الحساب الشغال، التوكن لسه مستخدم: ده مسار الخروج مش مسار الشيل */
         if (uid.length() == 0 || (s != null && uid.equals(s.getUid()))) {
+            /* الحساب الشغال بيتشال من تسجيل الخروج مش من هنا */
+            closeSheet();
             return;
         }
-        /* التجديد والمسح على thread بره الـUI: أي HTTP أو انتظار هنا بيعلّق الشيت */
+        /* السلوت بيفضل مشغول لحد ما المسح يخلص: كده مفيش إعادة إضافة في نص الطريق
+           تقع تحتها DELETE متأخرة تمسح التوكن الجديد */
         new Thread(new Runnable() {
             public void run() {
                 String tok = storedTok;
@@ -931,13 +933,19 @@ public final class Accounts {
                 }
                 removeTokenAsync(uid, tok, new TokenDone() {
                     public void done(final boolean ok) {
-                        if (ok) {
-                            return;
-                        }
                         try {
                             act.runOnUiThread(new Runnable() {
                                 public void run() {
-                                    toast(act, "اتشال من الموبايل، بس الإشعارات ممكن تفضل توصل لحد ما تسجّل دخول وتخرج تاني");
+                                    try {
+                                        if (idx >= 0) {
+                                            putSlot(act, idx, null);
+                                        }
+                                        dropAccountFiles(act, uid);
+                                        closeSheet();
+                                        toast(act, ok ? "اتشال الحساب التاني"
+                                                : "اتشال من الموبايل، بس الإشعارات ممكن تفضل توصل لحد ما تسجّل دخول وتخرج تاني");
+                                    } catch (Throwable t) {
+                                    }
                                 }
                             });
                         } catch (Throwable t) {

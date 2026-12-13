@@ -19,26 +19,21 @@ public final class Logout {
             Accounts.cleanParkedTokens(c, s == null ? null : s.getUid());
         } catch (Throwable t) {
         }
+        /* توكن الحساب الشغال: على thread، مش جوه callback على الـmain thread */
         try {
             final String uid = s == null ? null : s.getUid();
             final String idToken = s == null ? null : s.token();
             if (uid == null || uid.length() == 0 || idToken == null || idToken.length() == 0) {
                 return;
             }
-            FirebaseMessaging.getInstance().getToken().addOnCompleteListener(new OnCompleteListener<String>() {
-                public void onComplete(Task<String> t) {
+            new Thread(new Runnable() {
+                public void run() {
                     try {
-                        if (t == null || !t.isSuccessful() || t.getResult() == null) {
-                            return;
-                        }
-                        String tok = t.getResult();
-                        String tail = tok.length() > 24 ? tok.substring(tok.length() - 24) : tok;
-                        String key = "android_" + tail.replaceAll("[^A-Za-z0-9_-]", "");
-                        Rtdb.INSTANCE.put("pushTokens/" + uid + "/" + key, idToken, "null");
-                    } catch (Throwable x) {
+                        Accounts.removeTokenAsync(uid, idToken, null);
+                    } catch (Throwable t) {
                     }
                 }
-            });
+            }).start();
         } catch (Throwable t) {
         }
     }
