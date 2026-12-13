@@ -47,12 +47,8 @@ public final class Nav {
     /** الخانة النشطة بس هي اللي عليها البطاقة، والباقي رمادي — لكل الأربع خانات */
     private static void style(Activity a, boolean chatsActive, boolean contactsActive,
                               boolean settingsActive, boolean profileActive) {
+        /* مفيش كبسولة ولا خلفية للتاب النشط: اللون الأخضر بس هو اللي بيفرّقه */
         int pill = 0;
-        try {
-            pill = a.getResources().getIdentifier("nav_pill", "drawable", a.getPackageName());
-        } catch (Throwable t) {
-            pill = 0;
-        }
         View chats = v(a, "tabChats");
         if (chats != null) {
             chats.setBackgroundResource(chatsActive ? pill : 0);
