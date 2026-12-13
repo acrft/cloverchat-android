@@ -112,6 +112,15 @@
 
     if-nez v0, :cond_0
 
+    # ولا وهي مش قدامه: شات اتقفل والـpoll بتاعه لسه بيرجع غلط مايطلعش رسالة على القايمة
+    iget-object v0, p0, Lcom/alamchat/app/ChatActivity$connectStream$1;->this$0:Lcom/alamchat/app/ChatActivity;
+
+    invoke-virtual {v0}, Landroid/app/Activity;->hasWindowFocus()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
     iget-object v0, p0, Lcom/alamchat/app/ChatActivity$connectStream$1;->this$0:Lcom/alamchat/app/ChatActivity;
 
     check-cast v0, Landroid/app/Activity;
