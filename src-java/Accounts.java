@@ -7,6 +7,9 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -97,6 +100,7 @@ public final class Accounts {
             JSONObject p = s.profile();
             if (p != null) {
                 o.put("profile", p);
+                o.put("phone", phoneOf(p));
             }
             return o;
         } catch (Throwable t) {
@@ -357,38 +361,301 @@ public final class Accounts {
         }
     }
 
+    /* رقم الحساب للعرض في الشيت. السلوتات القديمة مفيهاش الرقم، فبنرجع للـhandle،
+       ولو مفيش ولا ده بنرجع فاضي من غير ما نقع */
+    static String phoneOf(JSONObject profile) {
+        try {
+            if (profile == null) {
+                return "";
+            }
+            String p = profile.optString("phone", "");
+            if (p.length() > 0) {
+                return p;
+            }
+            p = profile.optString("phoneNumber", "");
+            if (p.length() > 0) {
+                return p;
+            }
+            String u = profile.optString("username", "");
+            if (u.length() > 0) {
+                return u.startsWith("@") ? u : "@" + u;
+            }
+        } catch (Throwable t) {
+        }
+        return "";
+    }
+
+    static String phoneOfSlot(JSONObject o) {
+        try {
+            if (o == null) {
+                return "";
+            }
+            String p = o.optString("phone", "");
+            if (p.length() > 0) {
+                return p;
+            }
+            return phoneOf(o.optJSONObject("profile"));
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    static String photoOfSlot(JSONObject o) {
+        try {
+            JSONObject p = o == null ? null : o.optJSONObject("profile");
+            return p == null ? "" : p.optString("photo", "");
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
     private static void choose(final Activity act) {
         try {
             final Store s = Store.Companion.get(act);
             final String me = s == null ? "" : s.getUid();
             final JSONObject o = other(act, me);
-            AlertDialog.Builder b = new AlertDialog.Builder(act);
-            if (o == null) {
-                b.setTitle("إضافة حساب تاني");
-                b.setMessage("الحساب الحالي هيتحفظ على الموبايل، وبعدها تسجّل دخول الحساب التاني. تقدر ترجع للأول من هنا في أي وقت.");
-                b.setPositiveButton("تمام", new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int w) {
-                        addSecond(act, s);
-                    }
-                });
-            } else {
-                b.setTitle("الحساب التاني: " + nameOf(o));
-                b.setMessage("التبديل بيسيب الحساب الحالي محفوظ، والإشعارات بتوصل للحسابين.");
-                b.setPositiveButton("تبديل", new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int w) {
+
+            android.app.Dialog d = new android.app.Dialog(act);
+            d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+
+            LinearLayout root = new LinearLayout(act);
+            root.setOrientation(LinearLayout.VERTICAL);
+            root.setPadding(dp(act, 12), dp(act, 8), dp(act, 12), dp(act, 18));
+            android.graphics.drawable.GradientDrawable sheetBg = new android.graphics.drawable.GradientDrawable();
+            sheetBg.setColor(0xff101c20);
+            float r = dp(act, 15);
+            sheetBg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+            root.setBackground(sheetBg);
+
+            View grab = new View(act);
+            android.graphics.drawable.GradientDrawable gb = new android.graphics.drawable.GradientDrawable();
+            gb.setColor(0x33ffffff);
+            gb.setCornerRadius(dp(act, 2));
+            grab.setBackground(gb);
+            LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(dp(act, 34), dp(act, 4));
+            glp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+            glp.bottomMargin = dp(act, 12);
+            root.addView(grab, glp);
+
+            LinearLayout box = new LinearLayout(act);
+            box.setOrientation(LinearLayout.VERTICAL);
+            android.graphics.drawable.GradientDrawable boxBg = new android.graphics.drawable.GradientDrawable();
+            boxBg.setColor(0xff192b31);
+            boxBg.setCornerRadius(dp(act, 15));
+            box.setBackground(boxBg);
+
+            JSONObject cur = capture(s);
+            boolean addedDivider = false;
+            if (cur != null) {
+                box.addView(accountRow(act, cur, true, null), rowParams(act));
+                addedDivider = true;
+            }
+            if (o != null) {
+                if (addedDivider) {
+                    box.addView(divider(act), dividerParams(act));
+                }
+                box.addView(accountRow(act, o, false, new View.OnClickListener() {
+                    public void onClick(View v) {
                         swap(act, s, o);
                     }
-                });
-                b.setNeutralButton("إزالة", new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int w) {
-                        remove(act, s, o);
-                    }
-                });
+                }), rowParams(act));
+                addedDivider = true;
             }
-            b.setNegativeButton("إلغاء", null);
-            b.show();
+            if (addedDivider) {
+                box.addView(divider(act), dividerParams(act));
+            }
+            box.addView(addRow(act, new View.OnClickListener() {
+                public void onClick(View v) {
+                    addSecond(act, s);
+                }
+            }), rowParams(act));
+
+            root.addView(box, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+            d.setContentView(root);
+            android.view.Window w = d.getWindow();
+            if (w != null) {
+                w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+                w.setGravity(android.view.Gravity.BOTTOM);
+                w.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                        android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            }
+            d.show();
         } catch (Throwable t) {
+            toast(act, "مش قادر يفتح الحسابات");
         }
+    }
+
+    private static LinearLayout.LayoutParams rowParams(Context c) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 62));
+        return p;
+    }
+
+    private static LinearLayout.LayoutParams dividerParams(Context c) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, dp(c, 1)));
+        p.leftMargin = dp(c, 16);
+        p.rightMargin = dp(c, 16);
+        return p;
+    }
+
+    private static View divider(Context c) {
+        View v = new View(c);
+        v.setBackgroundColor(0x1affffff);
+        return v;
+    }
+
+    private static View accountRow(final Activity act, final JSONObject o, boolean active,
+                                   View.OnClickListener click) {
+        LinearLayout row = new LinearLayout(act);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(act, 14), 0, dp(act, 14), 0);
+        row.setClickable(true);
+        if (click != null) {
+            row.setOnClickListener(click);
+        }
+        LinearLayout texts = new LinearLayout(act);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.leftMargin = dp(act, 12);
+        tlp.rightMargin = dp(act, 12);
+
+        TextView name = new TextView(act);
+        name.setText(nameOf(o));
+        name.setTextSize(15f);
+        name.setTypeface(null, android.graphics.Typeface.BOLD);
+        name.setTextColor(0xffe8f3ef);
+        name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+
+        TextView sub = new TextView(act);
+        String ph = phoneOfSlot(o);
+        sub.setText(ph.length() > 0 ? ph : "");
+        sub.setTextSize(12f);
+        sub.setTextColor(0xff8aa39c);
+        sub.setSingleLine(true);
+        sub.setVisibility(ph.length() > 0 ? View.VISIBLE : View.GONE);
+
+        texts.addView(name);
+        texts.addView(sub);
+        row.addView(texts, tlp);
+
+        row.addView(avatar(act, photoOfSlot(o), nameOf(o)), new LinearLayout.LayoutParams(dp(act, 44), dp(act, 44)));
+        /* الترتيب في RTL: الأفاتار يمين، الاسم في النص، دايرة الصح على الشمال */
+        row.addView(checkCircle(act, active), new LinearLayout.LayoutParams(dp(act, 24), dp(act, 24)));
+
+        if (!active) {
+            row.setOnLongClickListener(new View.OnLongClickListener() {
+                public boolean onLongClick(View v) {
+                    confirmRemove(act, o);
+                    return true;
+                }
+            });
+        }
+        return row;
+    }
+
+    private static View avatar(final Context c, final String url, final String name) {
+        /* الأفاتار بيتحمّل بره الـUI thread: لو الصورة مش في الكاش، التحميل على
+           الـmain thread بيرمي NetworkOnMainThread. الأول بنحط دايرة بالحرف */
+        final ImageView iv = new ImageView(c);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        g.setColor(0xff20363c);
+        iv.setBackground(g);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        if (name != null && name.length() > 0) {
+            try {
+                android.graphics.Bitmap letter = android.graphics.Bitmap.createBitmap(
+                        dp(c, 44), dp(c, 44), android.graphics.Bitmap.Config.ARGB_8888);
+                android.graphics.Canvas cv = new android.graphics.Canvas(letter);
+                android.graphics.Paint pt = new android.graphics.Paint();
+                pt.setAntiAlias(true);
+                pt.setColor(0xffffffff);
+                pt.setTextSize(dp(c, 17));
+                pt.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                pt.setTextAlign(android.graphics.Paint.Align.CENTER);
+                cv.drawText(name.substring(0, 1), letter.getWidth() / 2f,
+                        letter.getHeight() / 2f - (pt.descent() + pt.ascent()) / 2f, pt);
+                iv.setImageBitmap(letter);
+            } catch (Throwable t) {
+            }
+        }
+        if (url != null && url.length() > 0) {
+            new Thread(new Runnable() {
+                public void run() {
+                    try {
+                        final android.graphics.Bitmap b = Avatars.INSTANCE.build(c, url, name);
+                        if (b != null && c instanceof Activity) {
+                            ((Activity) c).runOnUiThread(new Runnable() {
+                                public void run() {
+                                    try {
+                                        iv.setImageBitmap(b);
+                                    } catch (Throwable t) {
+                                    }
+                                }
+                            });
+                        }
+                    } catch (Throwable t) {
+                    }
+                }
+            }).start();
+        }
+        return iv;
+    }
+
+    private static View checkCircle(Context c, boolean active) {
+        TextView t = new TextView(c);
+        t.setText(active ? "\u2713" : "");
+        t.setTextSize(13f);
+        t.setTypeface(null, android.graphics.Typeface.BOLD);
+        t.setTextColor(0xffffffff);
+        t.setGravity(android.view.Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        if (active) {
+            g.setColor(0xff18cf79);
+        } else {
+            g.setColor(0x00000000);
+        }
+        t.setBackground(g);
+        return t;
+    }
+
+    private static View addRow(final Activity act, View.OnClickListener click) {
+        LinearLayout row = new LinearLayout(act);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(act, 14), 0, dp(act, 14), 0);
+        row.setClickable(true);
+        row.setOnClickListener(click);
+
+        TextView plus = new TextView(act);
+        plus.setText("+");
+        plus.setTextSize(20f);
+        plus.setTypeface(null, android.graphics.Typeface.BOLD);
+        plus.setTextColor(0xff18cf79);
+        plus.setGravity(android.view.Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        g.setColor(0xff20363c);
+        plus.setBackground(g);
+        row.addView(plus, new LinearLayout.LayoutParams(dp(act, 44), dp(act, 44)));
+
+        TextView label = new TextView(act);
+        label.setText("إضافة حساب تاني");
+        label.setTextSize(15f);
+        label.setTypeface(null, android.graphics.Typeface.BOLD);
+        label.setTextColor(0xff18cf79);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.rightMargin = dp(act, 12);
+        row.addView(label, lp);
+        return row;
     }
 
     private static void addSecond(Activity act, Store s) {
@@ -456,6 +723,31 @@ public final class Accounts {
             removeToken(uid, tok);
         }
         toast(act, "اتشال الحساب التاني");
+    }
+
+    private static void confirmRemove(final Activity act, final JSONObject o) {
+        try {
+            android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(act);
+            b.setTitle("شيل " + nameOf(o) + "؟");
+            b.setMessage("الحساب هيتشال من الموبايل، وهيتوقف إنه يوصله إشعار. تقدر تضيفه تاني بتسجيل الدخول.");
+            b.setPositiveButton("شيل", new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface d, int w) {
+                    Store s = Store.Companion.get(act);
+                    remove(act, s, o);
+                }
+            });
+            b.setNegativeButton("إلغاء", null);
+            b.show();
+        } catch (Throwable t) {
+        }
+    }
+
+    private static int dp(Context c, int v) {
+        try {
+            return (int) (v * c.getResources().getDisplayMetrics().density + 0.5f);
+        } catch (Throwable t) {
+            return v;
+        }
     }
 
     private static void restart(Activity act) {
