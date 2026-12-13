@@ -82,3 +82,18 @@ belongs in this file: every step below reads its credentials from the vault at r
    `reads/<B>` probe key. Two nodes cannot be removed by a client: `userChats/<A>/<chatId>`
    (its rule requires `newData.exists()`, so a delete is denied) and `pushState/<A>` (no rule at
    all, written only with the database secret). Clearing those needs the secret.
+
+### Known leftovers from the Dec 13 2026 web push test
+
+Two nodes are still in the database from that run, on purpose, and they are not corruption:
+
+- `userChats/zioMBaw6Og9DsRh2c27XAaO11kaY/<chatId>`
+- `pushState/zioMBaw6Og9DsRh2c27XAaO11kaY`
+
+Both belong to a test uid that was deleted afterwards. `userChats` cannot be deleted by a client
+because its rule requires `newData.exists()`, and `pushState` has no rule at all and is only ever
+written with the database secret. Nothing reads either one: the app lists `userChats` for the
+signed-in uid, and the worker only reads `pushState/<uid>` for a uid that has push tokens. Left in
+place deliberately rather than deploying a cleanup branch to the worker that delivers
+notifications. If they ever need removing, it takes one authenticated call with the database
+secret; nothing else depends on them.
