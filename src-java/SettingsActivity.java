@@ -148,8 +148,6 @@ public class SettingsActivity extends Activity {
             return;
         }
 
-        root.addView(label("الإعدادات", 22, INK, true));
-        root.addView(sectionTitle("الحساب"));
         LinearLayout acc = card();
         acc.addView(row("الحسابات", accountsLine(), new View.OnClickListener() {
             public void onClick(View v) {
@@ -209,6 +207,12 @@ public class SettingsActivity extends Activity {
         final TextView pct = (TextView) byId("updPct");
         if (updVer != null) {
             updVer.setText(versionLine());
+        }
+        if (bar != null) {
+            try {
+                bar.setProgressDrawable(new Stripes(getResources().getDisplayMetrics().density));
+            } catch (Throwable t) {
+            }
         }
         if (updStatus != null && updLast != null && updCheck != null) {
             try {

@@ -45,10 +45,16 @@ public final class Install {
         }
         if (pct != null) {
             try {
-                pct.setText("0%");
+                pct.setText(iso("0%") + " · " + iso("0 ك.ب"));
                 pct.setVisibility(View.VISIBLE);
             } catch (Throwable t) {
             }
+        }
+        try {
+            if (bar != null && bar.getProgressDrawable() instanceof Stripes) {
+                StripeAnim.start(bar, (Stripes) bar.getProgressDrawable());
+            }
+        } catch (Throwable t) {
         }
         new Thread(new Runnable() {
             public void run() {
@@ -87,6 +93,7 @@ public final class Install {
                     public void run() {
                         try {
                             btn.setEnabled(true);
+                            StripeAnim.stop();
                             if (bar != null) {
                                 bar.setVisibility(View.GONE);
                             }
@@ -104,6 +111,11 @@ public final class Install {
                 });
             }
         }).start();
+    }
+
+    /** عزل اتجاه الأرقام جوه سطر عربي، عشان "2.2 م.ب" ميتقلبش */
+    static String iso(String v) {
+        return "\u2066" + v + "\u2069";
     }
 
     /** Bytes on disk so far, phrased for a human, when the server sends no length. */
@@ -169,10 +181,11 @@ public final class Install {
                         });
                     }
                     if (pct != null) {
+                        final String line = iso(fp + "%") + " · " + iso(bytesText(read)) + " من " + iso(bytesText(total));
                         a.runOnUiThread(new Runnable() {
                             public void run() {
                                 try {
-                                    pct.setText(fp + "%");
+                                    pct.setText(line);
                                 } catch (Throwable t) {
                                 }
                             }
@@ -213,7 +226,7 @@ public final class Install {
             a.runOnUiThread(new Runnable() {
                 public void run() {
                     try {
-                        pct.setText("100%");
+                        pct.setText(iso("100%"));
                     } catch (Throwable t) {
                     }
                 }

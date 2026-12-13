@@ -1,3 +1,9 @@
+## v176 (4.56) — 13 Dec 2026
+- One shared header on chats, contacts, settings and profile: the same 88dp bar, the "CloverChat" wordmark, the "مساحتك للتواصل" subtitle and the clover mark in a 1dp ring on the right (existing ic_clover asset, ring drawn from header_ring.xml). Per-screen titles removed from settings and profile.
+- Download bar is striped: app green with lighter-green diagonal bands drawn in code (no bitmap), scrolling while the download runs and stopping when it finishes or fails. The line under it reads "42% · 1.2 من 2.9 م.ب", with the numbers wrapped in LTR isolates so they do not reverse in the Arabic line.
+- تبديل الحساب is hidden on the profile (gone, so findViewById still resolves); الحسابات in settings is the only way into the account sheet.
+- What I did NOT verify: no device run; the stripe animation was not observed on hardware, only its start/stop wiring and the drawable's geometry.
+
 ## v175 (4.55) — 13 Dec 2026
 - Profile is a normal full screen now: own 88dp header ("ملفك الشخصي" / ACCOUNT SETTINGS), no scrim, no close X (the view stays in the layout, hidden, so the existing findViewById still resolves), the bottom bar at the bottom with الملف الشخصي lit. Every other element keeps its place and design.
 - The pill is now written by the screen in front and by nobody else: ChatsActivity also installs the bar in onResume. Before this the chats screen only styled the bar from the list render, so a screen that styled it and then lost the foreground left its pill behind (profile → جهات الاتصال landed on chats with جهات الاتصال lit).
