@@ -424,10 +424,12 @@
     const/4 p1, 0x0
 
     :cond_0
-    # remove this device push token and cancel shade notifications before the account is cleared
     move-object p2, p0
+
     check-cast p2, Landroid/content/Context;
+
     invoke-static {p2, p1}, Lcom/alamchat/app/Logout;->clean(Landroid/content/Context;Lcom/alamchat/app/Store;)V
+
     invoke-virtual {p1}, Lcom/alamchat/app/Store;->clear()V
 
     invoke-static {}, Lcom/alamchat/app/Rows;->clearMem()V
@@ -2243,17 +2245,16 @@
 
     invoke-virtual {p0, p1}, Lcom/alamchat/app/ProfileActivity;->setContentView(I)V
 
-    # صف تبديل الحساب: التسمية والضغطة في Accounts، وأي فشل مايوقفش الشاشة
-    :try_start_acc
-    :try_end_acc
-    .catch Ljava/lang/Throwable; {:try_start_acc .. :try_end_acc} :catch_acc
+    :try_start_0
+    invoke-static {p0}, Lcom/alamchat/app/Accounts;->wire(Lcom/alamchat/app/ProfileActivity;)V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
-    goto :goto_acc
-
-    :catch_acc
-    :goto_acc
+    goto :goto_0
 
     .line 126
+    :catch_0
+    :goto_0
     sget-object p1, Lcom/alamchat/app/Fonts;->INSTANCE:Lcom/alamchat/app/Fonts;
 
     move-object v0, p0
@@ -2493,12 +2494,12 @@
 
     invoke-static {p1}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
 
-    goto :goto_0
+    goto :goto_1
 
     :cond_3
     move-object v3, p1
 
-    :goto_0
+    :goto_1
     new-instance p1, Lcom/alamchat/app/ProfileActivity$$ExternalSyntheticLambda7;
 
     invoke-direct {p1, p0}, Lcom/alamchat/app/ProfileActivity$$ExternalSyntheticLambda7;-><init>(Lcom/alamchat/app/ProfileActivity;)V
@@ -2559,17 +2560,18 @@
     .line 175
     invoke-direct {p0}, Lcom/alamchat/app/ProfileActivity;->refreshPhone()V
 
-        :try_start_ur
+    :try_start_1
     invoke-static {p0}, Lcom/alamchat/app/UpdateRow;->bind(Landroid/app/Activity;)V
-    :try_end_ur
-    .catch Ljava/lang/Throwable; {:try_start_ur .. :try_end_ur} :catch_ur
-    goto :after_ur
+    :try_end_1
+    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_1
 
-    :catch_ur
+    goto :goto_2
+
+    :catch_1
     nop
 
-    :after_ur
-return-void
+    :goto_2
+    return-void
 .end method
 
 .method public onRequestPermissionsResult(I[Ljava/lang/String;[I)V
@@ -2687,10 +2689,6 @@ return-void
     invoke-super {p0}, Landroid/app/Activity;->onResume()V
 
     invoke-static {p0}, Lcom/alamchat/app/Nav;->install(Landroid/app/Activity;)V
-
-    invoke-static {p0}, Lcom/alamchat/app/Accounts;->wire(Lcom/alamchat/app/ProfileActivity;)V
-
-    invoke-static {p0}, Lcom/alamchat/app/ProfileHide;->apply(Landroid/app/Activity;)V
 
     .line 51
     sget v0, Lcom/alamchat/app/R$id;->swNotify:I

@@ -3,6 +3,8 @@ package com.alamchat.app;
 import android.app.Activity;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -23,6 +25,8 @@ public class SettingsActivity extends Activity {
 
     private static final int INK = 0xffedf5f4;
     private static final int MUTED = 0xffa1b4b6;
+    private static final int REQ_NOTIF = 4711;
+    private boolean suppressSwitch = false;
     private static final int SURFACE = 0xff192b31;
     private static final int HAIR = 0x1ccde8e2;
 
@@ -180,6 +184,16 @@ public class SettingsActivity extends Activity {
             }
             sw.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
                 public void onCheckedChanged(CompoundButton cb, boolean checked) {
+                    /* أندرويد 13+: مفتاح الإشعارات بيطلب إذن النظام نفسه وقت ما يتفتح.
+                       لو رفض، المفتاح بيرجع مقفول لوحده وصف الإشعارات المقفولة بيظهر. */
+                    if (checked && !suppressSwitch && Build.VERSION.SDK_INT >= 33
+                            && !NotifRow.granted(SettingsActivity.this)) {
+                        try {
+                            requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, REQ_NOTIF);
+                        } catch (Throwable t) {
+                        }
+                        return;
+                    }
                     try {
                         Notifier.INSTANCE.setEnabled(SettingsActivity.this, checked);
                     } catch (Throwable t) {
@@ -194,8 +208,18 @@ public class SettingsActivity extends Activity {
                         notifyState.setText(checked ? "" : "الإشعارات مقفولة");
                         notifyState.setTextColor(MUTED);
                     }
+                    try {
+                        NotifRow.refresh(SettingsActivity.this);
+                    } catch (Throwable t) {
+                    }
                 }
             });
+        }
+
+        // صف الإشعارات المقفولة: بيظهر لو الإشعارات مقفولة، وبيوديه لإعدادات إشعارات التطبيق
+        try {
+            NotifRow.bind(this);
+        } catch (Throwable t) {
         }
 
         // تحديث التطبيق: نفس صف الملف الشخصي، وشريط النسبة تحت منه
@@ -255,10 +279,42 @@ public class SettingsActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        if (req != REQ_NOTIF) {
+            return;
+        }
+        boolean ok = res != null && res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
+        Switch sw = (Switch) byId("swNotify");
+        if (ok) {
+            try {
+                Notifier.INSTANCE.setEnabled(this, true);
+            } catch (Throwable t) {
+            }
+            NotifRow.refresh(this);
+            return;
+        }
+        suppressSwitch = true;
+        try {
+            if (sw != null) {
+                sw.setChecked(false);
+            }
+        } catch (Throwable t) {
+        }
+        suppressSwitch = false;
+        try {
+            Notifier.INSTANCE.setEnabled(this, false);
+        } catch (Throwable t) {
+        }
+        NotifRow.refresh(this);
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         try {
             Nav.install(this);
+            NotifRow.refresh(this);
         } catch (Throwable t) {
         }
     }

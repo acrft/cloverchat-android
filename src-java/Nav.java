@@ -202,48 +202,8 @@ public final class Nav {
             if (av instanceof TextView) {
                 ((TextView) av).setText(initial(act));
             }
-            meLine(act);
             dot(act, updNew(act));
         } catch (Throwable t) {
-        }
-    }
-
-    /** سطر الحساب تحت اسم التطبيق: اسم صاحب الحساب اللي داخل بيه، مش نص ثابت */
-    private static void meLine(Activity a) {
-        try {
-            View me = v(a, "meLine");
-            if (!(me instanceof TextView)) {
-                return;
-            }
-            String s = label(a);
-            if (s.length() > 0) {
-                ((TextView) me).setText(s);
-            }
-        } catch (Throwable t) {
-        }
-    }
-
-    private static String label(Activity a) {
-        try {
-            Store st = Store.Companion.get(a);
-            if (st == null) {
-                return "";
-            }
-            org.json.JSONObject p = st.profile();
-            if (p == null) {
-                return "";
-            }
-            String name = p.optString("name", "").trim();
-            if (name.length() > 0) {
-                return name;
-            }
-            String user = p.optString("username", "").trim();
-            if (user.length() > 0) {
-                return "\u2066@" + user + "\u2069";
-            }
-            return p.optString("phone", "").trim();
-        } catch (Throwable t) {
-            return "";
         }
     }
 

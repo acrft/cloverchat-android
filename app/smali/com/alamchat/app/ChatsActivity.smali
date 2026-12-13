@@ -1185,7 +1185,7 @@
 
     move-result-object v1
 
-    invoke-virtual {p2, p3, v1, v0}, Lcom/alamchat/app/Avatars;->load(Landroid/widget/ImageView;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {p3, v1, v0}, Lcom/alamchat/app/AvatarFill;->apply(Landroid/widget/ImageView;Ljava/lang/String;Ljava/lang/String;)V
 
     .line 626
     new-instance p2, Lcom/alamchat/app/ChatsActivity$$ExternalSyntheticLambda15;
@@ -1564,7 +1564,7 @@
 
     const/4 v0, 0x0
 
-    invoke-virtual {p3, v3, v0, p1}, Lcom/alamchat/app/Avatars;->load(Landroid/widget/ImageView;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {v3, v0, p1}, Lcom/alamchat/app/AvatarFill;->apply(Landroid/widget/ImageView;Ljava/lang/String;Ljava/lang/String;)V
 
     .line 569
     new-instance p1, Lcom/alamchat/app/ChatsActivity$$ExternalSyntheticLambda20;
@@ -5280,15 +5280,7 @@
     invoke-virtual {p1, p2}, Landroid/widget/ImageView;->setScaleType(Landroid/widget/ImageView$ScaleType;)V
 
     .line 546
-    sget-object p2, Lcom/alamchat/app/Avatars;->INSTANCE:Lcom/alamchat/app/Avatars;
-
-    invoke-static {p1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
-
-    const-string p3, "https://cloverchat.github.io/assets/images/cloverchat.webp"
-
-    sget p4, Lcom/alamchat/app/R$drawable;->ic_clover:I
-
-    invoke-virtual {p2, p1, p3, p4}, Lcom/alamchat/app/Avatars;->loadOr(Landroid/widget/ImageView;Ljava/lang/String;I)V
+    invoke-static {p1, p3}, Lcom/alamchat/app/Marks;->apply(Landroid/widget/ImageView;Ljava/lang/CharSequence;)V
 
     .line 547
     new-instance p1, Lcom/alamchat/app/ChatsActivity$$ExternalSyntheticLambda14;

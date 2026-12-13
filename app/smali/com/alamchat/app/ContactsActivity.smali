@@ -834,7 +834,7 @@
 
     move-result-object v5
 
-    invoke-virtual {v4, v6, v5, v7}, Lcom/alamchat/app/Avatars;->load(Landroid/widget/ImageView;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {v6, v5, v7}, Lcom/alamchat/app/AvatarFill;->apply(Landroid/widget/ImageView;Ljava/lang/String;Ljava/lang/String;)V
 
     const-string v4, "uid"
 

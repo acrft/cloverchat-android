@@ -1,3 +1,12 @@
+## v187 (4.67) — 13 Dec 2026
+- ProfileActivity is the exact v179 file again (Accounts.wire back in onCreate, ProfileHide deleted from the tree and the dex).
+- Notifications: the switch asks for POST_NOTIFICATIONS on Android 13+ when it is turned on; a deny puts the switch back off (suppressSwitch stops the loop) and the off-row appears. The off-row is notifyState, styled as a tappable pill, visible only when notifications are actually off, tapping opens this app's notification settings (ACTION_APP_NOTIFICATION_SETTINGS, with ACTION_APPLICATION_DETAILS_SETTINGS as the resolve-checked fallback). Refreshed in onResume.
+- Marks: the two marks now come from Marks.apply(ImageView, CharSequence) in Java — lookup by name, ic_clover fallback, everything in try/catch. specialRow differs from v179 by exactly one invoke-static; no register or locals changes, no branches.
+- AvatarFill: the existing Avatars.load call is unchanged, so nothing that loads today changes; 900ms later, if the view still has no drawable, it gets the initial-letter circle. The initial is the first letter/digit in the name, so an emoji name cannot produce a glyph.
+- Header: meLine stays in the layouts as an empty gone view (it is bound in ChatsActivity.onCreate with checkNotNullExpressionValue, so removing the view would crash), and Nav no longer writes it. The header is the title alone, so the ring centres on the title.
+- Tab bar: nav_pill is transparent (no capsule), nav_bar is a flat full-width surface with a 1dp top hairline, bar 56dp with no margins, items 52dp, icons 24dp, labels 10sp, badge a fixed 18dp oval.
+- Not done: the contacts-to-chat empty thread. See the report; needs one more piece of evidence.
+- Not verified: no device run.
 ## v186 (4.66) — 13 Dec 2026 — the launch crash, second attempt
 - The drawable-id theory is disproven: every R$drawable/R$id field and every raw 0x7f constant in both dexes resolves to an entry that exists in the built resource table (2113 references, 0 missing). ic_mark_ai is 0x7f04007b in the shipped table and that is what R$drawable holds.
 - specialRow is now the exact v179 body again (Avatars.loadOr + ic_clover fallback), verified byte-for-byte against the v179 smali, on the tree and again on the decoded v186. The two mark drawables stay in the APK unused.
