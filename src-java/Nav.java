@@ -200,10 +200,24 @@ public final class Nav {
             }
             View av = v(act, "navAvatar");
             if (av instanceof TextView) {
-                ((TextView) av).setText(initial(act));
+                NavAvatar.fill((TextView) av, photo(act), initial(act));
             }
             dot(act, updNew(act));
         } catch (Throwable t) {
+        }
+    }
+
+    /** صورة صاحب الحساب من نفس البروفايل اللي شاشة الملف الشخصي بتقرا منه */
+    private static String photo(Activity a) {
+        try {
+            Store s = Store.Companion.get(a);
+            if (s == null) {
+                return "";
+            }
+            org.json.JSONObject p = s.profile();
+            return p == null ? "" : p.optString("photo", "");
+        } catch (Throwable t) {
+            return "";
         }
     }
 

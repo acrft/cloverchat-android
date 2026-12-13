@@ -5758,6 +5758,9 @@
     .line 99
     invoke-super {p0}, Landroid/app/Activity;->onResume()V
 
+    # صندوق البحث مايفتحش الكيبورد لوحده لما نرجع للشاشة
+    invoke-static {p0}, Lcom/alamchat/app/SearchFocus;->quiet(Landroid/app/Activity;)V
+
     invoke-static {p0}, Lcom/alamchat/app/Nav;->install(Landroid/app/Activity;)V
 
     .line 100
