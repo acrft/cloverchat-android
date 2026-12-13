@@ -29,7 +29,7 @@ java -jar /tmp/ecj.jar -source 1.8 -target 1.8 -nowarn -encoding UTF-8 -cp "$AJA
 [ "${PIPESTATUS[0]}" -eq 0 ] || { echo "COMPILE FAILED (stubs) — see /tmp/jout/ecj-stub.log" >&2; tail -40 /tmp/jout/ecj-stub.log >&2; exit 1; }
 echo "--- real ---"
 java -jar /tmp/ecj.jar -source 1.8 -target 1.8 -nowarn -encoding UTF-8 -cp "$AJAR:/tmp/jout/stub" -d /tmp/jout/cls \
-  UpdateRow.java AvatarGuard.java AccountTapGuard.java Switching.java NotifIcon.java NotifyTags.java NotifyKeeper.java NotifyReturn.java Install.java Logout.java Handoff.java Delivered.java Stamp.java ChatCache.java Render.java Sessions.java Rows.java EmptyState.java ListState.java Accounts.java Nav.java SettingsActivity.java Fail.java SaveFail.java Bidi.java Stripes.java StripeAnim.java Foreground.java Alive.java 2>&1 | tee /tmp/jout/ecj-real.log | tail -10
+  UpdateRow.java AvatarGuard.java AccountTapGuard.java Switching.java NotifIcon.java NotifyTags.java NotifyKeeper.java NotifyReturn.java Install.java Logout.java Handoff.java Delivered.java Stamp.java ChatCache.java Render.java Sessions.java Rows.java EmptyState.java ListState.java Accounts.java Nav.java SettingsActivity.java Fail.java SaveFail.java Bidi.java ProfileHide.java Stripes.java StripeAnim.java Foreground.java Alive.java 2>&1 | tee /tmp/jout/ecj-real.log | tail -10
 [ "${PIPESTATUS[0]}" -eq 0 ] || { echo "COMPILE FAILED (real) — see /tmp/jout/ecj-real.log" >&2; tail -40 /tmp/jout/ecj-real.log >&2; exit 1; }
 ls /tmp/jout/cls/com/alamchat/app/
 echo "--- class presence ---"

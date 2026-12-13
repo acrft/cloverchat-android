@@ -2688,6 +2688,10 @@ return-void
 
     invoke-static {p0}, Lcom/alamchat/app/Nav;->install(Landroid/app/Activity;)V
 
+    invoke-static {p0}, Lcom/alamchat/app/Accounts;->wire(Lcom/alamchat/app/ProfileActivity;)V
+
+    invoke-static {p0}, Lcom/alamchat/app/ProfileHide;->apply(Landroid/app/Activity;)V
+
     .line 51
     sget v0, Lcom/alamchat/app/R$id;->swNotify:I
 
