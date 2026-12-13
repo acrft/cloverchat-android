@@ -22,26 +22,6 @@ import java.security.MessageDigest;
  */
 public final class Install {
 
-    private static volatile boolean running = false;
-    private static volatile boolean cancelled = false;
-    private static volatile HttpURLConnection conn = null;
-
-    public static boolean isRunning() {
-        return running;
-    }
-
-    /** إلغاء التنزيل: يقفل الاتصال، يوقف النسبة، ويمسح الملف الناقص */
-    public static void cancel() {
-        cancelled = true;
-        try {
-            HttpURLConnection c = conn;
-            if (c != null) {
-                c.disconnect();
-            }
-        } catch (Throwable t) {
-        }
-    }
-
     public static void start(final Activity a, final String url, final String md5,
                              final TextView status, final TextView btn) {
         start(a, url, md5, status, btn, null, null);
@@ -50,11 +30,8 @@ public final class Install {
     public static void start(final Activity a, final String url, final String md5,
                              final TextView status, final TextView btn,
                              final ProgressBar bar, final TextView pct) {
-        cancelled = false;
-        running = true;
         try {
-            btn.setEnabled(true);
-            btn.setText("إلغاء");
+            btn.setEnabled(false);
         } catch (Throwable t) {
         }
         status.setText("جارٍ تنزيل التحديث…");
@@ -99,9 +76,7 @@ public final class Install {
                                 err = "الملف اللي نزل مش مطابق للبصمة (md5)";
                             }
                         }
-                        if (cancelled) {
-                            err = null;
-                        } else if (err == null) {
+                        if (err == null) {
                             Uri uri = FileProvider.getUriForFile(a, "com.alamchat.app.fileprovider", out);
                             Intent i = new Intent(Intent.ACTION_VIEW);
                             i.setDataAndType(uri, "application/vnd.android.package-archive");
@@ -117,28 +92,8 @@ public final class Install {
                 a.runOnUiThread(new Runnable() {
                     public void run() {
                         try {
-                            running = false;
-                            conn = null;
                             btn.setEnabled(true);
                             StripeAnim.stop();
-                            if (cancelled) {
-                                try {
-                                    File dir = a.getCacheDir();
-                                    if (dir != null) {
-                                        File f = new File(dir, "update.apk");
-                                        if (f.exists()) {
-                                            f.delete();
-                                        }
-                                    }
-                                } catch (Throwable t) {
-                                }
-                                status.setText("اتلغى التنزيل");
-                                btn.setText("تحقق من التحديث");
-                                if (bar != null) {
-                                    bar.setProgress(0);
-                                }
-                                return;
-                            }
                             if (bar != null) {
                                 bar.setVisibility(View.GONE);
                             }
@@ -190,7 +145,6 @@ public final class Install {
             total = c.getContentLength();
         }
         final boolean known = total > 0L;
-        conn = c;
         InputStream in = c.getInputStream();
         FileOutputStream fos = new FileOutputStream(out);
         byte[] buf = new byte[8192];
@@ -200,9 +154,6 @@ public final class Install {
         long lastPost = 0L;
         final boolean[] indet = new boolean[] { false };
         while ((n = in.read(buf)) > 0) {
-            if (cancelled) {
-                break;
-            }
             fos.write(buf, 0, n);
             read += n;
             if (bar == null && pct == null) {

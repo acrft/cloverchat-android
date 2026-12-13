@@ -47,10 +47,6 @@ public final class UpdateRow {
             }
             btn.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
-                    if (Install.isRunning()) {
-                        Install.cancel();
-                        return;
-                    }
                     if (pending != null) {
                         Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
                         return;
@@ -104,10 +100,6 @@ public final class UpdateRow {
             btn.setEnabled(true);
             btn.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
-                    if (Install.isRunning()) {
-                        Install.cancel();
-                        return;
-                    }
                     if (pending != null) {
                         Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
                         return;
