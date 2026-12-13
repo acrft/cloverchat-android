@@ -1,3 +1,8 @@
+## v177 (4.57) — 13 Dec 2026 — hotfix
+- The profile did not open on v176. Cause: when the profile's own header block was replaced by the shared header, the hidden btnClose view went with it, and ProfileActivity looks that id up on create, so it threw and the screen never opened. btnClose is back in the shared header, hidden, so the id resolves and nothing is drawn.
+- New build guard: every id that ProfileActivity looks up must exist in activity_profile.xml, or the build fails. Checked the same parity for settings, chats, chat, contacts and login on the built APK: the only ids not in the activity layouts are row ids that live in row_chat.xml and row_contact.xml, which is correct.
+- What I did NOT verify: no device run.
+
 ## v176 (4.56) — 13 Dec 2026
 - One shared header on chats, contacts, settings and profile: the same 88dp bar, the "CloverChat" wordmark, the "مساحتك للتواصل" subtitle and the clover mark in a 1dp ring on the right (existing ic_clover asset, ring drawn from header_ring.xml). Per-screen titles removed from settings and profile.
 - Download bar is striped: app green with lighter-green diagonal bands drawn in code (no bitmap), scrolling while the download runs and stopping when it finishes or fails. The line under it reads "42% · 1.2 من 2.9 م.ب", with the numbers wrapped in LTR isolates so they do not reverse in the Arabic line.

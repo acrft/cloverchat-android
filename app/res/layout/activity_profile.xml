@@ -4,6 +4,7 @@
         <FrameLayout android:layout_width="40.0dip" android:layout_height="40.0dip" android:layout_marginStart="12.0dip" android:background="@drawable/header_ring">
             <ImageView android:layout_gravity="center" android:layout_width="22.0dip" android:layout_height="22.0dip" android:src="@drawable/ic_clover" android:contentDescription="@null" />
         </FrameLayout>
+        <FrameLayout android:visibility="gone" android:id="@id/btnClose" android:layout_width="41.0dip" android:layout_height="41.0dip" />
         
         <LinearLayout android:orientation="vertical" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0">
             <TextView android:textSize="19.0sp" android:textStyle="bold" android:textColor="@color/ink" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CloverChat" android:fontFamily="sans-serif-black" />
