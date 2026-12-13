@@ -174,3 +174,24 @@ seconds after it was minted → 410 "expired"; garbage idToken → 401 with no c
 Not proven without a device: tapping the `alamchat://auth?n=...` link on the phone and landing in the
 chats list. The HTTP shape the app uses was run from a JVM with the same code, so what is left is the
 Android intent plumbing, not the protocol.
+
+## Delivered stamp when the message lands (v136)
+
+The delivered tick was written only from the open-chat listener in `ChatActivity`, so a message that
+arrived while the app was in the background showed a single ✓ on the sender's side until someone
+opened the chat. Delivered means this phone received it, so the write now happens in the push handler.
+
+- `Delivered.mark(Context, chatId, mid)` runs on a background thread from `PushService.onMessageReceived`,
+  before the notification is built. It splits `mid` (`<chatId>:<messageKey>`), reads the stored session,
+  and PATCHes `dlv` on `chats/<chatId>/messages/<key>` with `updateMask.fieldPaths=dlv`.
+- If the PATCH answers 401 or 403 the stored idToken is stale: it refreshes with the stored refresh token,
+  saves the session and retries once. If the refresh is not possible it gives up quietly and the tick stays
+  single, which is the truth from the sender's side.
+- Read (`rd`) is untouched and still happens when the chat is open.
+- The site already refreshes a rendered bubble on `child_changed` (`refreshStamp`), so no site change.
+
+Proven at the HTTP level with throwaways: a member PATCH of `dlv` returns 200 and the field changes,
+the same write from a non-member returns 403, and the POST + `X-HTTP-Method-Override: PATCH` variant
+(the branch the app takes if the stack refuses the verb) also returns 200.
+Not proven without a device: the real background push writing the stamp, and the sender's tick moving
+to ✓✓ while the recipient never opens the chat.

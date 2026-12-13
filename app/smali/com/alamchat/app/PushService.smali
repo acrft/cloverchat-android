@@ -620,6 +620,9 @@
 
     .line 25
     :goto_0
+    # delivered means this phone received it: stamp it now, not when the chat is opened
+    invoke-static {v6, v11, v1}, Lcom/alamchat/app/Delivered;->mark(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+
     invoke-virtual/range {p1 .. p1}, Lcom/google/firebase/messaging/RemoteMessage;->getNotification()Lcom/google/firebase/messaging/RemoteMessage$Notification;
 
     move-result-object v3
