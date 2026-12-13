@@ -44,8 +44,9 @@ public final class Nav {
         }
     }
 
-    /** الخانة النشطة بس هي اللي عليها البطاقة الزرقا، والباقي رمادي */
-    private static void style(Activity a, boolean chatsActive, boolean settingsActive) {
+    /** الخانة النشطة بس هي اللي عليها البطاقة، والباقي رمادي — لكل الأربع خانات */
+    private static void style(Activity a, boolean chatsActive, boolean contactsActive,
+                              boolean settingsActive, boolean profileActive) {
         int pill = 0;
         try {
             pill = a.getResources().getIdentifier("nav_pill", "drawable", a.getPackageName());
@@ -58,23 +59,33 @@ public final class Nav {
         }
         View contacts = v(a, "tabContacts");
         if (contacts != null) {
-            contacts.setBackgroundResource(chatsActive ? 0 : pill);
+            contacts.setBackgroundResource(contactsActive ? pill : 0);
         }
-        tint(a, "navChatsIcon", "navChatsLabel", chatsActive);
-        tint(a, "navContactsIcon", "navContactsLabel", !chatsActive);
-        tint(a, "navSettingsIcon", "navSettingsLabel", settingsActive);
         View st = v(a, "btnSettings");
         if (st != null) {
             st.setBackgroundResource(settingsActive ? pill : 0);
         }
+        View pr = v(a, "navProfile");
+        if (pr != null) {
+            pr.setBackgroundResource(profileActive ? pill : 0);
+        }
+        tint(a, "navChatsIcon", "navChatsLabel", chatsActive);
+        tint(a, "navContactsIcon", "navContactsLabel", contactsActive);
+        tint(a, "navSettingsIcon", "navSettingsLabel", settingsActive);
         View pl = v(a, "navProfileLabel");
         if (pl instanceof TextView) {
-            ((TextView) pl).setTextColor(IDLE);
+            ((TextView) pl).setTextColor(profileActive ? ACTIVE : IDLE);
         }
     }
 
+    /** آخر مجموع غير مقروء اتحسب على شاشة المحادثات، عشان يفضل ظاهر على كل الشاشات */
+    private static volatile int lastTotal = 0;
+
     /** مجموع غير المقروء من كاش المحادثات نفسه، مش رقم مكتوب */
     private static int unreadTotal(Activity a) {
+        if (a.getClass() != ChatsActivity.class) {
+            return lastTotal;
+        }
         try {
             Field f = ChatsActivity.class.getDeclaredField("unreadCache");
             f.setAccessible(true);
@@ -93,9 +104,10 @@ public final class Nav {
                     }
                 }
             }
+            lastTotal = n;
             return n;
         } catch (Throwable t) {
-            return 0;
+            return lastTotal;
         }
     }
 
@@ -159,7 +171,10 @@ public final class Nav {
             wire(act, "tabContacts", ContactsActivity.class);
             wire(act, "btnSettings", SettingsActivity.class);
             wire(act, "navProfile", ProfileActivity.class);
-            style(act, act.getClass() == ChatsActivity.class, act.getClass() == SettingsActivity.class);
+            style(act, act.getClass() == ChatsActivity.class,
+                    act.getClass() == ContactsActivity.class,
+                    act.getClass() == SettingsActivity.class,
+                    act.getClass() == ProfileActivity.class);
             refresh(act);
         } catch (Throwable t) {
         }

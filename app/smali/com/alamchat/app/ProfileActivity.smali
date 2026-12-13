@@ -1309,6 +1309,8 @@
 
     invoke-virtual {v2, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
+    invoke-static {p0}, Lcom/alamchat/app/Bidi;->fixProfile(Landroid/app/Activity;)V
+
     return-void
 .end method
 

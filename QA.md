@@ -1,3 +1,10 @@
+## v174 (4.54) — 13 Dec 2026
+- Nav: each of the four tabs now gets the pill and the tint only from its own screen. Before this, the contacts tab was lit whenever you were not on chats, so settings and profile showed contacts as active and the profile tab could never light up. The badge total is now kept in Nav and reused on the other screens instead of being read only on chats.
+- Profile: removed the leftover duplicate heading "الحسابات المرتبطة" that sat directly above "حسابات تسجيل الدخول" with nothing under it.
+- Profile: the Telegram number is wrapped in an LTR isolate when the row is built, so "+20 121 776 7147" no longer reads as "7147 776 121 20+".
+- Profile: a save that fails on the network no longer reports success. The exception path now calls SaveFail, which hides the spinner, re-enables the save button and says the changes were not saved.
+- What I did NOT verify: no device run; the isolate and the save-failure line were checked by decoding the built APK, not on hardware.
+
 ## v173 (4.53) — 13 Dec 2026
 - Settings now carries the profile's own rows, moved verbatim: the notification row with its switch, the update row with its version/status lines and its 55dp check button, and the logout button with its icon. Byte-identical blocks, no restyle. The profile keeps them as `gone` views so its findViewById still resolves.
 - Fixed a v171 defect: the profile hid the label column inside those rows instead of the rows, so a bare switch and a bare check button were still visible on the profile. Whole rows are hidden now.

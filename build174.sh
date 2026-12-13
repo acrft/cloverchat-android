@@ -1,0 +1,104 @@
+#!/bin/bash
+set -e
+strings /tmp/jout/classes2.dex | grep -q "noAnswer" || { echo "DEX GUARD FAILED: ChatCache not in classes2.dex" >&2; exit 1; }
+strings /tmp/jout/classes2.dex | grep -q "force" || { echo "DEX GUARD FAILED: Render.force not in classes2.dex" >&2; exit 1; }
+strings /tmp/jout/classes2.dex | grep -q "adoptIfEmpty" || { echo "DEX GUARD FAILED: Sessions not in classes2.dex" >&2; exit 1; }
+strings /tmp/jout/classes2.dex | grep -q "clearMem" || { echo "DEX GUARD FAILED: Rows not in classes2.dex" >&2; exit 1; }
+strings /tmp/jout/classes2.dex | grep -q "preload" || { echo "DEX GUARD FAILED: Rows.preload not in classes2.dex" >&2; exit 1; }
+strings /tmp/jout/classes2.dex | grep -q "done" || { echo "DEX GUARD FAILED: EmptyState not in classes2.dex" >&2; exit 1; }
+python3 - <<'PYG'
+import sys
+prof=open('/tmp/apk/src/res/layout/activity_profile.xml',encoding='utf-8').read()
+sett=open('/tmp/apk/src/res/layout/activity_settings.xml',encoding='utf-8').read()
+ROW='<LinearLayout android:visibility="gone" android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="16.0dip" android:layout_marginBottom="4.0dip">'
+assert prof.count(ROW)==2, 'PROFILE GUARD FAILED: the notify/update rows are not hidden as whole rows'
+assert 'android:id="@id/btnLogout" android:background="@drawable/btn_logout"' in prof
+i=prof.index('@id/btnLogout'); j=prof.rindex('<LinearLayout ',0,i)
+assert 'visibility="gone"' in prof[j:prof.index('>',j)], 'PROFILE GUARD FAILED: logout still visible'
+def elem(text,start):
+    depth=0;j=start
+    while True:
+        lt=text.index('<',j);gt=text.index('>',lt);tag=text[lt:gt+1]
+        if tag.startswith('</'):
+            depth-=1
+            if depth==0: return text[start:gt+1]
+        elif tag.endswith('/>'): 
+            if depth==0: return tag
+        else: depth+=1
+        j=gt+1
+clean=prof.replace(' android:visibility="gone"','')
+i1=prof.index(ROW); i2=prof.index(ROW,i1+1)
+i3=prof.index('@id/notifyState'); i4=prof.index('@id/btnLogout')
+blocks=[elem(prof,i1),elem(prof,i2),
+        elem(prof,prof.rindex('<',0,i3)),elem(prof,prof.rindex('<',0,i4))]
+for b in blocks:
+    assert b.replace(' android:visibility="gone"','') in clean, 'SETTINGS GUARD FAILED: a moved block is not the profile original'
+    assert b.replace(' android:visibility="gone"','') in sett, 'SETTINGS GUARD FAILED: a profile original is missing from settings'
+for need in ('@id/swNotify','@id/notifyState','@id/updVer','@id/updStatus','@id/updLast','@id/updCheck','@id/btnLogout','@id/updBar','@id/updPct'):
+    assert need in sett, 'SETTINGS GUARD FAILED: %s missing from settings layout' % need
+print('layout identity ok')
+PYG
+! grep -q 'label("الإشعارات"' /tmp/jsrc/SettingsActivity.java || { echo 'SETTINGS GUARD FAILED: still builds its own notification row' >&2; exit 1; }
+! grep -q 'label("تحديث التطبيق"' /tmp/jsrc/SettingsActivity.java || { echo 'SETTINGS GUARD FAILED: still builds its own update row' >&2; exit 1; }
+! grep -q 'label("تسجيل الخروج"' /tmp/jsrc/SettingsActivity.java || { echo 'SETTINGS GUARD FAILED: still builds its own logout row' >&2; exit 1; }
+grep -q 'UpdateRow.auto(this, updStatus, updLast, updCheck, bar, pct)' /tmp/jsrc/SettingsActivity.java || { echo 'SETTINGS GUARD FAILED: update row not wired to the progress bar' >&2; exit 1; }
+grep -q 'getContentLengthLong' /tmp/jsrc/Install.java || { echo 'INSTALL GUARD FAILED: no Content-Length' >&2; exit 1; }
+grep -q 'elapsedRealtime' /tmp/jsrc/Install.java || { echo 'INSTALL GUARD FAILED: no throttle clock' >&2; exit 1; }
+! grep -q 'setProgress(.*Timer\|estimate' /tmp/jsrc/Install.java || { echo 'INSTALL GUARD FAILED: fake progress' >&2; exit 1; }
+grep -q 'bar.setIndeterminate(true)' /tmp/jsrc/Install.java || { echo 'INSTALL GUARD FAILED: no unknown-length path' >&2; exit 1; }
+grep -q 'SaveFail;->handle' /tmp/apk/src/smali/com/alamchat/app/ProfileActivity\$save\$1.smali || { echo 'SMALI GUARD FAILED: save failure not wired' >&2; exit 1; }
+grep -q 'Bidi;->fixProfile' /tmp/apk/src/smali/com/alamchat/app/ProfileActivity.smali || { echo 'SMALI GUARD FAILED: phone number isolate not wired' >&2; exit 1; }
+grep -q 'profileActive' /tmp/jsrc/Nav.java || { echo 'NAV GUARD FAILED: profile tab has no active state' >&2; exit 1; }
+grep -q 'lastTotal' /tmp/jsrc/Nav.java || { echo 'NAV GUARD FAILED: badge total not shared across screens' >&2; exit 1; }
+! grep -q 'contacts.setBackgroundResource(chatsActive ? 0 : pill)' /tmp/jsrc/Nav.java || { echo 'NAV GUARD FAILED: contacts still lit when chats is not active' >&2; exit 1; }
+grep -q '0x20020000' /tmp/jsrc/Nav.java || { echo 'NAV GUARD FAILED: tabs do not reuse instances' >&2; exit 1; }
+grep -q 'UpdateRow.auto(' /tmp/jsrc/SettingsActivity.java || { echo 'SETTINGS GUARD FAILED: no auto() call' >&2; exit 1; }
+! grep -q 'UpdateRow.start(' /tmp/jsrc/SettingsActivity.java || { echo 'SETTINGS GUARD FAILED: start() on the open path' >&2; exit 1; } || { echo 'SETTINGS GUARD FAILED: still checks for updates on open' >&2; exit 1; }
+grep -c 'launchMode="singleTop"' /tmp/apk/src/AndroidManifest.xml | grep -q 4 || { echo 'MANIFEST GUARD FAILED: launchMode' >&2; exit 1; }
+grep -q 'android:id="@id/navProfileLabel" android:textSize="9.0sp"' /tmp/apk/src/res/layout/activity_chats.xml || { echo "LAYOUT GUARD FAILED: label size not fixed" >&2; exit 1; }
+grep -q 'android:maxLines="1" android:ellipsize="none"' /tmp/apk/src/res/layout/activity_chats.xml || { echo "LAYOUT GUARD FAILED: labels can truncate" >&2; exit 1; }
+strings /tmp/jout/classes2.dex | grep -q "Fail" || { echo "DEX GUARD FAILED: Fail class missing" >&2; exit 1; }
+for f in ChatActivity.smali 'ChatActivity$confirmDelete$1$1.smali' 'ChatsActivity$connect$2.smali' 'ContactsActivity$sync$1.smali' Outbox.smali; do
+  grep -q 'Lcom/alamchat/app/Fail;->' "/tmp/apk/src/smali/com/alamchat/app/$f" || { echo "SMALI GUARD FAILED: no failure message wired in $f" >&2; exit 1; }
+done
+grep -q 'Fail;->soon' /tmp/apk/src/smali/com/alamchat/app/ChatActivity.smali || { echo "SMALI GUARD FAILED: send failure not scheduled" >&2; exit 1; }
+strings /tmp/jout/classes2.dex | grep -q "SettingsActivity" || { echo "DEX GUARD FAILED: SettingsActivity missing" >&2; exit 1; }
+strings /tmp/jout/classes2.dex | grep -q "forUid" || { echo "DEX GUARD FAILED: Rows.forUid not in classes2.dex" >&2; exit 1; }
+strings /tmp/jout/classes2.dex | grep -q "realRows" || { echo "DEX GUARD FAILED: ListState.realRows not in classes2.dex" >&2; exit 1; }
+strings /tmp/jout/classes2.dex | grep -q "skel" || { echo "DEX GUARD FAILED: skeleton tag not in classes2.dex" >&2; exit 1; }
+# receipts: the token must not be read on the main thread any more
+awk '/^.method private final markReceipts\(Ljava\/util\/List;\)V/,/^.end method/' \
+  /tmp/apk/src/smali/com/alamchat/app/ChatActivity.smali | grep -q 'Store;->token' && \
+  { echo "SMALI GUARD FAILED: markReceipts reads Store.token() again" >&2; exit 1; }
+grep -q 'receiptWrite' /tmp/apk/src/smali/com/alamchat/app/ChatActivity.smali || \
+  { echo "SMALI GUARD FAILED: receiptWrite missing" >&2; exit 1; }
+# seedFromMemory must ask Rows for the memory of the current uid, never read the raw field
+awk '/^.method private final seedFromMemory\(\)V/,/^.end method/' \
+  /tmp/apk/src/smali/com/alamchat/app/ChatsActivity.smali | grep -q 'Rows;->forUid' || \
+  { echo "SMALI GUARD FAILED: seedFromMemory does not check the uid" >&2; exit 1; }
+awk '/^.method private final seedFromMemory\(\)V/,/^.end method/' \
+  /tmp/apk/src/smali/com/alamchat/app/ChatsActivity.smali | grep -q 'sget-object.*memChats' && \
+  { echo "SMALI GUARD FAILED: seedFromMemory reads memChats directly" >&2; exit 1; }
+for f in Accounts.java; do :; done
+grep -q 'Rows;->clearMem' /tmp/apk/src/smali/com/alamchat/app/ProfileActivity.smali || \
+  { echo "SMALI GUARD FAILED: logout does not clear the list memory" >&2; exit 1; }
+grep -q 'Rows;->clearMem' /tmp/apk/src/smali/com/alamchat/app/Flow.smali || \
+  { echo "SMALI GUARD FAILED: session-clear path does not clear the list memory" >&2; exit 1; }
+strings /tmp/jout/classes2.dex | grep -q "clearMem" || { echo "DEX GUARD FAILED: Rows.clearMem missing" >&2; exit 1; }
+cd /tmp/apk
+java -jar apktool.jar b -f -o out174.apk src 2>&1 | tail -2
+rm -f work174.apk
+cp out174.apk work174.apk
+cd /tmp/jout
+zip -X -q /tmp/apk/work174.apk classes2.dex
+rm -rf /tmp/chk174 && mkdir -p /tmp/chk174 && cd /tmp/chk174 && unzip -o -q /tmp/apk/work174.apk classes.dex classes2.dex
+strings classes2.dex | grep -q "noAnswer" || { echo "APK GUARD FAILED: ChatCache missing from classes2.dex in apk" >&2; exit 1; }
+strings classes.dex | grep -q "receiptWrite" || { echo "APK GUARD FAILED: receiptWrite missing from classes.dex" >&2; exit 1; }
+bt=/tmp/apk/bt/android-14
+$bt/zipalign -f -p 4 /tmp/apk/work174.apk /tmp/apk/aligned174.apk
+$bt/apksigner sign --ks /downloads/CloverChat-signing-25d3b6bc.keystore --ks-pass pass:android \
+  --key-pass pass:android --ks-key-alias androiddebugkey --out /tmp/apk/CloverChat-v174.apk /tmp/apk/aligned174.apk
+$bt/apksigner verify --print-certs /tmp/apk/CloverChat-v174.apk | head -3
+$bt/aapt2 dump badging /tmp/apk/CloverChat-v174.apk 2>/dev/null | head -1
+md5sum /tmp/apk/CloverChat-v174.apk
+ls -la /tmp/apk/CloverChat-v174.apk

@@ -340,7 +340,11 @@
     goto :goto_5
 
     :catch_0
-    nop
+    iget-object v0, p0, Lcom/alamchat/app/ProfileActivity$save$1;->this$0:Lcom/alamchat/app/ProfileActivity;
+
+    invoke-static {v0}, Lcom/alamchat/app/SaveFail;->handle(Landroid/app/Activity;)V
+
+    return-void
 
     .line 305
     :cond_b
