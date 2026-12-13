@@ -172,6 +172,7 @@ public final class Nav {
             wire(act, "btnSettings", SettingsActivity.class);
             wire(act, "navProfile", ProfileActivity.class);
             Foreground.touch();
+            UpdateRow.kick(act);
             style(act, act.getClass() == ChatsActivity.class,
                     act.getClass() == ContactsActivity.class,
                     act.getClass() == SettingsActivity.class,
@@ -201,6 +202,96 @@ public final class Nav {
             if (av instanceof TextView) {
                 ((TextView) av).setText(initial(act));
             }
+            meLine(act);
+            dot(act, updNew(act));
+        } catch (Throwable t) {
+        }
+    }
+
+    /** سطر الحساب تحت اسم التطبيق: اسم صاحب الحساب اللي داخل بيه، مش نص ثابت */
+    private static void meLine(Activity a) {
+        try {
+            View me = v(a, "meLine");
+            if (!(me instanceof TextView)) {
+                return;
+            }
+            String s = label(a);
+            if (s.length() > 0) {
+                ((TextView) me).setText(s);
+            }
+        } catch (Throwable t) {
+        }
+    }
+
+    private static String label(Activity a) {
+        try {
+            Store st = Store.Companion.get(a);
+            if (st == null) {
+                return "";
+            }
+            org.json.JSONObject p = st.profile();
+            if (p == null) {
+                return "";
+            }
+            String name = p.optString("name", "").trim();
+            if (name.length() > 0) {
+                return name;
+            }
+            String user = p.optString("username", "").trim();
+            if (user.length() > 0) {
+                return "\u2066@" + user + "\u2069";
+            }
+            return p.optString("phone", "").trim();
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    private static boolean updNew(Activity a) {
+        try {
+            return a.getSharedPreferences("cloverchat_ui", 0).getBoolean("upd_new", false);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** نقطة صغيرة على أيقونة تاب الإعدادات لما يكون فيه تحديث نازل، ومن غير ما تلمس الشكل */
+    private static void dot(Activity a, boolean on) {
+        try {
+            View icon = v(a, "navSettingsIcon");
+            if (icon == null) {
+                return;
+            }
+            android.view.ViewParent parent = icon.getParent();
+            if (!(parent instanceof android.view.ViewGroup)) {
+                return;
+            }
+            android.view.ViewGroup box = (android.view.ViewGroup) parent;
+            View d = box.findViewWithTag("navDot");
+            if (!on) {
+                if (d != null) {
+                    d.setVisibility(View.GONE);
+                }
+                return;
+            }
+            if (d == null) {
+                d = new View(a);
+                d.setTag("navDot");
+                android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+                g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                g.setColor(0xff55e99d);
+                d.setBackgroundDrawable(g);
+                int size = Math.round(7 * a.getResources().getDisplayMetrics().density);
+                android.widget.FrameLayout.LayoutParams lp =
+                        new android.widget.FrameLayout.LayoutParams(size, size);
+                lp.gravity = android.view.Gravity.TOP | android.view.Gravity.RIGHT; /* نفس اتجاه شارة غير المقروء، مش END اللي بيتقلب في RTL */
+                int m = Math.round(1 * a.getResources().getDisplayMetrics().density);
+                lp.topMargin = m;
+                lp.rightMargin = m;
+                lp.leftMargin = m;
+                box.addView(d, lp);
+            }
+            d.setVisibility(View.VISIBLE);
         } catch (Throwable t) {
         }
     }

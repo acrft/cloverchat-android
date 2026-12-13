@@ -1261,11 +1261,6 @@
 
     if-eqz p1, :cond_3
 
-    new-instance v0, Lcom/alamchat/app/ContactsActivity$$ExternalSyntheticLambda4;
-
-    invoke-direct {v0, p0}, Lcom/alamchat/app/ContactsActivity$$ExternalSyntheticLambda4;-><init>(Lcom/alamchat/app/ContactsActivity;)V
-
-    invoke-virtual {p1, v0}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
     .line 45
     :cond_3

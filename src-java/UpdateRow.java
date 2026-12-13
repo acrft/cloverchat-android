@@ -47,6 +47,10 @@ public final class UpdateRow {
             }
             btn.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
+                    if (Install.isRunning()) {
+                        Install.cancel();
+                        return;
+                    }
                     if (pending != null) {
                         Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
                         return;
@@ -100,6 +104,10 @@ public final class UpdateRow {
             btn.setEnabled(true);
             btn.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
+                    if (Install.isRunning()) {
+                        Install.cancel();
+                        return;
+                    }
                     if (pending != null) {
                         Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
                         return;
@@ -141,6 +149,80 @@ public final class UpdateRow {
         }
     }
 
+    /**
+     * بعد إلغاء التنزيل: مفيش تنزيل شغال، التحديث لسه متاح، والصف بيعرض "تحقق" من جديد.
+     * النقطة على تاب الإعدادات تنطفي، والسطر مايجيش فيه "يوجد إصدار أحدث" من الفحص القديم.
+     */
+    static void afterCancel(Activity a, TextView status, TextView btn, ProgressBar bar, TextView pct) {
+        try {
+            pending = null;
+            pendingUrl = "";
+            pendingMd5 = "";
+            if (bar != null) {
+                bar.setProgress(0);
+                bar.setVisibility(View.GONE);
+            }
+            if (pct != null) {
+                pct.setVisibility(View.GONE);
+            }
+            if (status != null) {
+                status.setText("مفيش تنزيل شغال — التحديث لسه متاح، اضغط تحقق");
+            }
+            if (btn != null) {
+                btn.setText("تحقق");
+                btn.setEnabled(true);
+            }
+            SharedPreferences.Editor e = prefs(a).edit();
+            e.putBoolean("upd_new", false);
+            e.apply();
+            Nav.refresh(a);
+        } catch (Throwable t) {
+        }
+    }
+
+    /** فحص التحديث مرة واحدة في كل تشغيل، من غير أي نافذة ولا إشعار: النتيجة نقطة على تاب الإعدادات */
+    private static volatile boolean kicked = false;
+
+    public static void kick(final Activity a) {
+        if (a == null || kicked) {
+            return;
+        }
+        kicked = true;
+        try {
+            new Thread(new Runnable() {
+                public void run() {
+                    Result r = null;
+                    try {
+                        r = fetch(versionCode(a));
+                    } catch (Throwable t) {
+                        r = null;
+                    }
+                    final boolean hasNew = r != null && r.state == 1;
+                    try {
+                        SharedPreferences.Editor e = prefs(a).edit();
+                        e.putBoolean("upd_new", hasNew);
+                        if (hasNew) {
+                            e.putString("upd_tag", r.tag);
+                            e.putString("upd_body", r.note);
+                            e.putLong(KEY_OK, System.currentTimeMillis());
+                        }
+                        e.apply();
+                    } catch (Throwable t) {
+                    }
+                    try {
+                        a.runOnUiThread(new Runnable() {
+                            public void run() {
+                                Nav.refresh(a);
+                            }
+                        });
+                    } catch (Throwable t) {
+                    }
+                }
+            }).start();
+        } catch (Throwable t) {
+        }
+    }
+
     static void start(final Activity a, final TextView status, final TextView last, final TextView btn) {
         pending = null;
         try {
@@ -178,6 +260,7 @@ public final class UpdateRow {
                                 if (last != null) {
                                     last.setText("آخر تحقق ناجح: " + stamp(now));
                                 }
+                                Nav.refresh(a);
                             } else if (f.state == 1) {
                                 pending = f.tag;
                                 pendingUrl = f.apk;
@@ -193,6 +276,7 @@ public final class UpdateRow {
                                 if (last != null) {
                                     last.setText("آخر تحقق ناجح: " + stamp(System.currentTimeMillis()));
                                 }
+                                Nav.refresh(a);
                             } else if (f.state == 5) {
                                 pending = null;
                                 status.setText("فيه إصدار أحدث " + f.tag + " بس مفيهوش رابط APK");
