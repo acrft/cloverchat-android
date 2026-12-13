@@ -2245,7 +2245,6 @@
 
     # صف تبديل الحساب: التسمية والضغطة في Accounts، وأي فشل مايوقفش الشاشة
     :try_start_acc
-    invoke-static {p0}, Lcom/alamchat/app/Accounts;->wire(Lcom/alamchat/app/ProfileActivity;)V
     :try_end_acc
     .catch Ljava/lang/Throwable; {:try_start_acc .. :try_end_acc} :catch_acc
 

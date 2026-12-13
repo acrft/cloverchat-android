@@ -1,3 +1,9 @@
+## v180 (4.60) — 13 Dec 2026
+- The profile no longer shows a switch-accounts row. The label he saw ("تبديل الحسابات", plural) was never the layout row I had hidden ("تبديل الحساب", singular): Accounts.wire(ProfileActivity) found the row, set it VISIBLE over the layout's gone, relabelled it from the account state and attached its click listener. ProfileActivity no longer calls it, so the row stays hidden and nothing relabels it.
+- The accounts sheet still opens from الحسابات in settings (SettingsActivity calls Accounts.choose), unchanged.
+- Verified on the decoded APK: ProfileActivity has no call to Accounts.wire, the only remaining reference is Accounts$6's annotation metadata, the profile layout's btnSwitchAccount is gone, and settings still reaches Accounts.choose.
+- What I did NOT verify: no device run.
+
 ## v179 (4.59) — 13 Dec 2026 — battery, part 2
 - Keep-alive interval is adaptive now: 60s while the app is in the foreground or was there in the last minute, 15 minutes otherwise. Foreground is tracked by Nav.install touching Foreground on every screen resume, and Alive.intervalMs decides the cadence the alarm uses.
 - Background cadence stays at 5 wake-ups/hour; a live session keeps the fast cadence so a missed push is still caught within a minute.
