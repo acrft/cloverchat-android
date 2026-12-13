@@ -214,3 +214,7 @@ assert not missing, 'POSTBUILD FAILED: ChatsActivity looks up ids missing from i
 print('chats id parity ok')
 PYG2
 echo "POSTBUILD OK"
+
+# ---- every class and method changed since the last build he confirmed opening (v179) ----
+echo "== changed since v179 =="
+python3 /tmp/changed_since.py /tmp/d179 /tmp/v186d
