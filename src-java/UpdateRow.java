@@ -81,6 +81,26 @@ public final class UpdateRow {
         }
     }
 
+    /** يوصّل زر التحقق ويحط سطر البداية، من غير أي طلب شبكة على الفتح */
+    static void arm(final Activity a, final TextView status, final TextView last, final TextView btn) {
+        try {
+            pending = null;
+            status.setText("لسه ما اتحققناش من التحديث");
+            btn.setText("تحقق");
+            btn.setEnabled(true);
+            btn.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    if (pending != null) {
+                        Install.start(a, pendingUrl, pendingMd5, status, btn);
+                        return;
+                    }
+                    start(a, status, last, btn);
+                }
+            });
+        } catch (Throwable t) {
+        }
+    }
+
     static void start(final Activity a, final TextView status, final TextView last, final TextView btn) {
         pending = null;
         try {

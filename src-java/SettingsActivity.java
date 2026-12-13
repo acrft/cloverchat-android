@@ -242,7 +242,7 @@ public class SettingsActivity extends Activity {
         root.addView(out);
 
         try {
-            UpdateRow.start(this, updStatus, updLast, updBtn);
+            UpdateRow.arm(this, updStatus, updLast, updBtn);
         } catch (Throwable t) {
         }
     }

@@ -35,11 +35,11 @@
                 <data android:host="auth" android:scheme="alamchat"/>
             </intent-filter>
         </activity>
-        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.alamchat.app.ChatsActivity" android:windowSoftInputMode="adjustResize"/>
+        <activity android:launchMode="singleTop" android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.alamchat.app.ChatsActivity" android:windowSoftInputMode="adjustResize"/>
         <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.alamchat.app.ChatActivity" android:windowSoftInputMode="adjustResize"/>
-        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.alamchat.app.ContactsActivity"/>
-        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.alamchat.app.ProfileActivity" android:windowSoftInputMode="adjustResize"/>
-        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.alamchat.app.SettingsActivity" android:windowSoftInputMode="adjustResize"/>
+        <activity android:launchMode="singleTop" android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.alamchat.app.ContactsActivity"/>
+        <activity android:launchMode="singleTop" android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.alamchat.app.ProfileActivity" android:windowSoftInputMode="adjustResize"/>
+        <activity android:launchMode="singleTop" android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.alamchat.app.SettingsActivity" android:windowSoftInputMode="adjustResize"/>
         <receiver android:exported="false" android:name="com.alamchat.app.SyncReceiver"/>
         <activity android:excludeFromRecents="true" android:exported="true" android:name="com.alamchat.app.OpenChatActivity" android:noHistory="true" android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>

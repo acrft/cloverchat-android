@@ -140,9 +140,9 @@ public final class Nav {
                         return; /* نفس الشاشة: مفيش نسخة تانية */
                     }
                     Intent i = new Intent(a, target);
-                    if (target == ChatsActivity.class) {
-                        i.addFlags(0x10008000); /* فوق الموجود بدل نسخة جديدة */
-                    }
+                    /* نفس نسخة الشاشة اللي موجودة بتترجع للمقدمة، مش نسخة جديدة كل مرة:
+                       REORDER_TO_FRONT | SINGLE_TOP */
+                    i.addFlags(0x20020000);
                     a.startActivity(i);
                 } catch (Throwable t) {
                 }
