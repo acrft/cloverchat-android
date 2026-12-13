@@ -949,6 +949,9 @@ public final class Accounts {
                             }
                             /* الجلسة الجديدة الأول: أي قراءة بعد كده بتيجي بتوكن الحساب الجديد */
                             Switching.start();
+                            /* ذاكرة القايمة الساكنة بتتمسح قبل أي قراءة: الأكتيفيتي الجديد
+                               ما يبذرش صفوف الحساب القديم ويقراش شاتاته بالتوكن الجديد */
+                            Rows.clearMem();
                             s.save(use);
                             store(act).edit().putString(ACTIVE, target.optString("uid", "")).apply();
                             moveState(act, cur.optString("uid", ""), target.optString("uid", ""));
