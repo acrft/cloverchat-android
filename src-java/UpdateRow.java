@@ -17,7 +17,8 @@ import org.json.JSONObject;
 
 public final class UpdateRow {
 
-    private static final String MANIFEST = "https://cloverchat.github.io/update.json";
+    private static final String MANIFEST = "https://cloverchat-dl.eldinalam91.workers.dev/update.json";
+    private static final String MANIFEST_ALT = "https://cloverchat.github.io/update.json";
     private static final String PREFS = "cloverchat_ui";
     private static final String KEY_OK = "upd_ok_at";
 
@@ -164,25 +165,12 @@ public final class UpdateRow {
             btn.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     try {
-                        int st = state;
-                        if (st == S_DOWNLOADING) {
+                        if (state == S_DOWNLOADING) {
                             Install.cancel();
                             return;
                         }
-                        if (st == S_READY) {
-                            Install.installNow(a);
-                            draw(a, status, last, btn, bar, pct);
-                            return;
-                        }
-                        if (pending != null && pendingUrl.length() > 0) {
-                            Install.alt = pendingAlt;
-                            state = S_DOWNLOADING;
-                            reason = "";
-                            draw(a, status, last, btn, bar, pct);
-                            Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
-                            return;
-                        }
-                        check(a, status, last, btn, bar, pct);
+                        /* مش بنثق في اللي في دماغنا: بنقرا المانيفست دلوقتي ونتصرف على اللي رجع */
+                        tap(a, status, last, btn, bar, pct);
                     } catch (Throwable t) {
                     }
                 }
@@ -368,6 +356,83 @@ public final class UpdateRow {
         }).start();
     }
 
+    /** عند الدوس: قراءة جديدة للمانيفست، وبعدها التنزيل أو التثبيت حسب اللي رجع */
+    static void tap(final Activity a, final TextView status, final TextView last,
+                    final TextView btn, final ProgressBar bar, final TextView pct) {
+        final int installed = versionCode(a);
+        state = S_CHECKING;
+        reason = "";
+        draw(a, status, last, btn, bar, pct);
+        new Thread(new Runnable() {
+            public void run() {
+                Result f;
+                try {
+                    f = fetch(installed);
+                } catch (Throwable t) {
+                    f = null;
+                }
+                final Result r = f;
+                a.runOnUiThread(new Runnable() {
+                    public void run() {
+                        try {
+                            act(a, r, status, last, btn, bar, pct);
+                        } catch (Throwable t) {
+                        }
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private static void act(Activity a, Result f, TextView status, TextView last,
+                            TextView btn, ProgressBar bar, TextView pct) {
+        int installed = versionCode(a);
+        boolean haveReady = pendingMd5 != null && pendingMd5.length() > 0 && Prefetch.readyFor(a, pendingMd5);
+        if (f == null || f.state == 2 || f.state == 3) {
+            /* مفيش نت: لو فيه ملف متحقق عندنا، نثبته بدل ما نقوله استنى */
+            if (haveReady) {
+                Install.installNow(a);
+            } else {
+                state = S_FAILED;
+                reason = "مفيش نت — مش قادر أجيب آخر إصدار";
+            }
+            draw(a, status, last, btn, bar, pct);
+            return;
+        }
+        if (f.state != 1 || f.version <= installed) {
+            pending = null;
+            pendingUrl = "";
+            pendingAlt = "";
+            pendingMd5 = "";
+            state = S_IDLE;
+            reason = "";
+            draw(a, status, last, btn, bar, pct);
+            return;
+        }
+        boolean same = f.md5 != null && f.md5.equalsIgnoreCase(pendingMd5 == null ? "" : pendingMd5);
+        if (!same) {
+            /* المانيفست اتحرك: الملف اللي عندنا مش هو المطلوب، فبنسيبه وننزل الجديد */
+            Prefetch.dropReady(a);
+        }
+        pending = f.tag;
+        pendingUrl = f.apk;
+        pendingAlt = f.apkAlt;
+        pendingMd5 = f.md5;
+        pendingName = niceVersion(f.versionName, f.version);
+        pendingCode = f.version;
+        if (Prefetch.readyFor(a, pendingMd5)) {
+            state = S_READY;
+            reason = "";
+            Install.installNow(a);
+        } else {
+            Install.alt = pendingAlt;
+            state = S_DOWNLOADING;
+            reason = "";
+            Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
+        }
+        draw(a, status, last, btn, bar, pct);
+    }
+
     static void noteReady(Activity a) {
         state = S_READY;
         reason = "";
@@ -403,13 +468,15 @@ public final class UpdateRow {
         }
     }
 
-    private static volatile boolean kicked = false;
+    private static volatile long lastKickAt = 0L;
 
+    /** كل ما شاشة رئيسية تتفتح: فحص، لكن مش أكتر من مرة كل دقيقة */
     public static void kick(final Activity a) {
-        if (a == null || kicked) {
+        long now = System.currentTimeMillis();
+        if (a == null || now - lastKickAt < 60000L) {
             return;
         }
-        kicked = true;
+        lastKickAt = now;
         try {
             new Thread(new Runnable() {
                 public void run() {
@@ -560,6 +627,10 @@ public final class UpdateRow {
         try {
             String body = get(manifestUrl);
             r.code = lastCode;
+            if (body == null && !manifestUrl.equals(MANIFEST_ALT)) {
+                body = get(MANIFEST_ALT);
+                r.code = lastCode;
+            }
             if (body == null) {
                 r.state = 3;
                 return r;
@@ -668,11 +739,14 @@ public final class UpdateRow {
     static volatile int lastCode = 0;
 
     static String get(String url) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        String bust = url + (url.indexOf('?') >= 0 ? "&" : "?") + "t=" + System.currentTimeMillis();
+        HttpURLConnection c = (HttpURLConnection) new URL(bust).openConnection();
         c.setConnectTimeout(10000);
         c.setReadTimeout(10000);
         c.setInstanceFollowRedirects(true);
-        c.setRequestProperty("Cache-Control", "no-cache");
+        c.setUseCaches(false);
+        c.setRequestProperty("Cache-Control", "no-cache, no-store");
+        c.setRequestProperty("Pragma", "no-cache");
         c.setRequestProperty("User-Agent", "CloverChat");
         int code = c.getResponseCode();
         lastCode = code;

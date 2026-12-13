@@ -174,6 +174,26 @@ public final class Prefetch {
         }
     }
 
+    /** يمسح الملف الجاهز وكل بصماته: بيتنادى لما المانيفست يبقى فيه إصدار أحدث من اللي نزل */
+    static void dropReady(Activity a) {
+        try {
+            ready(a).delete();
+        } catch (Throwable t) {
+        }
+        try {
+            SharedPreferences.Editor e = UpdateRow.prefs(a).edit();
+            java.util.Map<String, ?> all = UpdateRow.prefs(a).getAll();
+            for (String k : all.keySet()) {
+                if (k != null && k.startsWith("upd_done_")) {
+                    e.remove(k);
+                }
+            }
+            e.apply();
+        } catch (Throwable t) {
+        }
+        clearPart(a);
+    }
+
     /** يمسح النص اللي نزل: الملف الناقص وبصمته، من غير ما يلمس الملف الكامل */
     static void clearPart(Activity a) {
         try {
