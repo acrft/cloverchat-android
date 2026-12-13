@@ -25,6 +25,7 @@ public final class UpdateRow {
 
     private static volatile String pending = null;
     private static volatile String pendingUrl = "";
+    private static volatile String pendingAlt = "";
     private static volatile String pendingMd5 = "";
 
     public static void bind(final Activity a) {
@@ -52,6 +53,7 @@ public final class UpdateRow {
                         return;
                     }
                     if (pending != null) {
+                        Install.alt = pendingAlt;
                         Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
                         return;
                     }
@@ -109,6 +111,7 @@ public final class UpdateRow {
                         return;
                     }
                     if (pending != null) {
+                        Install.alt = pendingAlt;
                         Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
                         return;
                     }
@@ -157,6 +160,7 @@ public final class UpdateRow {
         try {
             pending = null;
             pendingUrl = "";
+            pendingAlt = "";
             pendingMd5 = "";
             if (bar != null) {
                 bar.setProgress(0);
@@ -264,6 +268,7 @@ public final class UpdateRow {
                             } else if (f.state == 1) {
                                 pending = f.tag;
                                 pendingUrl = f.apk;
+                                pendingAlt = f.apkAlt;
                                 pendingMd5 = f.md5;
                                 status.setText("يوجد إصدار أحدث: " + f.versionName + " (" + f.tag + ")");
                                 btn.setText("تثبيت " + f.tag);
@@ -309,6 +314,7 @@ public final class UpdateRow {
         String versionName = "";
         String tag = "";
         String apk = "";
+        String apkAlt = "";
         String note = "";
         String md5 = "";
         String detail = "";
@@ -399,6 +405,7 @@ public final class UpdateRow {
             r.version = o.optInt("version", 0);
             r.versionName = o.optString("versionName", "");
             r.apk = o.optString("apk", "");
+            r.apkAlt = o.optString("apkAlt", "");
             r.note = o.optString("note", "");
             r.md5 = o.optString("md5", "");
             if (r.version <= 0) {

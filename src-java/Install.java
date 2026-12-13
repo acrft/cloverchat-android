@@ -24,6 +24,9 @@ public final class Install {
 
     private static volatile boolean running = false;
     private static volatile boolean cancelled = false;
+
+    /** عنوان تاني للملف نفسه: لو الأول فشل بنجرب ده مرة واحدة بدل ما نبدأ من الصفر */
+    static volatile String alt = "";
     private static volatile HttpURLConnection conn = null;
 
     public static boolean isRunning() {
@@ -89,6 +92,28 @@ public final class Install {
                     } else {
                         File out = new File(dir, "update.apk");
                         int code = download(url, out, a, bar, pct);
+                        String used = url;
+                        if (code != 200 && !cancelled) {
+                            String b = alt;
+                            if (b != null && b.length() > 0 && !b.equals(url)) {
+                                /* محاولة تانية على العنوان الاحتياطي، بمسح الملف الناقص */
+                                try {
+                                    out.delete();
+                                } catch (Throwable t) {
+                                }
+                                try {
+                                    if (bar != null) {
+                                        bar.setProgress(0);
+                                    }
+                                    if (pct != null) {
+                                        pct.setText(iso("0%") + " · " + iso("0 ك.ب"));
+                                    }
+                                } catch (Throwable t) {
+                                }
+                                code = download(b, out, a, bar, pct);
+                                used = b;
+                            }
+                        }
                         if (code != 200) {
                             err = "فشل التنزيل: الموقع رد " + code;
                         } else if (out.length() <= 0) {
