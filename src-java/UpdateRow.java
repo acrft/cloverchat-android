@@ -65,6 +65,21 @@ public final class UpdateRow {
         }
     }
 
+    /** "CloverChat v209 (4.89)" -> "4.89": الزرار بيعرض الإجراء والرقم بس */
+    static String niceVersion(String raw, int code) {
+        try {
+            if (raw != null) {
+                java.util.regex.Matcher m = java.util.regex.Pattern
+                        .compile("(\\d+\\.\\d+(?:\\.\\d+)?)").matcher(raw);
+                if (m.find()) {
+                    return m.group(1);
+                }
+            }
+        } catch (Throwable t) {
+        }
+        return "4." + code;
+    }
+
     static int versionCode(Activity a) {
         try {
             return a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionCode;
@@ -115,11 +130,11 @@ public final class UpdateRow {
                     if (st == S_DOWNLOADING) {
                         btn.setText("إلغاء");
                     } else if (st == S_READY) {
-                        btn.setText("تثبيت " + pendingName + " (" + pendingCode + ")");
+                        btn.setText("تثبيت " + pendingName);
                     } else if (st == S_FAILED) {
-                        btn.setText(pending == null ? "تحقق تاني" : "تحديث إلى " + pendingName + " (" + pendingCode + ")");
+                        btn.setText(pending == null ? "تحقق تاني" : "تحديث إلى " + pendingName);
                     } else {
-                        btn.setText("تحديث إلى " + pendingName + " (" + pendingCode + ")");
+                        btn.setText("تحديث إلى " + pendingName);
                     }
                 }
             }
@@ -308,7 +323,7 @@ public final class UpdateRow {
                                 pendingUrl = f.apk;
                                 pendingAlt = f.apkAlt;
                                 pendingMd5 = f.md5;
-                                pendingName = f.versionName.length() > 0 ? f.versionName : ("4." + f.version);
+                                pendingName = niceVersion(f.versionName, f.version);
                                 pendingCode = f.version;
                                 reason = "";
                                 if (Prefetch.readyFor(a, pendingMd5)) {
@@ -410,7 +425,7 @@ public final class UpdateRow {
                         pendingUrl = r.apk;
                         pendingAlt = r.apkAlt;
                         pendingMd5 = r.md5;
-                        pendingName = r.versionName.length() > 0 ? r.versionName : ("4." + r.version);
+                        pendingName = niceVersion(r.versionName, r.version);
                         pendingCode = r.version;
                         if (Prefetch.readyFor(a, pendingMd5)) {
                             state = S_READY;
