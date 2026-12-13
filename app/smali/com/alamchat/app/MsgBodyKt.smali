@@ -1754,9 +1754,8 @@
     invoke-direct {v0, v1}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
 
     .line 362
-    sget-object v1, Lcom/alamchat/app/ImgCache;->INSTANCE:Lcom/alamchat/app/ImgCache;
-
-    invoke-virtual {v1, p0, p2}, Lcom/alamchat/app/ImgCache;->get(Landroid/content/Context;Ljava/lang/String;)Landroid/graphics/Bitmap;
+    # نفس الحارس: مفيش فكّ صورة من القرص على الـmain thread
+    invoke-static {p0, p2}, Lcom/alamchat/app/AvatarGuard;->get(Landroid/content/Context;Ljava/lang/String;)Landroid/graphics/Bitmap;
 
     move-result-object v1
 

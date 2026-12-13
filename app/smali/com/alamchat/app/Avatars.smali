@@ -1355,7 +1355,8 @@
 
     invoke-static {v4, v5}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullExpressionValue(Ljava/lang/Object;Ljava/lang/String;)V
 
-    invoke-virtual {v3, v4, v1}, Lcom/alamchat/app/ImgCache;->get(Landroid/content/Context;Ljava/lang/String;)Landroid/graphics/Bitmap;
+    # مش بنفكّ صورة من القرص على الـmain thread: ده اللي بيجمّد القايمة
+    invoke-static {v4, v1}, Lcom/alamchat/app/AvatarGuard;->get(Landroid/content/Context;Ljava/lang/String;)Landroid/graphics/Bitmap;
 
     move-result-object v1
 
@@ -1516,7 +1517,8 @@
 
     invoke-static {v4, v5}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullExpressionValue(Ljava/lang/Object;Ljava/lang/String;)V
 
-    invoke-virtual {v3, v4, v1}, Lcom/alamchat/app/ImgCache;->get(Landroid/content/Context;Ljava/lang/String;)Landroid/graphics/Bitmap;
+    # مش بنفكّ صورة من القرص على الـmain thread: ده اللي بيجمّد القايمة
+    invoke-static {v4, v1}, Lcom/alamchat/app/AvatarGuard;->get(Landroid/content/Context;Ljava/lang/String;)Landroid/graphics/Bitmap;
 
     move-result-object v1
 
