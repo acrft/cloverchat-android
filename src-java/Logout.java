@@ -15,11 +15,6 @@ public final class Logout {
 
     public static void clean(Context c, Store s) {
         cancelNotifications(c);
-        /* الخروج بيفتح جيل جديد: صفوف الحساب اللي خرج ميتنقلوش للحساب اللي بعده */
-        try {
-            ChatRows.bump();
-        } catch (Throwable t) {
-        }
         try {
             Accounts.cleanParkedTokens(c, s == null ? null : s.getUid());
         } catch (Throwable t) {

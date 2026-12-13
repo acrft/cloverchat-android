@@ -940,10 +940,6 @@ public final class Accounts {
                             /* الجلسة الجديدة الأول: أي قراءة بعد كده بتيجي بتوكن الحساب الجديد */
                             Switching.start();
                             s.save(use);
-                            /* جيل جديد: أي صفوف أو كاش من الحساب القديم بتترمي، وملف قايمة
-                               الحساب الجديد بيتمسح لو كان اتسمم بنسخة قديمة */
-                            ChatRows.bump();
-                            ChatRows.dropChatsFile(act, target.optString("uid", ""));
                             store(act).edit().putString(ACTIVE, target.optString("uid", "")).apply();
                             moveState(act, cur.optString("uid", ""), target.optString("uid", ""));
                             putSlot(act, from, cur);
