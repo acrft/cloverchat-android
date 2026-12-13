@@ -50,3 +50,35 @@ Every build gets a self-review pass before it goes out. What was checked, what i
 
 - The framework dialog's own title/message padding on One UI, and whether the message line draws in `textColorPrimary` or `textColorSecondary`.
 - Dialog look was previewed from the app's own values (colors, radius, padding, sizes, the APK's Tajawal), not captured from a device.
+
+## Web push, end to end, without a phone or a real account
+
+The site's web push can be proven without touching anyone's real account. This is how, and it is
+worth rerunning after any change to `sw.js`, `store.js` or the push worker. No key material
+belongs in this file: every step below reads its credentials from the vault at run time.
+
+1. **Two throwaway identities.** Mint a Firebase custom token from the project's service account
+   (JWT, `aud` = the Identity Toolkit, `uid` = a random 28-character string, signed RS256 with the
+   service account key). Sign in on the site with `firebase.auth().signInWithCustomToken(token)`;
+   the site already supports that path. Do this twice: account A is the receiver, account B the
+   sender. The project has Email/Password disabled, so a password account is not an option.
+2. **Register a web token.** In a real Chrome (`--headless=new` is fine) grant notifications for
+   the origin over CDP (`Browser.grantPermissions`, `permissions: ["notifications"]`), sign in as
+   A, and click `#notifyToggle`. Success shows `المتصفح متسجّل` in `#notifyState` and writes
+   `pushTokens/<A>/web_<key>` with `platform: "web"`. If that write throws
+   `store: unknown path pushTokens/...`, the store facade has lost its Realtime Database
+   passthrough, which is exactly the bug that made web push look broken for months.
+3. **Send from B.** Write the message under `chats/<B>_<A>/messages/<id>`; the message must carry
+   `uid`, `name`, `photo`, `time` and `text` (or `image`), or the database validation denies it.
+   Put the chat in A's list with `userChats/<A>/<chatId>` = `{with: <B>, time}`. Then POST the
+   worker `/notify` with B's idToken and `peer: <A>`. The first call only records state; send a
+   second message with a newer `time` and call again to actually push.
+4. **Read the notification back.** In the page:
+   `navigator.serviceWorker.ready.then(r => r.getNotifications())`. Expect one entry per message
+   with the sender's name as the title, the message text as the body, and a tag of
+   `<chatId>#<mid>`. That object is the notification the browser draws, so this is the proof.
+5. **Clean up, and know what a client cannot delete.** Delete the two auth users, the Firestore
+   `users/<A>` and `usernames/<name>` documents, `pushTokens/<A>`, the messages and the
+   `reads/<B>` probe key. Two nodes cannot be removed by a client: `userChats/<A>/<chatId>`
+   (its rule requires `newData.exists()`, so a delete is denied) and `pushState/<A>` (no rule at
+   all, written only with the database secret). Clearing those needs the secret.
