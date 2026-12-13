@@ -17,7 +17,41 @@ import java.util.LinkedHashMap;
  */
 public final class ListState {
 
+    /** علامة على صفوف الـskeleton عشان تفرق عن الصفوف الحقيقية وقت عدّ الصفوف */
+    private static final String SKEL_TAG = "skel";
+
     private ListState() {
+    }
+
+    private static void clearSkeleton(LinearLayout list) {
+        if (list == null) {
+            return;
+        }
+        for (int i = list.getChildCount() - 1; i >= 0; i--) {
+            View c = list.getChildAt(i);
+            if (c != null && SKEL_TAG.equals(c.getTag())) {
+                list.removeViewAt(i);
+            }
+        }
+    }
+
+    private static int realRows(LinearLayout list) {
+        if (list == null) {
+            return 0;
+        }
+        int n = 0;
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View c = list.getChildAt(i);
+            if (c != null && !SKEL_TAG.equals(c.getTag())) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    private static boolean spinner(Activity act) {
+        Object p = field(act, "progress");
+        return p instanceof View && ((View) p).getVisibility() == View.VISIBLE;
     }
 
     private static Object field(Object o, String name) {
@@ -62,6 +96,7 @@ public final class ListState {
         int grey = 0xff2c3134;
         for (int i = 0; i < count; i++) {
             LinearLayout row = new LinearLayout(act);
+            row.setTag(SKEL_TAG);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(android.view.Gravity.CENTER_VERTICAL);
             row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -115,22 +150,32 @@ public final class ListState {
             Object listObj = field(act, "listChats");
             LinearLayout list = listObj instanceof LinearLayout ? (LinearLayout) listObj : null;
 
-            if (rows > 0) {
+            int real = realRows(list);
+
+            // في صفوف على الشاشة (حقيقية أو من الكاش): النص ما يظهرش أبداً
+            if (rows > 0 || real > 0) {
                 if (empty != null) {
                     empty.setVisibility(View.GONE);
                 }
+                clearSkeleton(list);
                 return;
             }
-            if (EmptyState.done(act)) {
+
+            // لسه بيحمّل أو بيعمل refresh: مفيش نص، والـskeleton بيغطي التحميل البارد
+            boolean loading = !EmptyState.done(act) || spinner(act);
+            if (loading) {
                 if (empty != null) {
-                    empty.setVisibility(View.VISIBLE);
+                    empty.setVisibility(View.GONE);
                 }
+                skeleton(act, list);
                 return;
             }
+
+            // تحميل خلص فعلاً ومفيش ولا صف
+            clearSkeleton(list);
             if (empty != null) {
-                empty.setVisibility(View.GONE);
+                empty.setVisibility(View.VISIBLE);
             }
-            skeleton(act, list);
         } catch (Throwable t) {
         }
     }
