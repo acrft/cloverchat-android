@@ -95,7 +95,7 @@ public final class Accounts {
             }
             JSONObject o = new JSONObject();
             o.put("uid", s.getUid());
-            o.put("idToken", s.token());
+            o.put("idToken", s.getIdToken());
             o.put("refreshToken", s.getRefreshToken());
             JSONObject p = s.profile();
             if (p != null) {
@@ -293,6 +293,24 @@ public final class Accounts {
        أي HTTP أو انتظار على الـmain thread بيعلّق الواجهة وبيخلي المسح نفسه يفشل */
     interface TokenDone {
         void done(boolean ok);
+    }
+
+    /* التوكن المخزّن ممكن يكون منتهي: التجديد بيحصل جوه الـworker قبل المسح */
+    static void removeTokenWithRefresh(final String uid, final String storedTok,
+                                       final String refreshToken, final TokenDone cb) {
+        new Thread(new Runnable() {
+            public void run() {
+                String tok = storedTok;
+                try {
+                    Fb.Sess sess = Fb.INSTANCE.refresh(refreshToken);
+                    if (sess != null && sess.getIdToken() != null && sess.getIdToken().length() > 0) {
+                        tok = sess.getIdToken();
+                    }
+                } catch (Throwable t) {
+                }
+                removeTokenAsync(uid, tok, cb);
+            }
+        }).start();
     }
 
     static void removeTokenAsync(final String uid, final String idToken, final TokenDone cb) {
@@ -866,7 +884,8 @@ public final class Accounts {
         ensureLiveSlot(act);
         final JSONObject cur = capture(s);
         if (cur == null) {
-            toast(act, "مفيش حساب داخل بيه دلوقتي");
+            toast(act, s != null && s.signedIn() ? "مش قادر أقرا جلسة الحساب دلوقتي. جرّب تاني"
+                    : "مفيش حساب داخل بيه دلوقتي");
             return;
         }
         final int from = slotOf(act, cur.optString("uid", ""));
@@ -921,39 +940,27 @@ public final class Accounts {
         }
         /* السلوت بيفضل مشغول لحد ما المسح يخلص: كده مفيش إعادة إضافة في نص الطريق
            تقع تحتها DELETE متأخرة تمسح التوكن الجديد */
-        new Thread(new Runnable() {
-            public void run() {
-                String tok = storedTok;
+        removeTokenWithRefresh(uid, storedTok, refreshTok, new TokenDone() {
+            public void done(final boolean ok) {
                 try {
-                    Fb.Sess sess = Fb.INSTANCE.refresh(refreshTok);
-                    if (sess != null && sess.getIdToken() != null && sess.getIdToken().length() > 0) {
-                        tok = sess.getIdToken();
-                    }
+                    act.runOnUiThread(new Runnable() {
+                        public void run() {
+                            try {
+                                if (idx >= 0) {
+                                    putSlot(act, idx, null);
+                                }
+                                dropAccountFiles(act, uid);
+                                closeSheet();
+                                toast(act, ok ? "اتشال الحساب التاني"
+                                        : "اتشال من الموبايل، بس الإشعارات ممكن تفضل توصل لحد ما تسجّل دخول وتخرج تاني");
+                            } catch (Throwable t) {
+                            }
+                        }
+                    });
                 } catch (Throwable t) {
                 }
-                removeTokenAsync(uid, tok, new TokenDone() {
-                    public void done(final boolean ok) {
-                        try {
-                            act.runOnUiThread(new Runnable() {
-                                public void run() {
-                                    try {
-                                        if (idx >= 0) {
-                                            putSlot(act, idx, null);
-                                        }
-                                        dropAccountFiles(act, uid);
-                                        closeSheet();
-                                        toast(act, ok ? "اتشال الحساب التاني"
-                                                : "اتشال من الموبايل، بس الإشعارات ممكن تفضل توصل لحد ما تسجّل دخول وتخرج تاني");
-                                    } catch (Throwable t) {
-                                    }
-                                }
-                            });
-                        } catch (Throwable t) {
-                        }
-                    }
-                });
             }
-        }).start();
+        });
     }
 
     private static void confirmRemove(final Activity act, final JSONObject o) {

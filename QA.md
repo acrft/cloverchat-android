@@ -317,3 +317,10 @@ slot's token. The existing dedupe tests (4/4 and 7/7) still pass unchanged.
 2. Logout.clean: مسح توكن الحساب الشغال بقى على thread عبر Accounts.removeTokenAsync، مش Rtdb.put جوه callback على الـmain.
 3. سباق الشيل: remove() بقى يسيب السلوت مشغول لحد ما المسح يخلص وبعدها يمسح السلوت والملفات — فالسلوت ما يتعادش استخدامه والـDELETE المتأخرة ما تقعش على توكن جديد.
 ما اتأكدش منه: سلوك الجهاز، والتوقيت الحقيقي للشبكة.
+
+## v149 self-review (audit finding 4)
+- Store.token() بيعمل Fb.refresh متزامن لما التوكن يخلص ويرمي ApiError. capture() بقى بياخد getIdToken() المخزّن، وLogout.clean كذلك.
+- التجديد بقى جوه worker عبر removeTokenWithRefresh (stored + refresh token) قبل المسح، فمفيش HTTP على الـmain thread من الشيت أو زرار الخروج.
+- capture() لو رجّع null والحساب داخل بيه، الرسالة بتقول إن الجلسة ما اتقرأتش مش إن مفيش حساب.
+- الاختبارات: 14/14، 9/9، 8/8، 7/7.
+- ما اتأكدش منه: سلوك الجهاز، وإن كان getIdToken() بيرمي برضه لو الحقل فاضي (مغطى بـtry/catch).

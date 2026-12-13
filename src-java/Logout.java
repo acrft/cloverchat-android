@@ -22,18 +22,12 @@ public final class Logout {
         /* توكن الحساب الشغال: على thread، مش جوه callback على الـmain thread */
         try {
             final String uid = s == null ? null : s.getUid();
-            final String idToken = s == null ? null : s.token();
+            final String idToken = s == null ? null : s.getIdToken();
             if (uid == null || uid.length() == 0 || idToken == null || idToken.length() == 0) {
                 return;
             }
-            new Thread(new Runnable() {
-                public void run() {
-                    try {
-                        Accounts.removeTokenAsync(uid, idToken, null);
-                    } catch (Throwable t) {
-                    }
-                }
-            }).start();
+            final String refreshToken = s == null ? null : s.getRefreshToken();
+            Accounts.removeTokenWithRefresh(uid, idToken, refreshToken, null);
         } catch (Throwable t) {
         }
     }
