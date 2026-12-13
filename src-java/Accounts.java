@@ -534,10 +534,13 @@ public final class Accounts {
 
         TextView sub = new TextView(act);
         String ph = phoneOfSlot(o);
-        sub.setText(ph.length() > 0 ? ph : "");
+        /* الرقم بيتعرض في isolate LTR: من غيرها الـ+ والأرقام بيتقلبوا في سياق RTL
+           فيقرأ "17767147 12 20+" وده رقم غلط */
+        sub.setText(ph.length() > 0 ? "\u2066" + ph + "\u2069" : "");
         sub.setTextSize(12f);
         sub.setTextColor(0xff8aa39c);
         sub.setSingleLine(true);
+        sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
         sub.setVisibility(ph.length() > 0 ? View.VISIBLE : View.GONE);
 
         texts.addView(name);
