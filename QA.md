@@ -304,3 +304,10 @@ slot's token. The existing dedupe tests (4/4 and 7/7) still pass unchanged.
 6. remove: removeTokenSync بيرجّع نجاح/فشل حقيقي (كود HTTP)، والتوست بيقول لو التوكن ممكن يفضل شغال.
 7. remove: dropAccountFiles بيمسح cloverchat_read/notify/contacts@<uid>.
 ما اتأكدش منه: سلوك الجهاز الحقيقي (مفيش إيمولاتور)، والـprefs (محتاجة Context حقيقي).
+
+## v147 self-review (main-thread network)
+- كل نداء بيوصل لـHTTP من مسار UI اتحوّل: swap (Fb.refresh)، remove (Fb.refresh + مسح التوكن)، cleanParkedTokens. الباقي (UpdateRow, Install, Delivered, Handoff, NotifIcon) كان أصلاً على threads.
+- removeTokenSync اللي كان بيعمل lock.wait(6000) على الـmain thread اتشال، وبدله removeTokenAsync: التوكن والمسح على thread، والنتيجة بترجع بـcallback.
+- الضغط على الحساب الشغال: closeSheet فقط، وswap بيرفض بهدوء لو الهدف هو الحساب الشغال.
+- AccountTapGuard كل مساراته catch(Throwable) وبيرجّع false، فنداء الـsmali ما بيرميش.
+- ما اتأكدش منه: سلوك الجهاز (مفيش إيمولاتور) وتوقيت الشبكة الحقيقي.

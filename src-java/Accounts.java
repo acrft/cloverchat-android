@@ -289,34 +289,48 @@ public final class Accounts {
         }
     }
 
-    /* مسح التوكن مع نتيجة حقيقية: بيحصل على thread بره الـUI وبيرجّع هل اتمسح فعلاً */
-    private static boolean removeTokenSync(final String uid, final String idToken) {
-        final boolean[] ok = new boolean[]{false};
-        final Object lock = new Object();
-        try {
-            com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken()
-                .addOnCompleteListener(new com.google.android.gms.tasks.OnCompleteListener<String>() {
-                    public void onComplete(com.google.android.gms.tasks.Task<String> t) {
-                        try {
-                            if (t != null && t.isSuccessful() && t.getResult() != null) {
-                                String path = tokenPathFor(uid, t.getResult());
-                                if (path.length() > 0) {
-                                    ok[0] = putChecked(RTDB + path, "null", idToken);
+    /* مسح التوكن على thread بره الـUI، والنتيجة بترجع بالcallback:
+       أي HTTP أو انتظار على الـmain thread بيعلّق الواجهة وبيخلي المسح نفسه يفشل */
+    interface TokenDone {
+        void done(boolean ok);
+    }
+
+    private static void removeTokenAsync(final String uid, final String idToken, final TokenDone cb) {
+        new Thread(new Runnable() {
+            public void run() {
+                boolean ok = false;
+                try {
+                    final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+                    final String[] got = new String[]{null};
+                    com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken()
+                        .addOnCompleteListener(new com.google.android.gms.tasks.OnCompleteListener<String>() {
+                            public void onComplete(com.google.android.gms.tasks.Task<String> t) {
+                                try {
+                                    if (t != null && t.isSuccessful() && t.getResult() != null) {
+                                        got[0] = t.getResult();
+                                    }
+                                } catch (Throwable x) {
                                 }
+                                latch.countDown();
                             }
-                        } catch (Throwable x) {
-                        }
-                        synchronized (lock) {
-                            lock.notifyAll();
+                        });
+                    latch.await(8, java.util.concurrent.TimeUnit.SECONDS);
+                    if (got[0] != null) {
+                        String path = tokenPathFor(uid, got[0]);
+                        if (path.length() > 0) {
+                            ok = putChecked(RTDB + path, "null", idToken);
                         }
                     }
-                });
-            synchronized (lock) {
-                lock.wait(6000);
+                } catch (Throwable t) {
+                }
+                try {
+                    if (cb != null) {
+                        cb.done(ok);
+                    }
+                } catch (Throwable t) {
+                }
             }
-        } catch (Throwable t) {
-        }
-        return ok[0];
+        }).start();
     }
 
     private static boolean putChecked(String url, String body, String idToken) {
@@ -381,14 +395,7 @@ public final class Accounts {
                 } catch (Throwable t) {
                 }
                 final String useTok = tok;
-                new Thread(new Runnable() {
-                    public void run() {
-                        try {
-                            removeTokenSync(uid, useTok);
-                        } catch (Throwable t) {
-                        }
-                    }
-                }).start();
+                removeTokenAsync(uid, useTok, null);
             }
         } catch (Throwable t) {
         }
@@ -451,7 +458,8 @@ public final class Accounts {
             Store s = Store.Companion.get(act);
             String me = s == null ? "" : s.getUid();
             JSONObject o = other(act, me);
-            String text = o == null ? "إضافة حساب تاني" : "الحساب التاني: " + nameOf(o);
+            /* اللي هو فيه مش محتاج يعرف اسم التاني على الزرار */
+            String text = o == null ? "إضافة حساب تاني" : "تبديل الحسابات";
             if (row instanceof android.view.ViewGroup) {
                 android.view.ViewGroup g = (android.view.ViewGroup) row;
                 for (int i = 0; i < g.getChildCount(); i++) {
@@ -512,6 +520,18 @@ public final class Accounts {
         } catch (Throwable t) {
             return "";
         }
+    }
+
+    private static android.app.Dialog sheet;
+
+    private static void closeSheet() {
+        try {
+            if (sheet != null) {
+                sheet.dismiss();
+            }
+        } catch (Throwable t) {
+        }
+        sheet = null;
     }
 
     private static void choose(final Activity act) {
@@ -591,6 +611,7 @@ public final class Accounts {
                         android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
             }
             d.show();
+            sheet = d;
         } catch (Throwable t) {
             toast(act, "مش قادر يفتح الحسابات");
         }
@@ -618,6 +639,21 @@ public final class Accounts {
 
     private static View accountRow(final Activity act, final JSONObject o, boolean active,
                                    View.OnClickListener click) {
+        boolean live = false;
+        try {
+            Store st = Store.Companion.get(act);
+            live = st != null && o != null && st.getUid() != null && st.getUid().equals(o.optString("uid", ""));
+        } catch (Throwable t) {
+        }
+        if (live) {
+            /* الحساب اللي هو فيه خلاص: الضغط بيقفل الشيت وبس — مفيش تجديد ولا تبديل ولا رسالة */
+            click = new View.OnClickListener() {
+                public void onClick(View v) {
+                    closeSheet();
+                }
+            };
+            active = true;
+        }
         LinearLayout row = new LinearLayout(act);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(android.view.Gravity.CENTER_VERTICAL);
@@ -812,66 +848,104 @@ public final class Accounts {
         }
     }
 
-    private static void swap(Activity act, Store s, JSONObject target) {
+    private static void swap(final Activity act, final Store s, final JSONObject target) {
+        try {
+            if (s != null && target != null && s.getUid() != null
+                    && s.getUid().equals(target.optString("uid", ""))) {
+                closeSheet();
+                return;
+            }
+        } catch (Throwable t) {
+        }
         ensureLiveSlot(act);
-        JSONObject cur = capture(s);
+        final JSONObject cur = capture(s);
         if (cur == null) {
             toast(act, "مفيش حساب داخل بيه دلوقتي");
             return;
         }
-        Fb.Sess sess;
-        try {
-            sess = Fb.INSTANCE.refresh(target.optString("refreshToken", ""));
-        } catch (Throwable t) {
-            sess = null;
-        }
-        if (sess == null) {
-            toast(act, "الحساب ده محتاج تسجيل دخول تاني");
-            return;
-        }
-        int from = slotOf(act, cur.optString("uid", ""));
-        int to = slotOf(act, target.optString("uid", ""));
+        final int from = slotOf(act, cur.optString("uid", ""));
+        final int to = slotOf(act, target.optString("uid", ""));
         /* مفيش سلوت للحسابين: بنرفض بدل ما نكتب فوق حساب محفوظ */
         if (from < 0 || to < 0 || from == to) {
             toast(act, "الحساب ده مش محفوظ في مكانه. افتح الشيت وجرّب تاني");
             return;
         }
-        moveState(act, cur.optString("uid", ""), target.optString("uid", ""));
-        putSlot(act, from, cur);
-        putSlot(act, to, null);
-        s.save(sess);
-        store(act).edit().putString(ACTIVE, target.optString("uid", "")).apply();
-        /* التوكن بيتسجل للحسابين، فاللي مش نشط برضه بيوصله إشعار */
-        registerToken(act, target.optString("uid", ""), sess.getIdToken());
-        restart(act);
+        /* التجديد HTTP: بيتعمل على thread، والنتيجة بترجع للواجهة */
+        new Thread(new Runnable() {
+            public void run() {
+                Fb.Sess sess;
+                try {
+                    sess = Fb.INSTANCE.refresh(target.optString("refreshToken", ""));
+                } catch (Throwable t) {
+                    sess = null;
+                }
+                final Fb.Sess use = sess;
+                act.runOnUiThread(new Runnable() {
+                    public void run() {
+                        try {
+                            if (use == null) {
+                                toast(act, "الحساب ده محتاج تسجيل دخول تاني");
+                                return;
+                            }
+                            moveState(act, cur.optString("uid", ""), target.optString("uid", ""));
+                            putSlot(act, from, cur);
+                            putSlot(act, to, null);
+                            s.save(use);
+                            store(act).edit().putString(ACTIVE, target.optString("uid", "")).apply();
+                            registerToken(act, target.optString("uid", ""), use.getIdToken());
+                            closeSheet();
+                            restart(act);
+                        } catch (Throwable t) {
+                        }
+                    }
+                });
+            }
+        }).start();
     }
 
-    private static void remove(Activity act, Store s, JSONObject o) {
-        String uid = o.optString("uid", "");
+    private static void remove(final Activity act, Store s, JSONObject o) {
+        final String uid = o.optString("uid", "");
         int i = slotOf(act, uid);
         if (i >= 0) {
             putSlot(act, i, null);
         }
         /* ملفات الحساب اللي على الجهاز بتمشي معاه */
         dropAccountFiles(act, uid);
-        /* التوكن بيتشال بتوكن الحساب اللي بيتشال هو: القواعد بتسمح للحساب بمسارحه بس،
-           والتوكن المخزّن في السلوت بيموت بعد ساعة، فبنجيب واحد جديد بتوكن التجديد */
-        String tok = o.optString("idToken", "");
-        try {
-            Fb.Sess sess = Fb.INSTANCE.refresh(o.optString("refreshToken", ""));
-            if (sess != null && sess.getIdToken() != null && sess.getIdToken().length() > 0) {
-                tok = sess.getIdToken();
-            }
-        } catch (Throwable t) {
-        }
+        final String storedTok = o.optString("idToken", "");
+        final String refreshTok = o.optString("refreshToken", "");
+        toast(act, "اتشال الحساب التاني");
         /* لو اللي بيتشال هو الحساب الشغال، التوكن لسه مستخدم: ده مسار الخروج مش مسار الشيل */
-        if (uid.length() > 0 && !uid.equals(s.getUid())) {
-            final boolean gone = removeTokenSync(uid, tok);
-            /* لو التوكن ما اتشالش، الحساب لسه ممكن يبعت إشعارات: بنقولها صريحة */
-            toast(act, gone ? "اتشال الحساب التاني" : "اتشال من الموبايل، بس الإشعارات ممكن تفضل توصل لحد ما تسجّل دخول وتخرج تاني");
-        } else {
-            toast(act, "اتشال الحساب التاني");
+        if (uid.length() == 0 || (s != null && uid.equals(s.getUid()))) {
+            return;
         }
+        /* التجديد والمسح على thread بره الـUI: أي HTTP أو انتظار هنا بيعلّق الشيت */
+        new Thread(new Runnable() {
+            public void run() {
+                String tok = storedTok;
+                try {
+                    Fb.Sess sess = Fb.INSTANCE.refresh(refreshTok);
+                    if (sess != null && sess.getIdToken() != null && sess.getIdToken().length() > 0) {
+                        tok = sess.getIdToken();
+                    }
+                } catch (Throwable t) {
+                }
+                removeTokenAsync(uid, tok, new TokenDone() {
+                    public void done(final boolean ok) {
+                        if (ok) {
+                            return;
+                        }
+                        try {
+                            act.runOnUiThread(new Runnable() {
+                                public void run() {
+                                    toast(act, "اتشال من الموبايل، بس الإشعارات ممكن تفضل توصل لحد ما تسجّل دخول وتخرج تاني");
+                                }
+                            });
+                        } catch (Throwable t) {
+                        }
+                    }
+                });
+            }
+        }).start();
     }
 
     private static void confirmRemove(final Activity act, final JSONObject o) {
