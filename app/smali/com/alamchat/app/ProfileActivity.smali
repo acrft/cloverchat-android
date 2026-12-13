@@ -424,6 +424,10 @@
     const/4 p1, 0x0
 
     :cond_0
+    # remove this device push token and cancel shade notifications before the account is cleared
+    move-object p2, p0
+    check-cast p2, Landroid/content/Context;
+    invoke-static {p2, p1}, Lcom/alamchat/app/Logout;->clean(Landroid/content/Context;Lcom/alamchat/app/Store;)V
     invoke-virtual {p1}, Lcom/alamchat/app/Store;->clear()V
 
     .line 376

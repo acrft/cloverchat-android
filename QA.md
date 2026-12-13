@@ -97,3 +97,19 @@ signed-in uid, and the worker only reads `pushState/<uid>` for a uid that has pu
 place deliberately rather than deploying a cleanup branch to the worker that delivers
 notifications. If they ever need removing, it takes one authenticated call with the database
 secret; nothing else depends on them.
+
+## Sign out (v134)
+
+Signing out now deletes this phone's push token and cancels the notifications in the shade,
+before `Store.clear()` wipes the uid it needs.
+
+- `Logout.clean(Context, Store)` reads the uid and idToken, asks FCM for the device token, and
+  writes `null` to `pushTokens/<uid>/android_<tail24 of token>`. `nm.cancelAll()` runs first and
+  even when there is no token or no store.
+- Verified off-device: 9/9 checks on the real `Logout.java` with fakes (`Rtdb.put` receives the
+  expected path, cancelAll runs, no token => no put, null store is safe, odd characters are
+  stripped from the key). Verified in the built APK: `Lcom/alamchat/app/Logout;` and
+  `pushTokens/` are in `classes2.dex`, versionCode 134 / 4.14.
+- Not verified without a device: that the shade is empty right after sign-out, and that a message
+  sent from another account reaches nothing. The deletion only removes this device's token, so
+  any other device still signed in keeps pushing.
