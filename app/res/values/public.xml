@@ -423,4 +423,5 @@
     <public type="id" name="updStatus" id="0x7f05008e" />
     <public type="id" name="updCheck" id="0x7f05008f" />
     <public type="id" name="updLast" id="0x7f050090" />
+    <public type="id" name="btnSwitchAccount" id="0x7f050091" />
 </resources>

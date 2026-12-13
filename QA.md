@@ -245,3 +245,21 @@ and do not already carry both `dlv` and `rd`, so a render cannot turn into a wri
 Proven without a device: the exact PATCH the app issues for a message that already exists returns 200
 with a real reader token, and the sender reads `dlv` and `rd` back on the document; a repeat PATCH is
 also 200. Not proven: the on-device path, i.e. opening a chat and seeing the other side turn blue.
+
+## Two accounts on one install (v140, not published)
+
+Slots. `cloverchat_accounts` (its own prefs file, never the one `Store.clear()` wipes) holds up to two
+sessions as JSON: uid, idToken, refreshToken, profile. `Store` stays the active session.
+
+Per-account state. `moveState()` moves `cloverchat_read`, `cloverchat_notify` and `cloverchat_contacts`
+into `"<file>@<uid>"` when the active account changes and restores the target's copy, so each account
+keeps its own read map, notification state and contacts and nothing leaks between them. The files are
+not cleared on switch: clearing would throw away the other account's state every time.
+
+Switch. Refresh the target's token first; a dead refresh token fails closed with "سجّل الدخول تاني"
+and does not swap. Then move state, swap the slots, `Store.save`, register the device token under the
+new uid, and restart into the chat list so nothing keeps running as the previous account.
+
+Not done yet, and not claimed: the notification tag does not carry the account, the worker does not
+send the receiving uid in the payload, and there is no test yet for a removal deleting exactly one
+slot's token. The existing dedupe tests (4/4 and 7/7) still pass unchanged.

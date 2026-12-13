@@ -2239,6 +2239,17 @@
 
     invoke-virtual {p0, p1}, Lcom/alamchat/app/ProfileActivity;->setContentView(I)V
 
+    # صف تبديل الحساب: التسمية والضغطة في Accounts، وأي فشل مايوقفش الشاشة
+    :try_start_acc
+    invoke-static {p0}, Lcom/alamchat/app/Accounts;->wire(Lcom/alamchat/app/ProfileActivity;)V
+    :try_end_acc
+    .catch Ljava/lang/Throwable; {:try_start_acc .. :try_end_acc} :catch_acc
+
+    goto :goto_acc
+
+    :catch_acc
+    :goto_acc
+
     .line 126
     sget-object p1, Lcom/alamchat/app/Fonts;->INSTANCE:Lcom/alamchat/app/Fonts;
 
