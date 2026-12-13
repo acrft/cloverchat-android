@@ -2687,6 +2687,8 @@ return-void
     .line 50
     invoke-super {p0}, Landroid/app/Activity;->onResume()V
 
+    invoke-static {p0}, Lcom/alamchat/app/Nav;->install(Landroid/app/Activity;)V
+
     .line 51
     sget v0, Lcom/alamchat/app/R$id;->swNotify:I
 

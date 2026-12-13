@@ -5777,6 +5777,8 @@
     .line 99
     invoke-super {p0}, Landroid/app/Activity;->onResume()V
 
+    invoke-static {p0}, Lcom/alamchat/app/Nav;->install(Landroid/app/Activity;)V
+
     .line 100
     iget-object v0, p0, Lcom/alamchat/app/ChatsActivity;->store:Lcom/alamchat/app/Store;
 

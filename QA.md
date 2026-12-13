@@ -1,3 +1,10 @@
+## v175 (4.55) — 13 Dec 2026
+- Profile is a normal full screen now: own 88dp header ("ملفك الشخصي" / ACCOUNT SETTINGS), no scrim, no close X (the view stays in the layout, hidden, so the existing findViewById still resolves), the bottom bar at the bottom with الملف الشخصي lit. Every other element keeps its place and design.
+- The pill is now written by the screen in front and by nobody else: ChatsActivity also installs the bar in onResume. Before this the chats screen only styled the bar from the list render, so a screen that styled it and then lost the foreground left its pill behind (profile → جهات الاتصال landed on chats with جهات الاتصال lit).
+- Settings applies the app's Tajawal font. It never did; every other screen calls Fonts.apply in onCreate, mine did not. Called reflectively because a direct call needs a stub and, when it failed to compile, the build silently dropped SettingsActivity from classes2.dex.
+- Update row: while checking, the sentence "جارٍ التحقق…" appears once (row status) instead of twice.
+- What I did NOT verify: no device run. The pill sequence and the font are verified from the decoded APK and the code, not by tapping.
+
 ## after v174 — audit findings, not built yet
 - Update row: while a check is running the same sentence "جارٍ التحقق…" appeared twice, once in the row status and once on the disabled button. The button now just disables and keeps its own label. Goes into the next build.
 - Layout audit, 360 and 412: login, chats list, chat (including the Clover AI and public-chat variants), contacts, accounts sheet and the profile all pass; nothing clipped, nothing overlapping, no collapsed rows, RTL sides correct (manifest sets supportsRtl, first child of each row is the start side).

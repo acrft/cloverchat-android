@@ -217,6 +217,14 @@ public class SettingsActivity extends Activity {
             }
         }
 
+        // نفس خط التطبيق (Tajawal) على كل عناصر الشاشة، زي باقي الشاشات
+        try {
+            Class<?> f = Class.forName("com.alamchat.app.Fonts");
+            Object inst = f.getField("INSTANCE").get(null);
+            f.getMethod("apply", android.app.Activity.class).invoke(inst, this);
+        } catch (Throwable t) {
+        }
+
         // تسجيل الخروج: نفس زرار الملف الشخصي
         View logout = byId("btnLogout");
         if (logout != null) {
