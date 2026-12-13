@@ -214,3 +214,22 @@ member changes text 401, uid 401, time 401, non-member sets dlv 401, delete some
 delete own 200. The Java request shape was run from a JVM: 200, and the sender reads dlv on the node.
 
 Not proven without a device: the push handler stamping in the background, and the sender's tick.
+
+## Which store is which (read this before touching receipts again)
+
+Cloud Firestore is the store. The Realtime Database is a mirror. In `store.js`, the facade's own words:
+
+  "index.js keeps calling db.ref(path) exactly as before; this file maps each path to a Firestore
+   document or collection. Firestore is the store the site reads from; every write is then mirrored
+   to the old Realtime Database as a backup."
+
+So the site reads and writes Firestore through `db.ref(...)`, and the RTDB copy is a backup that
+nothing reads. The app writes messages and the `dlv`/`rd` receipts with `Fs.patchField`, which is
+Firestore REST.
+
+Consequence: a receipt written only to RTDB is invisible to both clients. v137 did that and was
+wrong; v138 puts the app's delivered stamp back on Firestore, which is what v136 did.
+
+The RTDB rules change from today (member may stamp only `dlv`/`rd` on a mirrored message) is kept
+so the mirror stays writable, but it is not what makes a tick work. The Firestore rule that matters
+was already there: `allow update: if member(chatId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dlv','rd'])`.

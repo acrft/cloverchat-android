@@ -14,8 +14,8 @@ import java.net.URL;
  */
 public final class Delivered {
 
-    /* الرسايل نفسها في قاعدة الوقت الحقيقي، فعلامة التسليم بتتكتب هناك كطفل على الرسالة نفسها */
-    private static final String BASE = "https://alamchat1-default-rtdb.firebaseio.com/chats/";
+    private static final String BASE =
+            "https://firestore.googleapis.com/v1/projects/alamchat1/databases/(default)/documents/chats/";
 
     public static void mark(final Context c, final String chatId, final String mid) {
         try {
@@ -69,22 +69,36 @@ public final class Delivered {
         if (token == null || token.length() == 0) {
             return 0;
         }
-        String url = BASE + chatId + "/messages/" + key + "/dlv.json?auth=" + token;
-        String body = String.valueOf(System.currentTimeMillis());
+        String url = BASE + chatId + "/messages/" + key + "?updateMask.fieldPaths=dlv";
+        String body = "{\"fields\":{\"dlv\":{\"integerValue\":\"" + System.currentTimeMillis() + "\"}}}";
         try {
             HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-            c.setRequestMethod("PUT");
+            try {
+                c.setRequestMethod("PATCH");
+            } catch (Throwable notAllowed) {
+                /* some stacks refuse the verb; Google APIs take it as an override */
+                c.setRequestMethod("POST");
+                c.setRequestProperty("X-HTTP-Method-Override", "PATCH");
+            }
             c.setConnectTimeout(15000);
             c.setReadTimeout(15000);
             c.setDoOutput(true);
+            c.setRequestProperty("authorization", "Bearer " + token);
             c.setRequestProperty("content-type", "application/json");
             OutputStream os = c.getOutputStream();
             os.write(body.getBytes("UTF-8"));
             os.close();
             int code = c.getResponseCode();
-            InputStream is = code >= 400 ? c.getErrorStream() : c.getInputStream();
-            if (is != null) {
-                drain(is);
+            if (code >= 400) {
+                InputStream es = c.getErrorStream();
+                if (es != null) {
+                    drain(es);
+                }
+            } else {
+                InputStream is = c.getInputStream();
+                if (is != null) {
+                    drain(is);
+                }
             }
             return code;
         } catch (Throwable t) {
