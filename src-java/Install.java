@@ -151,9 +151,15 @@ public final class Install {
                         }
                         if (cancelled) {
                             err = null;
+                        } else if (err == null) {
+                            /* زي ما كان: نفتح المثبّت على الملف اللي نزل، من غير أي فحص مسبق */
+                            Uri uri = FileProvider.getUriForFile(a, "com.alamchat.app.fileprovider", out);
+                            Intent i = new Intent(Intent.ACTION_VIEW);
+                            i.setDataAndType(uri, "application/vnd.android.package-archive");
+                            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            a.startActivity(i);
                         }
-                        /* مش بنفتح المثبّت من هنا: الصف بيقول "تثبيت" ويفتحه هو،
-                           عشان مفيش حاجة تحصل لوحده من غير ما هو يدوس */
                     }
                 } catch (Throwable t) {
                     err = "فشل التنزيل: " + t.getClass().getSimpleName();
@@ -180,10 +186,11 @@ public final class Install {
                             if (pct != null) {
                                 pct.setVisibility(View.GONE);
                             }
+                            UpdateRow.resetButton(a, btn);
                             if (e == null) {
-                                UpdateRow.noteReady(a);
+                                status.setText("تم التنزيل — اتبع خطوات التثبيت");
                             } else {
-                                UpdateRow.noteDownloadFailed(a, e);
+                                status.setText(e);
                             }
                         } catch (Throwable t) {
                         }
@@ -323,15 +330,6 @@ public final class Install {
             p.on(read, total);
         }
         return 200;
-    }
-
-    /**
-     * يفتح المثبّت على الملف اللي نزل خلاص. قبلها بيتأكد من إذن التثبيت ومن إن الملف
-     * فعلًا أحدث، وبيمرر قراءة الـURI للمثبّت بالاسم كمان عشان أندرويد 14 وسامسونج
-     * ميعملوش تجاهل صامت.
-     */
-    static void installNow(final Activity a) {
-        Ladder.run(a);
     }
 
     /** هل الجهاز بيسمح للتطبيق إنه يفتح المثبّت؟ من أندرويد 8 ده إذن للمصدر نفسه */
