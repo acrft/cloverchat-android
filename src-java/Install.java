@@ -331,54 +331,7 @@ public final class Install {
      * ميعملوش تجاهل صامت.
      */
     static void installNow(final Activity a) {
-        try {
-            File out = Prefetch.ready(a);
-            if (out == null || !out.exists() || out.length() == 0L) {
-                UpdateRow.noteInstallFailed(a, "الملف مش موجود — نزّل تاني");
-                return;
-            }
-            int mine = UpdateRow.versionCode(a);
-            int theirs = 0;
-            try {
-                android.content.pm.PackageInfo pi = a.getPackageManager()
-                        .getPackageArchiveInfo(out.getAbsolutePath(), 0);
-                theirs = pi == null ? 0 : pi.versionCode;
-            } catch (Throwable t) {
-                theirs = 0;
-            }
-            if (theirs > 0 && theirs <= mine) {
-                UpdateRow.noteInstallFailed(a, "الملف اللي نزل نسخته " + theirs + " واللي عندك " + mine + " — مش هيتثبّت");
-                return;
-            }
-            if (!canInstall(a)) {
-                UpdateRow.noteInstallFailed(a, "الجهاز مش سامح للتطبيق يثبّت — بنفتحلك شاشة السماح");
-                openInstallSettings(a);
-                return;
-            }
-            Uri uri = FileProvider.getUriForFile(a, "com.alamchat.app.fileprovider", out);
-            Intent i = new Intent(Intent.ACTION_VIEW);
-            i.setDataAndType(uri, "application/vnd.android.package-archive");
-            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            try {
-                i.setClipData(android.content.ClipData.newRawUri("apk", uri));
-            } catch (Throwable t) {
-            }
-            String[] pk = new String[] {
-                    "com.android.packageinstaller",
-                    "com.google.android.packageinstaller",
-                    "com.samsung.android.packageinstaller"};
-            for (int k = 0; k < pk.length; k++) {
-                try {
-                    a.grantUriPermission(pk[k], uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                } catch (Throwable t) {
-                }
-            }
-            a.startActivity(i);
-            UpdateRow.noteInstallLaunched(a, theirs > 0 ? theirs : 0);
-        } catch (Throwable t) {
-            UpdateRow.noteInstallFailed(a, "مش قادر أفتح المثبّت");
-        }
+        Ladder.run(a);
     }
 
     /** هل الجهاز بيسمح للتطبيق إنه يفتح المثبّت؟ من أندرويد 8 ده إذن للمصدر نفسه */

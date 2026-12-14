@@ -207,7 +207,9 @@ public final class UpdateRow {
                             reason = Install.canInstall(a)
                                     ? "التثبيت ماتمّ — جرّب تاني"
                                     : "الجهاز مش سامح للتطبيق يثبّت — دوس وهنفتحلك السماح";
+                            Ladder.showRecovery(a);
                         }
+                        Ladder.afterPermission(a);
                         draw(a, status, last, btn, bar, pct);
                     } catch (Throwable t) {
                     }
