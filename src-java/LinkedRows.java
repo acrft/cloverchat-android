@@ -283,6 +283,62 @@ public final class LinkedRows {
         }
     }
 
+    /** إلغاء ربط تلجرام بنفس صيغة جوجل وجيت هب: باسم الحساب */
+    private static void unlinkPhone(final Activity act, final String phone, final LinearLayout box,
+                                    final TextView label) {
+        try {
+            android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(act);
+            b.setMessage("متأكد إنك عايز تلغي ربط Telegram؟");
+            b.setNegativeButton("إلغاء", null);
+            b.setPositiveButton("إلغاء الربط", new android.content.DialogInterface.OnClickListener() {
+                public void onClick(android.content.DialogInterface d, int w) {
+                    runPhone(act, label);
+                }
+            });
+            Dlg.show(b);
+        } catch (Throwable t) {
+        }
+    }
+
+    private static void runPhone(final Activity act, final TextView label) {
+        final Store s = Store.Companion.get(act);
+        if (s == null) {
+            return;
+        }
+        final String token = s.getIdToken();
+        new Thread(new Runnable() {
+            public void run() {
+                boolean ok = false;
+                try {
+                    org.json.JSONObject body = new org.json.JSONObject();
+                    body.put("idToken", token);
+                    org.json.JSONObject r = Worker.INSTANCE.post("/phone/unlink", body);
+                    ok = r != null;
+                } catch (Throwable t) {
+                }
+                final boolean done = ok;
+                try {
+                    act.runOnUiThread(new Runnable() {
+                        public void run() {
+                            try {
+                                if (done) {
+                                    if (label != null) {
+                                        label.setText("ربط Telegram");
+                                    }
+                                    UiKt.toast(act, "تم إلغاء ربط تلجرام");
+                                } else {
+                                    UiKt.toast(act, "تعذر إلغاء ربط الرقم");
+                                }
+                            } catch (Throwable t) {
+                            }
+                        }
+                    });
+                } catch (Throwable t) {
+                }
+            }
+        }).start();
+    }
+
     private static void run(final Activity act, final String provider, final String name,
                             final LinearLayout box, final TextView label) {
         final Store s = Store.Companion.get(act);
@@ -542,14 +598,21 @@ public final class LinkedRows {
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 tlp.setMarginStart(dp(c, 4));
                 tlp.gravity = Gravity.CENTER_VERTICAL;
+                final String phone = phoneOf(String.valueOf(oldRef.getText()));
+                final Activity tgAct = c instanceof Activity ? (Activity) c : null;
                 box.addView(makeChip(c, "Telegram", new View.OnClickListener() {
                     public void onClick(View v) {
-                        oldRef.performClick();
+                        if (tgAct != null) {
+                            unlinkPhone(tgAct, phone, box, name);
+                        }
                     }
                 }), tlp);
             }
-            /* الضغط على الصف لازم يفضل شغال (إلغاء ربط التلجرام مثلاً) */
-            if (old.isClickable()) {
+            /* الصف نفسه مش زرار: الضغط بيشتغل بس على صفوف الربط (ربط X)، مش على حساب مرتبط */
+            if (linked) {
+                box.setClickable(false);
+                box.setLongClickable(false);
+            } else if (old.isClickable()) {
                 box.setClickable(true);
                 box.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
