@@ -47,8 +47,13 @@ public final class Nav {
     /** الخانة النشطة بس هي اللي عليها البطاقة، والباقي رمادي — لكل الأربع خانات */
     private static void style(Activity a, boolean chatsActive, boolean contactsActive,
                               boolean settingsActive, boolean profileActive) {
-        /* مفيش كبسولة ولا خلفية للتاب النشط: اللون الأخضر بس هو اللي بيفرّقه */
+        /* زي مفاتيح لوحة الاتصال: خلية غامقة، والتاب النشط كبسولة أفتح تحته */
         int pill = 0;
+        try {
+            pill = a.getResources().getIdentifier("nav_capsule", "drawable", a.getPackageName());
+        } catch (Throwable t) {
+            pill = 0;
+        }
         View chats = v(a, "tabChats");
         if (chats != null) {
             chats.setBackgroundResource(chatsActive ? pill : 0);
@@ -158,6 +163,8 @@ public final class Nav {
         });
     }
 
+    private static volatile boolean keepAliveOff = false;
+
     public static void install(Activity act) {
         try {
             if (act == null || v(act, "bottomNav") == null) {
@@ -168,6 +175,15 @@ public final class Nav {
             wire(act, "btnSettings", SettingsActivity.class);
             wire(act, "navProfile", ProfileActivity.class);
             Foreground.touch();
+            /* مفيش إعادة استخدام لسوكيت قديم: السيرفر بيقفل الاتصال الهادي،
+               والطلب اللي بعده على نفس السوكيت بيرجع "connection abort" */
+            try {
+                if (!keepAliveOff) {
+                    keepAliveOff = true;
+                    System.setProperty("http.keepAlive", "false");
+                }
+            } catch (Throwable t) {
+            }
             UpdateRow.kick(act);
             style(act, act.getClass() == ChatsActivity.class,
                     act.getClass() == ContactsActivity.class,

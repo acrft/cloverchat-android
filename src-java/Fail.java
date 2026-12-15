@@ -311,15 +311,15 @@ public final class Fail {
                     android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
                     android.widget.LinearLayout.LayoutParams.WRAP_CONTENT));
             final String t2 = text;
-            new android.app.AlertDialog.Builder(a)
-                    .setView(box)
-                    .setPositiveButton("جرّب تاني", new android.content.DialogInterface.OnClickListener() {
-                        public void onClick(android.content.DialogInterface d, int w) {
-                            retry();
-                        }
-                    })
-                    .setNegativeButton("تمام", null)
-                    .show();
+            android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(a);
+            b.setView(box);
+            b.setPositiveButton("جرّب تاني", new android.content.DialogInterface.OnClickListener() {
+                public void onClick(android.content.DialogInterface d, int w) {
+                    retry();
+                }
+            });
+            b.setNegativeButton("تمام", null);
+            Dlg.show(b);
             return true;
         } catch (Throwable t) {
             return false;

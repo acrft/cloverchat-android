@@ -196,6 +196,68 @@ public final class UpdateRow {
     /** مرة واحدة في كل تشغيل: الشاشة بتترسم الأول، وبعدها الفحص في الخلفية لوحده */
     private static volatile boolean autoChecked = false;
 
+    private static final int UPD_NOTIF_ID = 0x5550;
+
+    /** إشعار واحد بس للتحديث: كل نسخة أحدث بتستبدل اللي قبلها، ومش بيتكرر لنفس النسخة */
+    static void notifyNew(Context c, String tag) {
+        if (c == null || tag == null || tag.length() == 0) {
+            return;
+        }
+        try {
+            SharedPreferences p = prefs(c);
+            if (tag.equals(p.getString("upd_notified", ""))) {
+                return;
+            }
+            if (android.os.Build.VERSION.SDK_INT >= 33
+                    && c.checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                return;
+            }
+            android.app.NotificationManager nm = (android.app.NotificationManager)
+                    c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) {
+                return;
+            }
+            String ch = "updates";
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                android.app.NotificationChannel nch = new android.app.NotificationChannel(
+                        ch, "تحديثات التطبيق", android.app.NotificationManager.IMPORTANCE_DEFAULT);
+                nch.setShowBadge(true);
+                nm.createNotificationChannel(nch);
+            }
+            android.content.Intent open = new android.content.Intent(c, SettingsActivity.class);
+            open.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                    | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            int flags = android.os.Build.VERSION.SDK_INT >= 23
+                    ? android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE
+                    : android.app.PendingIntent.FLAG_UPDATE_CURRENT;
+            android.app.PendingIntent pi = android.app.PendingIntent.getActivity(c, 0, open, flags);
+            int icon = 0;
+            try {
+                icon = c.getResources().getIdentifier("ic_clover", "drawable", c.getPackageName());
+            } catch (Throwable t) {
+            }
+            if (icon == 0) {
+                icon = android.R.drawable.stat_notify_sync;
+            }
+            android.app.Notification.Builder b;
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                b = new android.app.Notification.Builder(c, ch);
+            } else {
+                b = new android.app.Notification.Builder(c);
+                b.setPriority(android.app.Notification.PRIORITY_DEFAULT);
+            }
+            b.setSmallIcon(icon)
+                    .setContentTitle("فيه نسخة جديدة من CloverChat")
+                    .setContentText("الإصدار " + tag + " جاهز — دوس للتحديث")
+                    .setAutoCancel(true)
+                    .setContentIntent(pi);
+            nm.notify(UPD_NOTIF_ID, b.build());
+            p.edit().putString("upd_notified", tag).apply();
+        } catch (Throwable t) {
+        }
+    }
+
     static void auto(final Activity a, final TextView status, final TextView last, final TextView btn) {
         auto(a, status, last, btn, null, null);
     }
@@ -285,6 +347,7 @@ public final class UpdateRow {
                         SharedPreferences.Editor e = prefs(a).edit();
                         e.putBoolean("upd_new", hasNew);
                         if (hasNew) {
+                            notifyNew(a, r.tag);
                             e.putString("upd_tag", r.tag);
                             e.putString("upd_body", r.note);
                             e.putLong(KEY_OK, System.currentTimeMillis());
@@ -359,6 +422,7 @@ public final class UpdateRow {
                                 SharedPreferences.Editor e = prefs(a).edit();
                                 e.putLong(KEY_OK, System.currentTimeMillis());
                                 e.putBoolean("upd_new", true);
+                                notifyNew(a, f.tag);
                                 e.putString("upd_tag", f.tag);
                                 e.putString("upd_body", f.note);
                                 e.apply();

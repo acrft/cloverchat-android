@@ -660,6 +660,7 @@ public final class Accounts {
                         android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
             }
             d.show();
+            Dlg.fix(d);
             sheet = d;
         } catch (Throwable t) {
             toast(act, "مش قادر يفتح الحسابات");
@@ -729,7 +730,7 @@ public final class Accounts {
         TextView name = new TextView(act);
         name.setText(nameOf(o));
         name.setTextSize(17f);
-        name.setTypeface(null, android.graphics.Typeface.BOLD);
+        Faces.bold(name);
         name.setTextColor(0xffe8f3ef);
         name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -818,7 +819,7 @@ public final class Accounts {
         TextView t = new TextView(c);
         t.setText(active ? "\u2713" : "");
         t.setTextSize(13f);
-        t.setTypeface(null, android.graphics.Typeface.BOLD);
+        Faces.bold(t);
         t.setTextColor(0xffffffff);
         t.setGravity(android.view.Gravity.CENTER);
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
@@ -844,7 +845,7 @@ public final class Accounts {
         TextView plus = new TextView(act);
         plus.setText("+");
         plus.setTextSize(20f);
-        plus.setTypeface(null, android.graphics.Typeface.BOLD);
+        Faces.bold(plus);
         plus.setTextColor(0xff18cf79);
         plus.setGravity(android.view.Gravity.CENTER);
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
@@ -856,7 +857,7 @@ public final class Accounts {
         TextView label = new TextView(act);
         label.setText("إضافة حساب تاني");
         label.setTextSize(15f);
-        label.setTypeface(null, android.graphics.Typeface.BOLD);
+        Faces.bold(label);
         label.setTextColor(0xff18cf79);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -1062,7 +1063,7 @@ public final class Accounts {
                 }
             });
             b.setNegativeButton("إلغاء", null);
-            b.show();
+            Dlg.show(b);
         } catch (Throwable t) {
         }
     }

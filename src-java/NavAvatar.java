@@ -55,6 +55,19 @@ public final class NavAvatar {
         }
         final String u = url == null ? "" : url.trim();
         if (u.length() == 0) {
+            /* مفيش صورة: أيقونة شخص من نفس عيلة أيقونات التابات، مش دايرة فاضية */
+            try {
+                int id = v.getResources().getIdentifier("ic_person_line", "drawable", v.getContext().getPackageName());
+                if (id != 0) {
+                    Drawable glyph = v.getResources().getDrawable(id);
+                    glyph.setBounds(0, 0, v.getWidth() > 0 ? v.getWidth() : v.getLayoutParams().width,
+                            v.getHeight() > 0 ? v.getHeight() : v.getLayoutParams().height);
+                    glyph.setTint(0xffa1b4b6);
+                    v.setBackgroundDrawable(glyph);
+                    v.setText("");
+                }
+            } catch (Throwable t) {
+            }
             return;
         }
         Bitmap hit = cache.get(u);

@@ -207,6 +207,12 @@ public class SettingsActivity extends Activity {
             });
         }
 
+        // الخدمة في الخلفية: تشغيل وإيقاف، والحالة من الخدمة نفسها
+        try {
+            ServiceToggle.bind(this);
+        } catch (Throwable t) {
+        }
+
         // صف الإشعارات المقفولة: بيظهر لو الإشعارات مقفولة، وبيوديه لإعدادات إشعارات التطبيق
         try {
             NotifRow.bind(this);
@@ -222,6 +228,19 @@ public class SettingsActivity extends Activity {
         final TextView pct = (TextView) byId("updPct");
         if (updVer != null) {
             updVer.setText(versionLine());
+            /* ضغطة مطوّلة على سطر النسخة بتنسخ آخر سطر تشخيص خام، من غير ما يظهر للمستخدم */
+            updVer.setOnLongClickListener(new View.OnLongClickListener() {
+                public boolean onLongClick(View v) {
+                    try {
+                        android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                                getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("CloverChat", Fail.lastRaw));
+                        android.widget.Toast.makeText(SettingsActivity.this, "اتنسخ", android.widget.Toast.LENGTH_SHORT).show();
+                    } catch (Throwable t) {
+                    }
+                    return true;
+                }
+            });
         }
         if (bar != null) {
             try {

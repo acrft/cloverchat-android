@@ -15,15 +15,23 @@ public final class NotifIcon {
                 return;
             }
             String url = photo(c, uid);
-            if (url == null || url.length() == 0) {
-                return;
+            if (url == null) {
+                url = "";
             }
-            Bitmap bmp = ImgCache.INSTANCE.get(c, url);
+            Bitmap bmp = url.length() == 0 ? null : ImgCache.INSTANCE.get(c, url);
             if (bmp != null) {
                 b.setLargeIcon(Avatars.INSTANCE.circle(bmp));
                 return;
             }
-            warm(c, url, name);
+            if (url.length() > 0) {
+                warm(c, url, name);
+            }
+            /* مفيش صورة أو لسه ما وصلتش: الحرف الأول في دايرة خضرا زي القائمة،
+               مش الأيقونة الافتراضية ومش فراغ. */
+            Bitmap letter = Avatars.INSTANCE.build(c, "", name);
+            if (letter != null) {
+                b.setLargeIcon(Avatars.INSTANCE.circle(letter));
+            }
         } catch (Throwable t) {
         }
     }
