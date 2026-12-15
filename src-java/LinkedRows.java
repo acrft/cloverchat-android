@@ -52,6 +52,44 @@ public final class LinkedRows {
     private static final String PREFS = "cloverchat_linked";
 
     /** القيمة اللي اتحفظت آخر مرة على الجهاز: دي مش بتفشل أبداً */
+    private static String lastUid = "";
+
+    /** تبديل الحساب بيمسح أي قيمة قديمة من الذاكرة، مش بس من التخزين */
+    public static void reset() {
+        email = "";
+        ghLogin = "";
+        fetching = false;
+        tries = 0;
+        googleText = null;
+        githubText = null;
+    }
+
+    private static String uidOf(Context c) {
+        try {
+            Store s = Store.Companion.get(c);
+            String u = s == null ? null : s.getUid();
+            return u == null ? "" : u;
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** الخروج بيمسح القيم المحفوظة للحساب اللي بيخرج */
+    public static void forget(Context c) {
+        try {
+            String uid = uidOf(c);
+            android.content.SharedPreferences.Editor e =
+                    c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
+            if (uid.length() > 0) {
+                e.remove("email:" + uid).remove("gh:" + uid);
+            }
+            e.remove("email").remove("gh");
+            e.apply();
+        } catch (Throwable t) {
+        }
+        reset();
+    }
+
     private static String keyOf(Context c, String base) {
         try {
             Store s = Store.Companion.get(c);
@@ -377,6 +415,11 @@ public final class LinkedRows {
             ViewGroup parent = (ViewGroup) old.getParent();
             String text = String.valueOf(old.getText());
             Context c = old.getContext();
+            String uidNow = uidOf(c);
+            if (!uidNow.equals(lastUid)) {
+                reset();
+                lastUid = uidNow;
+            }
             JSONObject p = profile(c);
             if (email.length() == 0) {
                 email = stored(c, "email");
@@ -386,9 +429,6 @@ public final class LinkedRows {
             }
             if (email.length() == 0) {
                 email = p.optString("email", "");
-            }
-            if (email.length() == 0) {
-                email = Ident.email(c);
             }
             if (ghLogin.length() == 0) {
                 ghLogin = p.optString("ghLogin", "");

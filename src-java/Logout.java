@@ -15,6 +15,11 @@ public final class Logout {
 
     public static void clean(Context c, Store s) {
         cancelNotifications(c);
+        /* مفيش أي حاجة تخص الحساب تفضل على الجهاز بعد الخروج */
+        try {
+            LinkedRows.forget(c);
+        } catch (Throwable t) {
+        }
         try {
             Accounts.cleanParkedTokens(c, s == null ? null : s.getUid());
         } catch (Throwable t) {

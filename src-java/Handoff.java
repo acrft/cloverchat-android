@@ -77,11 +77,6 @@ public final class Handoff {
             }
             final Store store = Store.Companion.get(act);
             store.save(sess);
-            /* هوية الجهاز بتتكتب على الحساب لو الحقل ناقص، عشان صفوف الحسابات تلاقيها */
-            try {
-                Ident.save(act);
-            } catch (Throwable t) {
-            }
             try {
                 SessionGuard.log(act, "saved uid=[" + (store.getUid() == null ? "" : store.getUid())
                         + "] tokenLen=" + (store.token() == null ? 0 : store.token().length()));
