@@ -7474,6 +7474,9 @@
 
     invoke-virtual {p1, v1}, Lcom/alamchat/app/Wallpaper;->apply(Landroid/app/Activity;)V
 
+    # سهم زر الرجوع: بيتحط من الكود لأن الـsrc اللي في الـlayout مش بيترسم
+    invoke-static {p0}, Lcom/alamchat/app/BackBtn;->apply(Landroid/app/Activity;)V
+
     .line 88
     sget-object p1, Lcom/alamchat/app/Store;->Companion:Lcom/alamchat/app/Store$Companion;
 
