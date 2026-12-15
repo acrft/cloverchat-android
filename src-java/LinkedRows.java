@@ -76,6 +76,8 @@ public final class LinkedRows {
     }
 
     /** قراءة ملف المستخدم مرة واحدة في الخلفية لو الإيميل أو اسم جيت هب مش موجودين محلياً */
+    private static int tries;
+
     private static void fetchOnce(final Activity act) {
         if (fetching) {
             return;
@@ -84,32 +86,48 @@ public final class LinkedRows {
         try {
             final Store s = Store.Companion.get(act);
             if (s == null || s.getUid() == null || s.getUid().length() == 0) {
+                fetching = false;
                 return;
             }
             final String uid = s.getUid();
             final String token = s.getIdToken();
             new Thread(new Runnable() {
                 public void run() {
+                    boolean got = false;
                     try {
                         JSONObject o = Rtdb.INSTANCE.getObject("users/" + uid, token, null);
                         if (o != null) {
-                            email = o.optString("email", email);
-                            ghLogin = o.optString("ghLogin", ghLogin);
+                            String e = o.optString("email", "");
+                            String g = o.optString("ghLogin", "");
+                            if (e.length() > 0) {
+                                email = e;
+                            }
+                            if (g.length() > 0) {
+                                ghLogin = g;
+                            }
+                            got = email.length() > 0 || ghLogin.length() > 0;
                         }
                     } catch (Throwable t) {
+                    } finally {
+                        fetching = false;
                     }
-                    try {
-                        act.runOnUiThread(new Runnable() {
-                            public void run() {
-                                if (googleText != null) {
-                                    googleText.setText("Google" + paren(email));
+                    apply();
+                    /* التوكن ممكن ميكونش جاهز أول ما الشاشة تفتح، فبنعيد بدل ما الصف يفضل من غير قيمة */
+                    if (!got && tries < 4) {
+                        tries++;
+                        try {
+                            act.runOnUiThread(new Runnable() {
+                                public void run() {
+                                    new android.os.Handler(android.os.Looper.getMainLooper())
+                                            .postDelayed(new Runnable() {
+                                                public void run() {
+                                                    fetchOnce(act);
+                                                }
+                                            }, 1500L);
                                 }
-                                if (githubText != null) {
-                                    githubText.setText("GitHub" + paren(ghLogin));
-                                }
-                            }
-                        });
-                    } catch (Throwable t) {
+                            });
+                        } catch (Throwable t) {
+                        }
                     }
                 }
             }).start();
@@ -117,6 +135,44 @@ public final class LinkedRows {
         }
     }
 
+
+    /** شيب إلغاء الربط اللي بيبان في آخر الصف */
+    private static TextView makeChip(Context c, String desc, View.OnClickListener click) {
+        TextView chip = new TextView(c);
+        chip.setText("\u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u0631\u0628\u0637");
+        chip.setTextSize(10f);
+        chip.setSingleLine(true);
+        chip.setGravity(Gravity.CENTER);
+        chip.setTextColor(0xFF55E99D);
+        try {
+            chip.setTypeface(Faces.face(c, true));
+        } catch (Throwable t) {
+        }
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(0x1A18CF79);
+        g.setCornerRadius(dp(c, 24));
+        g.setStroke(dp(c, 1), 0x6618CF79);
+        chip.setBackground(g);
+        chip.setPadding(dp(c, 6), dp(c, 3), dp(c, 6), dp(c, 3));
+        chip.setClickable(true);
+        chip.setFocusable(true);
+        chip.setContentDescription(desc + " \u2014 \u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u0631\u0628\u0637");
+        chip.setOnClickListener(click);
+        return chip;
+    }
+
+    /** بيحط القيمة على صفوف الشاشة الحالية، ولو الصف اتغيّر مش بيبوظ حاجة */
+    private static void apply() {
+        try {
+            if (googleText != null) {
+                googleText.setText("Google" + paren(email));
+            }
+            if (githubText != null) {
+                githubText.setText("GitHub" + paren(ghLogin));
+            }
+        } catch (Throwable t) {
+        }
+    }
 
     private static final String UNLINK_URL = "https://cloverchat-unlink.eldinalam91.workers.dev/";
 
@@ -343,7 +399,7 @@ public final class LinkedRows {
                     box.addView(icon, lp);
                 }
             }
-            LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             nlp.gravity = Gravity.CENTER_VERTICAL;
             box.addView(name, nlp);
             if (linked) {
@@ -366,13 +422,45 @@ public final class LinkedRows {
                 final TextView labelRef = name;
                 final Activity act = c instanceof Activity ? (Activity) c : null;
                 if (act != null) {
-                    box.setClickable(true);
-                    box.setOnClickListener(new View.OnClickListener() {
+                    /* شيب ظاهر في آخر الصف زي الموقع، والضغطة الطويلة على الصف بتفضل تفتح نفس النافذة */
+                    LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    clp.setMarginStart(dp(c, 4));
+                    clp.gravity = Gravity.CENTER_VERTICAL;
+                    box.addView(makeChip(c, provName, new View.OnClickListener() {
                         public void onClick(View v) {
                             unlink(act, prov, provName, boxRef, labelRef);
                         }
+                    }), clp);
+                    box.setClickable(true);
+                    box.setLongClickable(true);
+                    box.setOnLongClickListener(new View.OnLongClickListener() {
+                        public boolean onLongClick(View v) {
+                            unlink(act, prov, provName, boxRef, labelRef);
+                            return true;
+                        }
+                    });
+                    box.setClickable(true);
+                    box.setLongClickable(true);
+                    box.setOnLongClickListener(new View.OnLongClickListener() {
+                        public boolean onLongClick(View v) {
+                            unlink(act, prov, provName, boxRef, labelRef);
+                            return true;
+                        }
                     });
                 }
+            }
+            if (linked && "ic_telegram".equals(iconName)) {
+                final TextView oldRef = old;
+                LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                tlp.setMarginStart(dp(c, 4));
+                tlp.gravity = Gravity.CENTER_VERTICAL;
+                box.addView(makeChip(c, "Telegram", new View.OnClickListener() {
+                    public void onClick(View v) {
+                        oldRef.performClick();
+                    }
+                }), tlp);
             }
             /* الضغط على الصف لازم يفضل شغال (إلغاء ربط التلجرام مثلاً) */
             if (old.isClickable()) {
