@@ -272,14 +272,32 @@ public class SettingsActivity extends Activity {
         } catch (Throwable t) {
         }
 
-        // تسجيل الخروج: نفس زرار الملف الشخصي
+        // تسجيل الخروج: نفس زرار الملف الشخصي، وبنفس تأكيده قبل ما يخرج
         View logout = byId("btnLogout");
         if (logout != null) {
             logout.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
+                    confirmSignOut();
+                }
+            });
+        }
+    }
+
+    /** تأكيد تسجيل الخروج: نفس صيغة تأكيد إلغاء الربط — رسالة وزرارين، وبعدها signOut زي ما هو */
+    private void confirmSignOut() {
+        try {
+            android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this);
+            b.setMessage("\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c \u0645\u0646 \u062d\u0633\u0627\u0628\u0643\u061f");
+            b.setNegativeButton("\u0625\u0644\u063a\u0627\u0621", null);
+            b.setPositiveButton("\u062e\u0631\u0648\u062c", new android.content.DialogInterface.OnClickListener() {
+                public void onClick(android.content.DialogInterface d, int w) {
                     signOut();
                 }
             });
+            Dlg.show(b);
+        } catch (Throwable t) {
+            /* لو النافذة نفسها فشلت، الزرار مايفضلش ميت: بنخرج زي ما كان */
+            signOut();
         }
     }
 
