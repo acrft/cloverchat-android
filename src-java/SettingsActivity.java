@@ -219,6 +219,15 @@ public class SettingsActivity extends Activity {
         } catch (Throwable t) {
         }
 
+        // الحسابات المرتبطة: نفس الصفوف والشرائح اللي كانت في الملف الشخصي
+        try {
+            View linked = byId("linkedBoxSet");
+            if (linked instanceof LinearLayout) {
+                LinkedRows.fill(this, (LinearLayout) linked);
+            }
+        } catch (Throwable t) {
+        }
+
         // تحديث التطبيق: نفس صف الملف الشخصي، وشريط النسبة تحت منه
         TextView updVer = (TextView) byId("updVer");
         final TextView updStatus = (TextView) byId("updStatus");

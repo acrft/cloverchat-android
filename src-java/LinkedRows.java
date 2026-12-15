@@ -22,6 +22,8 @@ public final class LinkedRows {
     private static String ghLogin = "";
     private static boolean fetching;
     private static TextView googleText;
+    private static TextView googleValue;
+    private static TextView githubValue;
     private static TextView githubText;
 
     private LinkedRows() {
@@ -62,6 +64,8 @@ public final class LinkedRows {
         tries = 0;
         googleText = null;
         githubText = null;
+        googleValue = null;
+        githubValue = null;
     }
 
     private static String uidOf(Context c) {
@@ -202,6 +206,42 @@ public final class LinkedRows {
     }
 
 
+    /** الصفوف التلاتة في شاشة الإعدادات، بنفس الشكل والشرائح والناڤذ بتاعة الملف الشخصي */
+    public static void fill(final Activity act, final LinearLayout host) {
+        if (act == null || host == null) {
+            return;
+        }
+        try {
+            host.removeAllViews();
+            Store st = Store.Companion.get(act);
+            String mail = st == null ? "" : st.profile().optString("email", "");
+            String gh = st == null ? "" : st.profile().optString("ghLogin", "");
+            String phone = st == null ? "" : st.cachedPhone();
+            addRow(act, host, mail.length() > 0
+                    ? "\u2705 Google \u2014 \u0645\u0631\u062a\u0628\u0637" : "\u0631\u0628\u0637 Google");
+            addRow(act, host, gh.length() > 0
+                    ? "\u2705 GitHub \u2014 \u0645\u0631\u062a\u0628\u0637" : "\u0631\u0628\u0637 GitHub");
+            String tg = phone == null ? "" : phone;
+            addRow(act, host, tg.length() > 0
+                    ? "\u2705 \u062a\u0644\u062c\u0631\u0627\u0645 \u0627\u0644\u0645\u0631\u062a\u0628\u0637: " + tg
+                    : "\u0631\u0628\u0637 Telegram");
+        } catch (Throwable t) {
+        }
+    }
+
+    private static void addRow(Activity act, LinearLayout host, String text) {
+        TextView tv = new TextView(act);
+        tv.setText(text);
+        tv.setTextColor(0xffedf5f4);
+        tv.setTextSize(13f);
+        tv.setBackgroundResource(res(act, "card_glass", "drawable"));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.bottomMargin = dp(act, 10);
+        host.addView(tv, p);
+        decorate(tv);
+    }
+
     /** شيب إلغاء الربط اللي بيبان في آخر الصف */
     private static TextView makeChip(Context c, String desc, View.OnClickListener click) {
         TextView chip = new TextView(c);
@@ -255,10 +295,18 @@ public final class LinkedRows {
     private static void apply() {
         try {
             if (googleText != null) {
-                googleText.setText("Google" + paren(email));
+                googleText.setText("Google");
             }
             if (githubText != null) {
-                githubText.setText("GitHub" + paren(ghLogin));
+                githubText.setText("GitHub");
+            }
+            if (googleValue != null) {
+                googleValue.setText("(" + email + ")");
+                googleValue.setVisibility(email.length() > 0 ? View.VISIBLE : View.GONE);
+            }
+            if (githubValue != null) {
+                githubValue.setText("(" + ghLogin + ")");
+                githubValue.setVisibility(ghLogin.length() > 0 ? View.VISIBLE : View.GONE);
             }
         } catch (Throwable t) {
         }
@@ -527,8 +575,23 @@ public final class LinkedRows {
                 box.setMinimumHeight(h);
             }
 
+            String plain = label;
+            int par = label.indexOf(" (");
+            if (par > 0) {
+                plain = label.substring(0, par);
+            }
+            String raw = "";
+            if (text.contains("Google")) {
+                raw = email;
+            } else if (text.contains("GitHub")) {
+                raw = ghLogin;
+            } else {
+                raw = phoneOf(text);
+            }
+            /* الأرقام والإيميلات LTR: العزل بيمنع علامة + إنها تنط للآخر في واجهة عربية */
+            String value = raw.length() == 0 ? "" : "(\u2066" + raw + "\u2069)";
             TextView name = new TextView(c);
-            name.setText(label);
+            name.setText(plain);
             name.setTextSize(13f);
             name.setGravity(Gravity.CENTER);
             name.setTextColor(old.getCurrentTextColor());
@@ -536,11 +599,21 @@ public final class LinkedRows {
                 name.setTypeface(Faces.face(c, true));
             } catch (Throwable t) {
             }
+            TextView valueView = new TextView(c);
+            valueView.setText(value);
+            valueView.setTextSize(11f);
+            valueView.setGravity(Gravity.CENTER);
+            valueView.setTextColor(0xffa1b4b6);
+            if (value.length() == 0) {
+                valueView.setVisibility(View.GONE);
+            }
             if (slot == old) {
                 if (text.contains("Google")) {
                     googleText = name;
+                    googleValue = valueView;
                 } else {
                     githubText = name;
+                    githubValue = valueView;
                 }
             }
             /* الترتيب زي ما هو: أيقونة الخدمة على اليمين، بعدها الاسم والحساب، وعلامة الصح على الشمال */
@@ -556,21 +629,30 @@ public final class LinkedRows {
                     box.addView(icon, lp);
                 }
             }
+            LinearLayout col = new LinearLayout(c);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setGravity(Gravity.CENTER);
+            LinearLayout line1 = new LinearLayout(c);
+            line1.setOrientation(LinearLayout.HORIZONTAL);
+            line1.setGravity(Gravity.CENTER);
+            line1.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            line1.addView(name);
+            if (linked) {
+                TextView tick = new TextView(c);
+                tick.setText("\u2705");
+                tick.setTextSize(13f);
+                LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                tlp.setMarginStart(dp(c, 5));
+                tlp.gravity = Gravity.CENTER_VERTICAL;
+                line1.addView(tick, tlp);
+            }
+            col.addView(line1);
+            col.addView(valueView);
             LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             nlp.gravity = Gravity.CENTER_VERTICAL;
-            box.addView(name, nlp);
-            if (linked) {
-                int id = res(c, "ic_check_green", "drawable");
-                if (id != 0) {
-                    ImageView tick = new ImageView(c);
-                    tick.setImageResource(id);
-                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(c, 16), dp(c, 16));
-                    lp.setMarginStart(dp(c, 10));
-                    lp.setMarginEnd(dp(c, 0));
-                    lp.gravity = Gravity.CENTER_VERTICAL;
-                    box.addView(tick, lp);
-                }
-            }
+            box.addView(col, nlp);
+
 
             if (linked && iconName != null && !"ic_telegram".equals(iconName)) {
                 final String prov = "ic_google".equals(iconName) ? "google.com" : "github.com";
@@ -579,40 +661,30 @@ public final class LinkedRows {
                 final TextView labelRef = name;
                 final Activity act = c instanceof Activity ? (Activity) c : null;
                 if (act != null) {
-                    /* شيب ظاهر في آخر الصف زي الموقع، والضغطة الطويلة على الصف بتفضل تفتح نفس النافذة */
-                    LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                    clp.setMarginStart(dp(c, 4));
-                    clp.gravity = Gravity.CENTER_VERTICAL;
-                    box.addView(makeChip(c, provName, new View.OnClickListener() {
+                    /* الصف نفسه هو الزرار: بيضغط فيفتح تأكيد إلغاء الربط */
+                    box.setClickable(true);
+                    box.setOnClickListener(new View.OnClickListener() {
                         public void onClick(View v) {
                             unlink(act, prov, provName, boxRef, labelRef);
                         }
-                    }), clp);
-                    box.setClickable(true);
+                    });
                 }
             }
             if (linked && "ic_telegram".equals(iconName)) {
                 final TextView oldRef = old;
-                LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                tlp.setMarginStart(dp(c, 4));
-                tlp.gravity = Gravity.CENTER_VERTICAL;
                 final String phone = phoneOf(String.valueOf(oldRef.getText()));
                 final Activity tgAct = c instanceof Activity ? (Activity) c : null;
-                box.addView(makeChip(c, "Telegram", new View.OnClickListener() {
-                    public void onClick(View v) {
-                        if (tgAct != null) {
+                if (tgAct != null) {
+                    box.setClickable(true);
+                    box.setOnClickListener(new View.OnClickListener() {
+                        public void onClick(View v) {
                             unlinkPhone(tgAct, phone, box, name);
                         }
-                    }
-                }), tlp);
+                    });
+                }
             }
-            /* الصف نفسه مش زرار: الضغط بيشتغل بس على صفوف الربط (ربط X)، مش على حساب مرتبط */
-            if (linked) {
-                box.setClickable(false);
-                box.setLongClickable(false);
-            } else if (old.isClickable()) {
+            /* صفوف الربط (ربط X) بتفضل تفتح شاشة الربط */
+            if (!linked && old.isClickable()) {
                 box.setClickable(true);
                 box.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
