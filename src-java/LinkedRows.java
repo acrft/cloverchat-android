@@ -10,6 +10,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
@@ -60,6 +61,13 @@ public final class LinkedRows {
     public static void reset() {
         email = "";
         ghLogin = "";
+        phone = "";
+        authKnown = false;
+        googleLinked = false;
+        githubLinked = false;
+        tgKnown = false;
+        tgLinked = false;
+        freshToken = null;
         fetching = false;
         tries = 0;
         googleText = null;
@@ -206,25 +214,423 @@ public final class LinkedRows {
     }
 
 
+    /* القسم مفتوح: بنعيد بناء صفوفه بعد ما السيرفر يرد */
+    private static LinearLayout hostRef;
+    private static boolean refilling;
+    private static boolean syncing;
+
+    /* حالة الربط من Auth، والقيم اللي بتتعرض */
+    private static boolean authKnown;
+    private static boolean googleLinked;
+    private static boolean githubLinked;
+    private static boolean tgKnown;
+    private static boolean tgLinked;
+    private static String phone = "";
+    private static String freshToken;
+
+    private static final String LOOKUP =
+            "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=";
+    private static final String API_KEY = "AIzaSyABGafeXJFbW3ARrU6MJ7MNhsfj4ML-k-Y";
+
+    /**
+     * لما القسم يفتح: Auth هو الحقيقة لحالة الربط (providerUserInfo)،
+     * والمستند fallback للعرض بس - حقلاً بحقل: فايرستور وبعده الريلتايم للحقل الناقص.
+     * والتليجرام من الباك-إند (/phone/me).
+     * أي فشل شبكة بيسيب اللي متخزّن زي ما هو: الفشل مش إلغاء ربط.
+     */
+    private static void sync(final Activity act) {
+        if (syncing || act == null) {
+            return;
+        }
+        syncing = true;
+        try {
+            final Store s = Store.Companion.get(act);
+            final String uid = s == null || s.getUid() == null ? "" : s.getUid();
+            final String token = s == null || s.getIdToken() == null ? "" : s.getIdToken();
+            if (uid.length() == 0 || token.length() == 0) {
+                syncing = false;
+                retry(act);
+                return;
+            }
+            new Thread(new Runnable() {
+                public void run() {
+                    boolean authOk = false;
+                    boolean docOk = false;
+                    boolean phoneOk = false;
+                    String e = "";
+                    String g = "";
+                    String ph = "";
+                    boolean gl = false;
+                    boolean gh = false;
+
+                    /* 1) Auth */
+                    try {
+                        JSONObject r = authLookup(act, s, token);
+                        JSONArray users = r == null ? null : r.optJSONArray("users");
+                        if (users != null && users.length() > 0) {
+                            JSONObject u = users.getJSONObject(0);
+                            JSONArray pi = u.optJSONArray("providerUserInfo");
+                            if (pi != null) {
+                                for (int i = 0; i < pi.length(); i++) {
+                                    JSONObject pv = pi.getJSONObject(i);
+                                    String id = pv.optString("providerId", "");
+                                    if ("google.com".equals(id)) {
+                                        gl = true;
+                                        String mail = pv.optString("email", "");
+                                        if (mail.length() == 0) {
+                                            mail = u.optString("email", "");
+                                        }
+                                        if (mail.length() > 0) {
+                                            e = mail;
+                                        }
+                                    } else if ("github.com".equals(id)) {
+                                        gh = true;
+                                        String login = pv.optString("displayName", "");
+                                        if (login.length() == 0) {
+                                            login = pv.optString("screenName", "");
+                                        }
+                                        if (login.length() > 0) {
+                                            g = login;
+                                        }
+                                    }
+                                }
+                            }
+                            authOk = true;
+                        }
+                    } catch (Throwable t) {
+                    }
+
+                    String tok = freshToken != null && freshToken.length() > 0 ? freshToken : token;
+
+                    /* 2) المستند: للعرض بس */
+                    try {
+                        JSONObject d = docFields(uid, tok);
+                        if (d != null) {
+                            docOk = true;
+                            if (e.length() == 0) {
+                                e = d.optString("email", "");
+                            }
+                            if (g.length() == 0) {
+                                g = d.optString("ghLogin", "");
+                            }
+                        }
+                    } catch (Throwable t) {
+                    }
+
+                    /* 3) التليجرام */
+                    try {
+                        JSONObject body = new JSONObject();
+                        body.put("idToken", tok);
+                        JSONObject r = Worker.INSTANCE.post("/phone/me", body);
+                        if (r != null) {
+                            phoneOk = true;
+                            ph = r.optString("phone", "");
+                        }
+                    } catch (Throwable t) {
+                    }
+
+                    boolean changed = false;
+                    if (authOk) {
+                        googleLinked = gl;
+                        githubLinked = gh;
+                        authKnown = true;
+                        changed = true;
+                    }
+                    if (authOk || docOk) {
+                        boolean clearGoogle = docOk || (authOk && !gl);
+                        boolean clearGithub = docOk || (authOk && !gh);
+                        changed |= truth(act, "email", e, true, clearGoogle);
+                        changed |= truth(act, "gh", g, false, clearGithub);
+                    }
+                    if (phoneOk) {
+                        tgKnown = true;
+                        tgLinked = ph.length() > 0;
+                        changed |= phoneTruth(act, ph);
+                    }
+                    syncing = false;
+                    if (changed) {
+                        try {
+                            act.runOnUiThread(new Runnable() {
+                                public void run() {
+                                    refill(act);
+                                }
+                            });
+                        } catch (Throwable t) {
+                        }
+                    } else {
+                        apply();
+                    }
+                    if (!authOk && !docOk && !phoneOk) {
+                        retry(act);
+                    }
+                }
+            }).start();
+        } catch (Throwable t) {
+            syncing = false;
+        }
+    }
+
+    /** accounts:lookup بالتوكن المخزّن، ولو رفضه بنجدده مرة واحدة ونعيد */
+    private static JSONObject authLookup(final Activity act, final Store s, String token) {
+        String key = API_KEY;
+        try {
+            int id = act.getResources().getIdentifier("google_api_key", "string", act.getPackageName());
+            if (id != 0) {
+                String k = act.getString(id);
+                if (k != null && k.length() > 0) {
+                    key = k;
+                }
+            }
+        } catch (Throwable t) {
+        }
+        try {
+            JSONObject b = new JSONObject();
+            b.put("idToken", token);
+            return postJson(LOOKUP + key, b.toString());
+        } catch (Throwable t) {
+            try {
+                String rt = s == null ? null : s.getRefreshToken();
+                if (rt == null || rt.length() == 0) {
+                    return null;
+                }
+                Fb.Sess sess = Fb.INSTANCE.refresh(rt);
+                if (sess == null) {
+                    return null;
+                }
+                String fresh = sess.getIdToken();
+                if (fresh == null || fresh.length() == 0) {
+                    return null;
+                }
+                freshToken = fresh;
+                try {
+                    s.save(sess);
+                } catch (Throwable t2) {
+                }
+                JSONObject b2 = new JSONObject();
+                b2.put("idToken", fresh);
+                return postJson(LOOKUP + key, b2.toString());
+            } catch (Throwable t3) {
+                return null;
+            }
+        }
+    }
+
+    /** المستند حقلاً بحقل: فايرستور الأول، والريلتايم بس للحقل اللي مش موجود */
+    private static JSONObject docFields(String uid, String token) {
+        JSONObject fs = null;
+        try {
+            fs = Fs.INSTANCE.getDoc("users/" + uid, token);
+        } catch (Throwable t) {
+            fs = null;
+        }
+        JSONObject rt = null;
+        JSONObject out = new JSONObject();
+        String[] keys = {"email", "ghLogin"};
+        for (int i = 0; i < keys.length; i++) {
+            String k = keys[i];
+            String v = fs == null ? "" : fs.optString(k, "");
+            if (v.length() == 0) {
+                if (rt == null) {
+                    try {
+                        rt = Rtdb.INSTANCE.getObject("users/" + uid, token, null);
+                    } catch (Throwable t) {
+                        rt = new JSONObject();
+                    }
+                }
+                v = rt == null ? "" : rt.optString(k, "");
+            }
+            try {
+                out.put(k, v);
+            } catch (Throwable t) {
+            }
+        }
+        if (fs == null && rt == null) {
+            return null;
+        }
+        return out;
+    }
+
+    private static JSONObject postJson(String url, String body) throws Exception {
+        java.net.HttpURLConnection c =
+                (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+        try {
+            c.setRequestMethod("POST");
+            c.setConnectTimeout(12000);
+            c.setReadTimeout(12000);
+            c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            c.getOutputStream().write(body.getBytes("UTF-8"));
+            int code = c.getResponseCode();
+            String text = readAll(code >= 400 ? c.getErrorStream() : c.getInputStream());
+            if (code < 200 || code >= 300) {
+                throw new Exception("HTTP " + code + " " + text);
+            }
+            return new JSONObject(text);
+        } finally {
+            try {
+                c.disconnect();
+            } catch (Throwable t) {
+            }
+        }
+    }
+
+    private static String readAll(java.io.InputStream in) throws Exception {
+        if (in == null) {
+            return "";
+        }
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+        byte[] buf = new byte[4096];
+        int n;
+        while ((n = in.read(buf)) > 0) {
+            bo.write(buf, 0, n);
+        }
+        try {
+            in.close();
+        } catch (Throwable t) {
+        }
+        return new String(bo.toByteArray(), "UTF-8");
+    }
+
+    /** قيمة من السيرفر: موجودة تتحفظ، ومش موجودة تتشال - بس لما القراءة نجحت */
+    private static boolean truth(Context c, String key, String value, boolean isEmail, boolean allowClear) {
+        try {
+            String v = value == null ? "" : value.trim();
+            if (v.length() == 0 && !allowClear) {
+                return false;
+            }
+            String now = isEmail ? email : ghLogin;
+            if (isEmail) {
+                email = v;
+            } else {
+                ghLogin = v;
+            }
+            if (v.length() > 0) {
+                remember(c, key, v);
+            } else {
+                clearPref(c, key);
+            }
+            boolean changed = !v.equals(now == null ? "" : now);
+            Store s = Store.Companion.get(c);
+            if (s != null) {
+                JSONObject p = s.profile();
+                JSONObject q = p == null ? new JSONObject() : new JSONObject(p.toString());
+                String field = isEmail ? "email" : "ghLogin";
+                if (v.length() > 0) {
+                    q.put(field, v);
+                } else {
+                    q.remove(field);
+                }
+                if (p == null || !q.toString().equals(p.toString())) {
+                    s.saveProfile(q);
+                    changed = true;
+                }
+            }
+            return changed;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** رقم التليجرام من الباك-إند: موجود يتحفظ، وفاضي معناها مش مربوط */
+    private static boolean phoneTruth(Context c, String value) {
+        try {
+            String v = value == null ? "" : value.trim();
+            Store s = Store.Companion.get(c);
+            if (s == null) {
+                return false;
+            }
+            String now = s.cachedPhone() == null ? "" : s.cachedPhone();
+            if (v.equals(now) && v.equals(phone)) {
+                return false;
+            }
+            phone = v;
+            s.savePhone(v);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static void clearPref(Context c, String key) {
+        try {
+            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(keyOf(c, key)).apply();
+        } catch (Throwable t) {
+        }
+    }
+
+    /** توكن مش جاهز أول ما الشاشة تفتح: بنعيد بدل ما الصفوف تفضل على القديم */
+    private static void retry(final Activity act) {
+        if (tries >= 4 || act == null) {
+            return;
+        }
+        tries++;
+        try {
+            act.runOnUiThread(new Runnable() {
+                public void run() {
+                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                        public void run() {
+                            sync(act);
+                        }
+                    }, 1500L);
+                }
+            });
+        } catch (Throwable t) {
+        }
+    }
+
+    private static void refill(Activity act) {
+        LinearLayout host = hostRef;
+        if (host == null) {
+            apply();
+            return;
+        }
+        refilling = true;
+        try {
+            fill(act, host);
+        } catch (Throwable t) {
+        } finally {
+            refilling = false;
+        }
+    }
+
     /** الصفوف التلاتة في شاشة الإعدادات، بنفس الشكل والشرائح والناڤذ بتاعة الملف الشخصي */
     public static void fill(final Activity act, final LinearLayout host) {
         if (act == null || host == null) {
             return;
         }
         try {
+            hostRef = host;
             host.removeAllViews();
             Store st = Store.Companion.get(act);
-            String mail = st == null ? "" : st.profile().optString("email", "");
-            String gh = st == null ? "" : st.profile().optString("ghLogin", "");
-            String phone = st == null ? "" : st.cachedPhone();
-            addRow(act, host, mail.length() > 0
+            JSONObject p = st == null ? null : st.profile();
+            if (email.length() == 0) {
+                email = p == null ? "" : p.optString("email", "");
+            }
+            if (email.length() == 0) {
+                email = stored(act, "email");
+            }
+            if (ghLogin.length() == 0) {
+                ghLogin = p == null ? "" : p.optString("ghLogin", "");
+            }
+            if (ghLogin.length() == 0) {
+                ghLogin = stored(act, "gh");
+            }
+            if (phone.length() == 0) {
+                phone = st == null || st.cachedPhone() == null ? "" : st.cachedPhone();
+            }
+            boolean gOn = authKnown ? googleLinked : email.length() > 0;
+            boolean ghOn = authKnown ? githubLinked : ghLogin.length() > 0;
+            boolean tgOn = tgKnown ? tgLinked : phone.length() > 0;
+            addRow(act, host, gOn
                     ? "\u2705 Google \u2014 \u0645\u0631\u062a\u0628\u0637" : "\u0631\u0628\u0637 Google");
-            addRow(act, host, gh.length() > 0
+            addRow(act, host, ghOn
                     ? "\u2705 GitHub \u2014 \u0645\u0631\u062a\u0628\u0637" : "\u0631\u0628\u0637 GitHub");
-            String tg = phone == null ? "" : phone;
-            addRow(act, host, tg.length() > 0
-                    ? "\u2705 \u062a\u0644\u062c\u0631\u0627\u0645 \u0627\u0644\u0645\u0631\u062a\u0628\u0637: " + tg
+            addRow(act, host, tgOn
+                    ? "\u2705 \u062a\u0644\u062c\u0631\u0627\u0645 \u0627\u0644\u0645\u0631\u062a\u0628\u0637: " + phone
                     : "\u0631\u0628\u0637 Telegram");
+            if (!refilling) {
+                sync(act);
+            }
         } catch (Throwable t) {
         }
     }
@@ -699,8 +1105,8 @@ public final class LinkedRows {
             parent.removeViewAt(index);
             parent.addView(box, index, lp);
 
-            if ((email.length() == 0 || ghLogin.length() == 0) && c instanceof Activity) {
-                fetchOnce((Activity) c);
+            if (c instanceof Activity && !refilling) {
+                sync((Activity) c);
             }
         } catch (Throwable t) {
         }
