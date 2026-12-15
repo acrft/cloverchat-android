@@ -19,8 +19,8 @@ import org.json.JSONObject;
  */
 public final class LinkedRows {
 
-    private static String email = "";
-    private static String ghLogin = "";
+    private static volatile String email = "";
+    private static volatile String ghLogin = "";
     private static boolean fetching;
     private static TextView googleText;
     private static TextView googleValue;
@@ -220,13 +220,13 @@ public final class LinkedRows {
     private static boolean syncing;
 
     /* حالة الربط من Auth، والقيم اللي بتتعرض */
-    private static boolean authKnown;
-    private static boolean googleLinked;
-    private static boolean githubLinked;
-    private static boolean tgKnown;
-    private static boolean tgLinked;
-    private static String phone = "";
-    private static String freshToken;
+    private static volatile boolean authKnown;
+    private static volatile boolean googleLinked;
+    private static volatile boolean githubLinked;
+    private static volatile boolean tgKnown;
+    private static volatile boolean tgLinked;
+    private static volatile String phone = "";
+    private static volatile String freshToken;
 
     private static final String LOOKUP =
             "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=";
@@ -246,127 +246,159 @@ public final class LinkedRows {
         try {
             final Store s = Store.Companion.get(act);
             final String uid = s == null || s.getUid() == null ? "" : s.getUid();
-            final String token = s == null || s.getIdToken() == null ? "" : s.getIdToken();
-            if (uid.length() == 0 || token.length() == 0) {
+            if (uid.length() == 0) {
                 syncing = false;
                 retry(act);
                 return;
             }
+            /* التوكن بيتجاب في الخلفية: Store.token() بيجدده لو منتهي، ومينفعش يتنادى على الـmain */
             new Thread(new Runnable() {
                 public void run() {
-                    boolean authOk = false;
-                    boolean docOk = false;
-                    boolean phoneOk = false;
-                    String e = "";
-                    String g = "";
-                    String ph = "";
-                    boolean gl = false;
-                    boolean gh = false;
-
-                    /* 1) Auth */
+                    String token = "";
                     try {
-                        JSONObject r = authLookup(act, s, token);
-                        JSONArray users = r == null ? null : r.optJSONArray("users");
-                        if (users != null && users.length() > 0) {
-                            JSONObject u = users.getJSONObject(0);
-                            JSONArray pi = u.optJSONArray("providerUserInfo");
-                            if (pi != null) {
-                                for (int i = 0; i < pi.length(); i++) {
-                                    JSONObject pv = pi.getJSONObject(i);
-                                    String id = pv.optString("providerId", "");
-                                    if ("google.com".equals(id)) {
-                                        gl = true;
-                                        String mail = pv.optString("email", "");
-                                        if (mail.length() == 0) {
-                                            mail = u.optString("email", "");
-                                        }
-                                        if (mail.length() > 0) {
-                                            e = mail;
-                                        }
-                                    } else if ("github.com".equals(id)) {
-                                        gh = true;
-                                        String login = pv.optString("displayName", "");
-                                        if (login.length() == 0) {
-                                            login = pv.optString("screenName", "");
-                                        }
-                                        if (login.length() > 0) {
-                                            g = login;
-                                        }
+                        token = s == null || s.token() == null ? "" : s.token();
+                    } catch (Throwable t) {
+                        token = "";
+                    }
+                    if (token == null || token.length() == 0) {
+                        syncing = false;
+                        retry(act);
+                        return;
+                    }
+                    final String tok = token;
+                    /* التلات قراءات بتبدأ مع بعض: كل صف بيتحط أول ما مصدره يرد، مش بعد التلاتة */
+                    final java.util.concurrent.atomic.AtomicInteger left =
+                            new java.util.concurrent.atomic.AtomicInteger(3);
+                    final java.util.concurrent.atomic.AtomicBoolean anyOk =
+                            new java.util.concurrent.atomic.AtomicBoolean(false);
+                    final Runnable finish = new Runnable() {
+                        public void run() {
+                            if (left.decrementAndGet() == 0) {
+                                syncing = false;
+                                if (!anyOk.get()) {
+                                    retry(act);
+                                }
+                            }
+                        }
+                    };
+
+                    /* (1) التليجرام: أسرع مصدر، وبيبدأ الأول */
+                    new Thread(new Runnable() {
+                        public void run() {
+                            try {
+                                JSONObject body = new JSONObject();
+                                body.put("idToken", tok);
+                                JSONObject r = Worker.INSTANCE.post("/phone/me", body);
+                                if (r != null) {
+                                    anyOk.set(true);
+                                    String ph = r.optString("phone", "");
+                                    tgKnown = true;
+                                    tgLinked = ph.length() > 0;
+                                    if (phoneTruth(act, ph)) {
+                                        refillUi(act);
                                     }
                                 }
+                            } catch (Throwable t) {
                             }
-                            authOk = true;
+                            finish.run();
                         }
-                    } catch (Throwable t) {
-                    }
+                    }).start();
 
-                    String tok = freshToken != null && freshToken.length() > 0 ? freshToken : token;
-
-                    /* 2) المستند: للعرض بس */
-                    try {
-                        JSONObject d = docFields(uid, tok);
-                        if (d != null) {
-                            docOk = true;
-                            if (e.length() == 0) {
-                                e = d.optString("email", "");
-                            }
-                            if (g.length() == 0) {
-                                g = d.optString("ghLogin", "");
-                            }
-                        }
-                    } catch (Throwable t) {
-                    }
-
-                    /* 3) التليجرام */
-                    try {
-                        JSONObject body = new JSONObject();
-                        body.put("idToken", tok);
-                        JSONObject r = Worker.INSTANCE.post("/phone/me", body);
-                        if (r != null) {
-                            phoneOk = true;
-                            ph = r.optString("phone", "");
-                        }
-                    } catch (Throwable t) {
-                    }
-
-                    boolean changed = false;
-                    if (authOk) {
-                        googleLinked = gl;
-                        githubLinked = gh;
-                        authKnown = true;
-                        changed = true;
-                    }
-                    if (authOk || docOk) {
-                        boolean clearGoogle = docOk || (authOk && !gl);
-                        boolean clearGithub = docOk || (authOk && !gh);
-                        changed |= truth(act, "email", e, true, clearGoogle);
-                        changed |= truth(act, "gh", g, false, clearGithub);
-                    }
-                    if (phoneOk) {
-                        tgKnown = true;
-                        tgLinked = ph.length() > 0;
-                        changed |= phoneTruth(act, ph);
-                    }
-                    syncing = false;
-                    if (changed) {
-                        try {
-                            act.runOnUiThread(new Runnable() {
-                                public void run() {
-                                    refill(act);
+                    /* (2) Auth: حالة الربط */
+                    new Thread(new Runnable() {
+                        public void run() {
+                            try {
+                                JSONObject r = authLookup(act, s, tok);
+                                JSONArray users = r == null ? null : r.optJSONArray("users");
+                                if (users != null && users.length() > 0) {
+                                    anyOk.set(true);
+                                    JSONObject u = users.getJSONObject(0);
+                                    JSONArray pi = u.optJSONArray("providerUserInfo");
+                                    boolean gl = false;
+                                    boolean gh = false;
+                                    String e = "";
+                                    String g = "";
+                                    if (pi != null) {
+                                        for (int i = 0; i < pi.length(); i++) {
+                                            JSONObject pv = pi.getJSONObject(i);
+                                            String id = pv.optString("providerId", "");
+                                            if ("google.com".equals(id)) {
+                                                gl = true;
+                                                String mail = pv.optString("email", "");
+                                                if (mail.length() == 0) {
+                                                    mail = u.optString("email", "");
+                                                }
+                                                if (mail.length() > 0) {
+                                                    e = mail;
+                                                }
+                                            } else if ("github.com".equals(id)) {
+                                                gh = true;
+                                                String login = pv.optString("displayName", "");
+                                                if (login.length() == 0) {
+                                                    login = pv.optString("screenName", "");
+                                                }
+                                                if (login.length() > 0) {
+                                                    g = login;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    googleLinked = gl;
+                                    githubLinked = gh;
+                                    authKnown = true;
+                                    boolean changed = truth(act, "email", e, true, !gl);
+                                    changed |= truth(act, "gh", g, false, !gh);
+                                    if (changed) {
+                                        refillUi(act);
+                                    }
                                 }
-                            });
-                        } catch (Throwable t) {
+                            } catch (Throwable t) {
+                            }
+                            finish.run();
                         }
-                    } else {
-                        apply();
-                    }
-                    if (!authOk && !docOk && !phoneOk) {
-                        retry(act);
-                    }
+                    }).start();
+
+                    /* (3) المستند: للعرض بس، وبيحط اللي ناقص من غير ما يمسح حاجة Auth أكدها */
+                    new Thread(new Runnable() {
+                        public void run() {
+                            try {
+                                JSONObject d = docFields(uid, tok);
+                                if (d != null) {
+                                    anyOk.set(true);
+                                    boolean changed = false;
+                                    if (email.length() == 0) {
+                                        changed |= truth(act, "email", d.optString("email", ""), true,
+                                                !authKnown || !googleLinked);
+                                    }
+                                    if (ghLogin.length() == 0) {
+                                        changed |= truth(act, "gh", d.optString("ghLogin", ""), false,
+                                                !authKnown || !githubLinked);
+                                    }
+                                    if (changed) {
+                                        refillUi(act);
+                                    }
+                                }
+                            } catch (Throwable t) {
+                            }
+                            finish.run();
+                        }
+                    }).start();
                 }
             }).start();
         } catch (Throwable t) {
             syncing = false;
+        }
+    }
+
+    /** إعادة بناء القسم على الـmain بعد ما مصدر يرد */
+    private static void refillUi(final Activity act) {
+        try {
+            act.runOnUiThread(new Runnable() {
+                public void run() {
+                    refill(act);
+                }
+            });
+        } catch (Throwable t) {
         }
     }
 
