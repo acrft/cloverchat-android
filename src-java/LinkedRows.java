@@ -52,9 +52,19 @@ public final class LinkedRows {
     private static final String PREFS = "cloverchat_linked";
 
     /** القيمة اللي اتحفظت آخر مرة على الجهاز: دي مش بتفشل أبداً */
+    private static String keyOf(Context c, String base) {
+        try {
+            Store s = Store.Companion.get(c);
+            String uid = s == null ? "" : s.getUid();
+            return uid == null || uid.length() == 0 ? base : base + ":" + uid;
+        } catch (Throwable t) {
+            return base;
+        }
+    }
+
     private static String stored(Context c, String key) {
         try {
-            return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(key, "");
+            return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(keyOf(c, key), "");
         } catch (Throwable t) {
             return "";
         }
@@ -63,7 +73,7 @@ public final class LinkedRows {
     private static void remember(Context c, String key, String value) {
         try {
             if (value != null && value.length() > 0) {
-                c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(key, value).apply();
+                c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(keyOf(c, key), value).apply();
             }
         } catch (Throwable t) {
         }
@@ -376,6 +386,9 @@ public final class LinkedRows {
             }
             if (email.length() == 0) {
                 email = p.optString("email", "");
+            }
+            if (email.length() == 0) {
+                email = Ident.email(c);
             }
             if (ghLogin.length() == 0) {
                 ghLogin = p.optString("ghLogin", "");
