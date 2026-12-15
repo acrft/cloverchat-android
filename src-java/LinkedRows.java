@@ -581,12 +581,14 @@ public final class LinkedRows {
                 plain = label.substring(0, par);
             }
             String raw = "";
-            if (text.contains("Google")) {
-                raw = email;
-            } else if (text.contains("GitHub")) {
-                raw = ghLogin;
-            } else {
-                raw = phoneOf(text);
+            if (linked) {
+                if (text.contains("Google")) {
+                    raw = email;
+                } else if (text.contains("GitHub")) {
+                    raw = ghLogin;
+                } else {
+                    raw = phoneOf(text);
+                }
             }
             /* الأرقام والإيميلات LTR: العزل بيمنع علامة + إنها تنط للآخر في واجهة عربية */
             String value = raw.length() == 0 ? "" : "(\u2066" + raw + "\u2069)";
