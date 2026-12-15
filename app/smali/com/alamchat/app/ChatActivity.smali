@@ -8055,7 +8055,15 @@
 
     .line 138
     :cond_14
-    invoke-static {v1}, Lcom/alamchat/app/Marks;->applyHeaderAi(Landroid/widget/ImageView;)V
+    sget-object v3, Lcom/alamchat/app/Avatars;->INSTANCE:Lcom/alamchat/app/Avatars;
+
+    invoke-static {v1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
+
+    iget-object v5, p0, Lcom/alamchat/app/ChatActivity;->peerPhoto:Ljava/lang/String;
+
+    iget-object v6, p0, Lcom/alamchat/app/ChatActivity;->peerName:Ljava/lang/String;
+
+    invoke-virtual {v3, v1, v5, v6}, Lcom/alamchat/app/Avatars;->load(Landroid/widget/ImageView;Ljava/lang/String;Ljava/lang/String;)V
 
     .line 139
     new-instance v3, Lcom/alamchat/app/ChatActivity$$ExternalSyntheticLambda16;
@@ -8087,7 +8095,7 @@
     invoke-virtual {v1, v3, v3, v3, v3}, Landroid/widget/ImageView;->setPadding(IIII)V
 
     .line 136
-    invoke-static {v1}, Lcom/alamchat/app/Marks;->applyHeaderOther(Landroid/widget/ImageView;)V
+    invoke-static {v1}, Lcom/alamchat/app/Marks;->applyHeader(Landroid/widget/ImageView;)V
 
     .line 143
     :goto_7

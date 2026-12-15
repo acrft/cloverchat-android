@@ -28,17 +28,18 @@ public final class Marks {
         draw(v, t.length() > 0);
     }
 
-    /** هيدر محادثة الذكاء الاصطناعي. */
-    public static void applyHeaderAi(ImageView v) {
-        draw(v, true);
-    }
-
     /**
-     * هيدر أي محادثة مش ذكاء اصطناعي: الشات العام بياخد الفقاعة،
-     * وأي وضع تاني بيفضل على اللوجو زي ما كان قبل كده بالظبط.
+     * هيدر المحادثات الخاصة: الذكاء الاصطناعي والعام بس.
+     * الوضع بيتقري من الـintent، والقرار بيروح لـdraw() زي الصف بالظبط.
+     * أي وضع تاني مبيوصلش هنا أصلاً — المحادثة العادية ليها مسارها القديم في ChatActivity.
      */
-    public static void applyHeaderOther(ImageView v) {
-        if ("global".equals(modeOf(v))) {
+    public static void applyHeader(ImageView v) {
+        String mode = modeOf(v);
+        if ("ai".equals(mode)) {
+            draw(v, true);
+            return;
+        }
+        if ("global".equals(mode)) {
             draw(v, false);
             return;
         }
