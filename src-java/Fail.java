@@ -75,6 +75,17 @@ public final class Fail {
     }
 
     /** تحميل قايمة المحادثات فشل بعد ما التحميل بدأ */
+    /** آخر سطر تشخيص خام: بيتنسخ من ضغطة مخفية، ومش بيظهر على الشاشة */
+    static volatile String lastRaw = "";
+
+    /** زرار "جرّب تاني": بيصحّي الـpollers المفتوحة بدل ما نستنى المؤقت */
+    public static void retry() {
+        try {
+            Live.ping();
+        } catch (Throwable t) {
+        }
+    }
+
     public static void list(Throwable t) {
         set(kind(t) == NET ? "مفيش نت. مش قادر أجيب المحادثات"
                 : "مش قادر أجيب المحادثات دلوقتي. هحاول تاني لوحدي");
@@ -123,7 +134,41 @@ public final class Fail {
         }
     }
 
-    /** فشل جلب المحادثات، ومعاه الدليل: أول ٨ من الuid، طول التوكن، ونص الخطأ */
+    /** بصمة مختصرة للحساب بدل الuid الخام: نفس الحساب بيطلع نفس البصمة، ومنها مش ممكن نوصل للحساب */
+    static String uidFingerprint(String uid) {
+        if (uid == null || uid.length() == 0) {
+            return "فاضي";
+        }
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] h = md.digest(uid.getBytes("UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < 4; i++) {
+                sb.append(String.format("%02x", h[i] & 0xff));
+            }
+            return sb.toString();
+        } catch (Throwable t) {
+            return "?";
+        }
+    }
+
+    /** بينضّف نص الخطأ من أي إيميل أو رقم تليفون أو توكن قبل ما السطر يتنسخ ويتبعت في شات */
+    static String scrub(String s) {
+        if (s == null || s.length() == 0) {
+            return "";
+        }
+        String out = s;
+        try {
+            out = out.replaceAll("eyJ[A-Za-z0-9_-]{6,}\\.[A-Za-z0-9_-]{6,}\\.[A-Za-z0-9_-]{6,}", "<token>");
+            out = out.replaceAll("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", "<email>");
+            out = out.replaceAll("\\+?[0-9][0-9 ()-]{7,17}[0-9]", "<phone>");
+            out = out.replaceAll("[A-Za-z0-9_-]{20,}", "<redacted>");
+        } catch (Throwable t) {
+        }
+        return out;
+    }
+
+    /** فشل جلب المحادثات، ومعاه الدليل من غير بيانات حساب: بصمة الحساب، طول التوكن، ونص خطأ منظّف */
     public static void listDiag(Activity a, Throwable t) {
         String uid = "";
         int tokLen = 0;
@@ -137,7 +182,6 @@ public final class Fail {
             }
         } catch (Throwable x) {
         }
-        String short8 = uid.length() > 8 ? uid.substring(0, 8) : uid;
         String err = "";
         try {
             if (t != null) {
@@ -152,11 +196,17 @@ public final class Fail {
         String cls = code(t);
         String shown = "429".equals(cls)
                 ? "السيرفر مشغول من كتر المحاولات — استنى دقيقة وهيرجع لوحده"
-                : err;
-        String line = "ERR=" + cls + " · uid=" + (short8.length() == 0 ? "فاضي" : short8)
-                + " · tok=" + tokLen + " · " + shown;
-        set(line);
-        SessionGuard.log(a, "list fail uid=[" + uid + "] tokenLen=" + tokLen + " err=" + err);
+                : scrub(err);
+        String line = "ERR=" + cls + " · uidHash=" + uidFingerprint(uid)
+                + " · tokLen=" + tokLen + " · " + shown;
+        /* السطر الخام بيتحفظ للتشخيص بس: مش بيتعرض للمستخدم */
+        lastRaw = line;
+        set(cls.equals("NET")
+                ? "مفيش اتصال بالسيرفر. لسه بحاول تاني لوحدي"
+                : (cls.equals("429")
+                        ? "السيرفر مشغول من كتر المحاولات — استنى دقيقة وهيرجع لوحده"
+                        : "مش قادر أجيب المحادثات دلوقتي. هحاول تاني لوحدي"));
+        SessionGuard.log(a, "list fail uidHash=[" + uidFingerprint(uid) + "] tokenLen=" + tokLen + " err=" + scrub(err));
     }
 
     /** نفس الرسالة من مكان مفيش فيه الاستثناء في الإيد */
@@ -245,8 +295,12 @@ public final class Fail {
             if (a == null || a.isFinishing()) {
                 return false;
             }
+            String shownText = text;
+            if (shownText == null || shownText.indexOf("ERR=") == 0) {
+                shownText = "مفيش اتصال بالسيرفر. لسه بحاول تاني لوحدي";
+            }
             final android.widget.TextView tv = new android.widget.TextView(a);
-            tv.setText(text);
+            tv.setText(shownText);
             tv.setTextIsSelectable(true);
             tv.setPadding(36, 28, 36, 28);
             int pad = 24;
@@ -258,17 +312,10 @@ public final class Fail {
                     android.widget.LinearLayout.LayoutParams.WRAP_CONTENT));
             final String t2 = text;
             new android.app.AlertDialog.Builder(a)
-                    .setTitle("تفاصيل الخطأ")
                     .setView(box)
-                    .setPositiveButton("نسخ", new android.content.DialogInterface.OnClickListener() {
+                    .setPositiveButton("جرّب تاني", new android.content.DialogInterface.OnClickListener() {
                         public void onClick(android.content.DialogInterface d, int w) {
-                            try {
-                                android.content.ClipboardManager cm = (android.content.ClipboardManager)
-                                        a.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
-                                cm.setPrimaryClip(android.content.ClipData.newPlainText("CloverChat", t2));
-                                UiKt.toast(a, "اتنسخ");
-                            } catch (Throwable t) {
-                            }
+                            retry();
                         }
                     })
                     .setNegativeButton("تمام", null)
