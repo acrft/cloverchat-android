@@ -49,6 +49,26 @@ public final class LinkedRows {
         }
     }
 
+    private static final String PREFS = "cloverchat_linked";
+
+    /** القيمة اللي اتحفظت آخر مرة على الجهاز: دي مش بتفشل أبداً */
+    private static String stored(Context c, String key) {
+        try {
+            return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(key, "");
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    private static void remember(Context c, String key, String value) {
+        try {
+            if (value != null && value.length() > 0) {
+                c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(key, value).apply();
+            }
+        } catch (Throwable t) {
+        }
+    }
+
     private static String paren(String value) {
         String v = value == null ? "" : value.trim();
         return v.length() == 0 ? "" : " (\u2066" + v + "\u2069)";
@@ -94,23 +114,21 @@ public final class LinkedRows {
             new Thread(new Runnable() {
                 public void run() {
                     boolean got = false;
+                    /* 1) مستند المستخدم من Fs، وده نفس المصدر اللي شاشة الملف بتقرا منه */
                     try {
-                        JSONObject o = Rtdb.INSTANCE.getObject("users/" + uid, token, null);
-                        if (o != null) {
-                            String e = o.optString("email", "");
-                            String g = o.optString("ghLogin", "");
-                            if (e.length() > 0) {
-                                email = e;
-                            }
-                            if (g.length() > 0) {
-                                ghLogin = g;
-                            }
-                            got = email.length() > 0 || ghLogin.length() > 0;
-                        }
+                        JSONObject o = Fs.INSTANCE.profile(uid, token);
+                        got = take(o, act);
                     } catch (Throwable t) {
-                    } finally {
-                        fetching = false;
                     }
+                    /* 2) نسخة الريلتايم لو المستند مكنش فيه الحقول */
+                    if (!got) {
+                        try {
+                            JSONObject o = Rtdb.INSTANCE.getObject("users/" + uid, token, null);
+                            got = take(o, act);
+                        } catch (Throwable t) {
+                        }
+                    }
+                    fetching = false;
                     apply();
                     /* التوكن ممكن ميكونش جاهز أول ما الشاشة تفتح، فبنعيد بدل ما الصف يفضل من غير قيمة */
                     if (!got && tries < 4) {
@@ -161,6 +179,30 @@ public final class LinkedRows {
         return chip;
     }
 
+    /** بيسحب الإيميل واسم جيت هب من أي مستند ويحفظهم على الجهاز */
+    private static boolean take(JSONObject o, Context c) {
+        if (o == null) {
+            return false;
+        }
+        boolean got = false;
+        try {
+            String e = o.optString("email", "");
+            String g = o.optString("ghLogin", "");
+            if (e.length() > 0) {
+                email = e;
+                remember(c, "email", e);
+                got = true;
+            }
+            if (g.length() > 0) {
+                ghLogin = g;
+                remember(c, "gh", g);
+                got = true;
+            }
+        } catch (Throwable t) {
+        }
+        return got;
+    }
+
     /** بيحط القيمة على صفوف الشاشة الحالية، ولو الصف اتغيّر مش بيبوظ حاجة */
     private static void apply() {
         try {
@@ -181,7 +223,7 @@ public final class LinkedRows {
                                final LinearLayout box, final TextView label) {
         try {
             android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(act);
-            b.setMessage("إلغاء ربط " + name + "؟");
+            b.setMessage("متأكد إنك عايز تلغي ربط " + name + "؟");
             b.setNegativeButton("إلغاء", null);
             b.setPositiveButton("إلغاء الربط", new android.content.DialogInterface.OnClickListener() {
                 public void onClick(android.content.DialogInterface d, int w) {
@@ -327,6 +369,12 @@ public final class LinkedRows {
             Context c = old.getContext();
             JSONObject p = profile(c);
             if (email.length() == 0) {
+                email = stored(c, "email");
+            }
+            if (ghLogin.length() == 0) {
+                ghLogin = stored(c, "gh");
+            }
+            if (email.length() == 0) {
                 email = p.optString("email", "");
             }
             if (ghLogin.length() == 0) {
@@ -433,21 +481,6 @@ public final class LinkedRows {
                         }
                     }), clp);
                     box.setClickable(true);
-                    box.setLongClickable(true);
-                    box.setOnLongClickListener(new View.OnLongClickListener() {
-                        public boolean onLongClick(View v) {
-                            unlink(act, prov, provName, boxRef, labelRef);
-                            return true;
-                        }
-                    });
-                    box.setClickable(true);
-                    box.setLongClickable(true);
-                    box.setOnLongClickListener(new View.OnLongClickListener() {
-                        public boolean onLongClick(View v) {
-                            unlink(act, prov, provName, boxRef, labelRef);
-                            return true;
-                        }
-                    });
                 }
             }
             if (linked && "ic_telegram".equals(iconName)) {
