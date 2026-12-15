@@ -126,9 +126,9 @@ public final class UpdateRow {
                 return;
             }
             if (pending != null) {
-                btn.setText("تحديث إلى " + pendingName);
+                btn.setText("تحديث");
             } else {
-                btn.setText("تحقق من التحديث");
+                btn.setText("تحقق");
             }
             btn.setEnabled(true);
         } catch (Throwable t) {
@@ -336,7 +336,7 @@ public final class UpdateRow {
                                 pendingMd5 = "";
                                 pendingName = "";
                                 status.setText("أنت على أحدث إصدار (" + versionName(a) + ")");
-                                btn.setText("تحقق من التحديث");
+                                btn.setText("تحقق");
                                 SharedPreferences.Editor e = prefs(a).edit();
                                 e.putLong(KEY_OK, now);
                                 e.putBoolean("upd_new", false);
@@ -350,9 +350,9 @@ public final class UpdateRow {
                                 pendingUrl = f.apk;
                                 pendingAlt = f.apkAlt;
                                 pendingMd5 = f.md5;
-                                status.setText("يوجد إصدار أحدث: " + f.versionName + " (" + f.tag + ")");
+                                status.setText("إصدار جديد: " + pendingName + " (" + f.tag + ")");
                                 boolean hot = Prefetch.readyFor(a, f.md5);
-                                btn.setText("تحديث إلى " + pendingName);
+                                btn.setText("تحديث");
                                 if (!hot) {
                                     Prefetch.start(a, f.apk, f.apkAlt, f.md5);
                                 }
@@ -369,19 +369,19 @@ public final class UpdateRow {
                             } else if (f.state == 5) {
                                 pending = null;
                                 status.setText("فيه إصدار أحدث " + f.tag + " بس مفيهوش رابط APK");
-                                btn.setText("تحقق من التحديث");
+                                btn.setText("تحقق");
                             } else if (f.state == 2) {
                                 pending = null;
                                 status.setText("مش قادر أتأكد من التحديث دلوقتي — مفيش نت");
-                                btn.setText("تحقق من التحديث");
+                                btn.setText("تحقق");
                             } else if (f.state == 3) {
                                 pending = null;
                                 status.setText("مش قادر أتأكد من التحديث دلوقتي، جرّب تاني");
-                                btn.setText("تحقق من التحديث");
+                                btn.setText("تحقق");
                             } else {
                                 pending = null;
                                 status.setText("مش قادر أتأكد من التحديث دلوقتي، جرّب تاني");
-                                btn.setText("تحقق من التحديث");
+                                btn.setText("تحقق");
                             }
                         } catch (Throwable t) {
                         }
