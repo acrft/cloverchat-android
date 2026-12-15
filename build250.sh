@@ -40,6 +40,12 @@ for need in ['Logout.clean(this, s)','s.clear()','Rows.clearMem()','Flow.INSTANC
 print('SIGNOUT GUARD OK: settings asks first, two buttons, sign-out body untouched')
 PYS
 strings /tmp/jout/classes2.dex | grep -q 'confirmSignOut' || { echo 'SIGNOUT GUARD FAILED: the confirmation is not in the dex' >&2; exit 1; }
+python3 - <<'PYE'
+d=open('/tmp/jout/classes2.dex','rb').read()
+assert d.count('\u0645\u0641\u064a\u0634 \u0646\u062a. \u0627\u0644\u0645\u0632\u0627\u0645\u0646\u0629 \u0645\u0627 \u062a\u0645\u062a\u0634'.encode()) == 1, 'ENCODING GUARD FAILED: the Arabic strings are not in the dex as UTF-8'
+assert d.count(b'\xef\xbf\xbd') == 0, 'ENCODING GUARD FAILED: the dex carries replacement characters, ecj was not run with -encoding UTF-8'
+print('ENCODING GUARD OK: every Arabic string in classes2.dex is real UTF-8, no replacement characters')
+PYE
 # ---- v250: قراءة موازية، وتوكن بيعرف إذا كان منتهي ----
 grep -q 's.token()' /tmp/jsrc/LinkedRows.java || { echo 'SPEED GUARD FAILED: the expiry-aware token is not used' >&2; exit 1; }
 grep -q 'AtomicInteger(3)' /tmp/jsrc/LinkedRows.java || { echo 'SPEED GUARD FAILED: the three reads are not counted' >&2; exit 1; }
