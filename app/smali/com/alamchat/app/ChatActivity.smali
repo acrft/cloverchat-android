@@ -1798,7 +1798,7 @@
     const/4 v10, 0x0
 
     .line 372
-    invoke-virtual {v6, v10, v8}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
+    invoke-static {v6, v8}, Lcom/alamchat/app/Faces;->style(Landroid/widget/TextView;I)V
 
     .line 373
     new-instance v8, Landroid/widget/TextView;
@@ -2599,7 +2599,7 @@
     move-result-object p1
 
     .line 708
-    invoke-virtual {p1}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+    invoke-static {p1}, Lcom/alamchat/app/Dlg;->show(Landroid/app/AlertDialog$Builder;)Landroid/app/AlertDialog;
 
     return-void
 .end method
@@ -2716,7 +2716,7 @@
 
     const/16 v5, 0x64
 
-    const-wide/16 v6, 0x7d0
+    const-wide/32 v6, 0x7530
 
     const/4 v8, 0x3
 
@@ -2759,6 +2759,8 @@
 
     .line 235
     invoke-virtual {v0}, Lcom/alamchat/app/FsPoller;->start()V
+
+    invoke-static {v0}, Lcom/alamchat/app/Live;->add(Ljava/lang/Object;)V
 
     .line 236
     invoke-direct {p0}, Lcom/alamchat/app/ChatActivity;->armStreamWatchdog()V
@@ -4978,7 +4980,7 @@
     move-result-object p1
 
     .line 558
-    invoke-virtual {p1}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+    invoke-static {p1}, Lcom/alamchat/app/Dlg;->show(Landroid/app/AlertDialog$Builder;)Landroid/app/AlertDialog;
 
     return-void
 .end method
@@ -8050,15 +8052,7 @@
 
     .line 138
     :cond_14
-    sget-object v3, Lcom/alamchat/app/Avatars;->INSTANCE:Lcom/alamchat/app/Avatars;
-
-    invoke-static {v1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
-
-    iget-object v5, p0, Lcom/alamchat/app/ChatActivity;->peerPhoto:Ljava/lang/String;
-
-    iget-object v6, p0, Lcom/alamchat/app/ChatActivity;->peerName:Ljava/lang/String;
-
-    invoke-virtual {v3, v1, v5, v6}, Lcom/alamchat/app/Avatars;->load(Landroid/widget/ImageView;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {v1}, Lcom/alamchat/app/Marks;->applyHeaderAi(Landroid/widget/ImageView;)V
 
     .line 139
     new-instance v3, Lcom/alamchat/app/ChatActivity$$ExternalSyntheticLambda16;
@@ -8090,15 +8084,7 @@
     invoke-virtual {v1, v3, v3, v3, v3}, Landroid/widget/ImageView;->setPadding(IIII)V
 
     .line 136
-    sget-object v3, Lcom/alamchat/app/Avatars;->INSTANCE:Lcom/alamchat/app/Avatars;
-
-    invoke-static {v1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
-
-    const-string v5, "https://cloverchat.github.io/assets/images/cloverchat.webp"
-
-    sget v6, Lcom/alamchat/app/R$drawable;->ic_clover:I
-
-    invoke-virtual {v3, v1, v5, v6}, Lcom/alamchat/app/Avatars;->loadOr(Landroid/widget/ImageView;Ljava/lang/String;I)V
+    invoke-static {v1}, Lcom/alamchat/app/Marks;->applyHeaderOther(Landroid/widget/ImageView;)V
 
     .line 143
     :goto_7
