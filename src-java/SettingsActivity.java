@@ -296,8 +296,7 @@ public class SettingsActivity extends Activity {
             });
             Dlg.show(b);
         } catch (Throwable t) {
-            /* لو النافذة نفسها فشلت، الزرار مايفضلش ميت: بنخرج زي ما كان */
-            signOut();
+            /* لو النافذة نفسها فشلت، مفيش خروج: الجلسة بتفضل زي ما هي */
         }
     }
 
