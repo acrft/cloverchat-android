@@ -53,6 +53,12 @@ public final class UpdateRow {
                         Install.cancel();
                         return;
                     }
+                    if (pending != null && Install.hasVerified(a, pendingMd5)) {
+                        String why = Install.installNow(a);
+                        setInstallReady(a, btn);
+                        status.setText(why == null ? "افتح المثبّت واتبع الخطوات" : why);
+                        return;
+                    }
                     if (pending != null) {
                         Install.alt = pendingAlt;
                         Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
@@ -119,13 +125,27 @@ public final class UpdateRow {
         return tag != null ? tag.replace("v", "") : "";
     }
 
+    /** الزرار بقى تثبيت: الملف نزل واتأكد، ومفيش أي تنزيل تاني */
+    static void setInstallReady(Activity a, TextView btn) {
+        try {
+            if (btn == null) {
+                return;
+            }
+            btn.setText("تثبيت");
+            btn.setEnabled(true);
+        } catch (Throwable t) {
+        }
+    }
+
     /** يرجع الزرار لنصه الثابت بعد أي تنزيل، بدل ما يفضل على إلغاء */
     static void resetButton(Activity a, TextView btn) {
         try {
             if (btn == null) {
                 return;
             }
-            if (pending != null) {
+            if (pending != null && Install.hasVerified(a, pendingMd5)) {
+                btn.setText("تثبيت");
+            } else if (pending != null) {
                 btn.setText("تحديث");
             } else {
                 btn.setText("تحقق");
@@ -181,6 +201,12 @@ public final class UpdateRow {
                         Install.cancel();
                         return;
                     }
+                    if (pending != null && Install.hasVerified(a, pendingMd5)) {
+                        String why = Install.installNow(a);
+                        setInstallReady(a, btn);
+                        status.setText(why == null ? "افتح المثبّت واتبع الخطوات" : why);
+                        return;
+                    }
                     if (pending != null) {
                         Install.alt = pendingAlt;
                         Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
@@ -195,6 +221,7 @@ public final class UpdateRow {
 
     /** مرة واحدة في كل تشغيل: الشاشة بتترسم الأول، وبعدها الفحص في الخلفية لوحده */
     private static volatile boolean autoChecked = false;
+    private static volatile long autoAt = 0L;
 
     private static final int UPD_NOTIF_ID = 0x5550;
 
@@ -265,10 +292,12 @@ public final class UpdateRow {
     static void auto(final Activity a, final TextView status, final TextView last, final TextView btn,
                      final ProgressBar bar, final TextView pct) {
         arm(a, status, last, btn, bar, pct);
-        if (autoChecked) {
+        long since = System.currentTimeMillis() - autoAt;
+        if (autoChecked && since < 20000L) {
             return;
         }
         autoChecked = true;
+        autoAt = System.currentTimeMillis();
         try {
             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
                 public void run() {
@@ -418,8 +447,12 @@ public final class UpdateRow {
                                 status.setText(pendingName.length() == 0
                                         ? "إصدار جديد (" + f.tag + ")"
                                         : "إصدار جديد: " + pendingName + " (" + f.tag + ")");
-                                boolean hot = Prefetch.readyFor(a, f.md5);
-                                btn.setText("تحديث");
+                                boolean hot = Install.hasVerified(a, f.md5);
+                                if (hot) {
+                                    btn.setText("تثبيت");
+                                } else {
+                                    btn.setText("تحديث");
+                                }
                                 if (!hot) {
                                     Prefetch.start(a, f.apk, f.apkAlt, f.md5);
                                 }
@@ -661,8 +694,8 @@ public final class UpdateRow {
 
     static String get(String url) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setConnectTimeout(10000);
-        c.setReadTimeout(10000);
+        c.setConnectTimeout(4000);
+        c.setReadTimeout(5000);
         c.setInstanceFollowRedirects(true);
         c.setRequestProperty("Cache-Control", "no-cache");
         c.setRequestProperty("User-Agent", "CloverChat");

@@ -33,6 +33,56 @@ public final class Install {
         return running;
     }
 
+    /** الملف الكامل موجود ومطابق: إما العلامة محفوظة، أو البصمة على القرص بتطابق */
+    public static boolean hasVerified(Activity a, String md5) {
+        if (a == null) {
+            return false;
+        }
+        try {
+            File f = Prefetch.ready(a);
+            if (!f.exists() || f.length() <= 0L) {
+                return false;
+            }
+            if (md5 == null || md5.length() == 0) {
+                return true;
+            }
+            if (Prefetch.readyFor(a, md5)) {
+                return true;
+            }
+            String got = md5(f);
+            if (got.equalsIgnoreCase(md5)) {
+                Prefetch.markDone(a, md5);
+                return true;
+            }
+            return false;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** بيفتح مثبّت النظام على الملف اللي نزل. بيرجع سبب الفشل بالعربي، أو null لو اتفتح */
+    public static String installNow(Activity a) {
+        File f = Prefetch.ready(a);
+        if (!f.exists() || f.length() <= 0L) {
+            return "مفيش ملف تحديث جاهز على الجهاز، اضغط تحديث تاني";
+        }
+        try {
+            Uri uri = FileProvider.getUriForFile(a, "com.alamchat.app.fileprovider", f);
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(uri, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            a.startActivity(i);
+            return null;
+        } catch (Throwable t) {
+            String n = t.getClass().getSimpleName();
+            if (t.getMessage() != null && t.getMessage().length() > 0) {
+                n = n + ": " + t.getMessage();
+            }
+            return "مش قادر أفتح المثبّت — " + n;
+        }
+    }
+
     /** إلغاء التنزيل: يقفل الاتصال، يوقف النسبة، ويمسح الملف الناقص */
     public static void cancel() {
         cancelled = true;
@@ -86,6 +136,23 @@ public final class Install {
             public void run() {
                 String err = null;
                 try {
+                    if (hasVerified(a, md5)) {
+                        /* الملف موجود ومطابق: مفيش تنزيل تاني، المثبّت على طول */
+                        String why = installNow(a);
+                        final String w = why;
+                        a.runOnUiThread(new Runnable() {
+                            public void run() {
+                                running = false;
+                                conn = null;
+                                btn.setEnabled(true);
+                                if (bar != null) bar.setVisibility(View.GONE);
+                                if (pct != null) pct.setVisibility(View.GONE);
+                                UpdateRow.setInstallReady(a, btn);
+                                status.setText(w == null ? "افتح المثبّت واتبع الخطوات" : w);
+                            }
+                        });
+                        return;
+                    }
                     File dir = a.getCacheDir();
                     if (dir == null) {
                         err = "مفيش مكان مؤقت في الجهاز";
@@ -152,13 +219,11 @@ public final class Install {
                         if (cancelled) {
                             err = null;
                         } else if (err == null) {
-                            /* زي ما كان: نفتح المثبّت على الملف اللي نزل، من غير أي فحص مسبق */
-                            Uri uri = FileProvider.getUriForFile(a, "com.alamchat.app.fileprovider", out);
-                            Intent i = new Intent(Intent.ACTION_VIEW);
-                            i.setDataAndType(uri, "application/vnd.android.package-archive");
-                            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            a.startActivity(i);
+                            /* البصمة طابقت: المثبّت بيتفتح لوحده، والزرار بيفضل تثبيت لو رجع */
+                            String why = installNow(a);
+                            if (why != null) {
+                                err = why;
+                            }
                         }
                     }
                 } catch (Throwable t) {
@@ -186,10 +251,11 @@ public final class Install {
                             if (pct != null) {
                                 pct.setVisibility(View.GONE);
                             }
-                            UpdateRow.resetButton(a, btn);
                             if (e == null) {
-                                status.setText("تم التنزيل — اتبع خطوات التثبيت");
+                                UpdateRow.setInstallReady(a, btn);
+                                status.setText("تم التنزيل — افتح المثبّت واتبع الخطوات");
                             } else {
+                                UpdateRow.resetButton(a, btn);
                                 status.setText(e);
                             }
                         } catch (Throwable t) {
