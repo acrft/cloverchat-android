@@ -83,6 +83,7 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
 
     private FrameLayout root;
     private FrameLayout band;
+    private boolean camOk;
     private LinearLayout panel;
     private PreviewView previewView;
     private TextView title;
@@ -171,7 +172,8 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     private void build() {
         int w = act.getResources().getDisplayMetrics().widthPixels;
         int h = act.getResources().getDisplayMetrics().heightPixels;
-        bandH = Math.round(h * CAMERA_BAND);
+        camOk = Build.VERSION.SDK_INT >= 29;
+        bandH = camOk ? Math.round(h * CAMERA_BAND) : 0;
         fullH = h;
         collapsedH = h - bandH;
 
@@ -180,58 +182,61 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         root.setClickable(true);
 
-        band = new FrameLayout(act);
-        root.addView(band, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, bandH, Gravity.TOP));
+        if (camOk) {
+            band = new FrameLayout(act);
+            root.addView(band, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, bandH, Gravity.TOP));
 
-        previewView = new PreviewView(act);
-        previewView.setScaleType(PreviewView.ScaleType.FILL_CENTER);
-        previewView.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);
-        band.addView(previewView, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            previewView = new PreviewView(act);
+            previewView.setScaleType(PreviewView.ScaleType.FILL_CENTER);
+            previewView.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);
+            band.addView(previewView, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        camNote = new TextView(act);
-        camNote.setTextSize(13f);
-        camNote.setTypeface(Faces.face(act, false));
-        camNote.setTextColor(0xFFFFD9D9);
-        camNote.setGravity(Gravity.CENTER);
-        camNote.setVisibility(View.GONE);
-        FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
-        nlp.leftMargin = dp(30);
-        nlp.rightMargin = dp(30);
-        band.addView(camNote, nlp);
+            camNote = new TextView(act);
+            camNote.setTextSize(13f);
+            camNote.setTypeface(Faces.face(act, false));
+            camNote.setTextColor(0xFFFFD9D9);
+            camNote.setGravity(Gravity.CENTER);
+            camNote.setVisibility(View.GONE);
+            FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+            nlp.leftMargin = dp(30);
+            nlp.rightMargin = dp(30);
+            band.addView(camNote, nlp);
 
-        band.addView(iconButton("×", 44), corner(Gravity.TOP | Gravity.START));
-        band.addView(switchButton(), corner(Gravity.TOP | Gravity.END));
+            band.addView(iconButton("×", 44), corner(Gravity.TOP | Gravity.START));
+            band.addView(switchButton(), corner(Gravity.TOP | Gravity.END));
 
-        int side = Math.round(w * SIDE_OF_WIDTH);
-        int shutterD = Math.round(w * SHUTTER_OF_WIDTH);
-        int centreY = Math.round(bandH * SHUTTER_AT_BAND);
+            int side = Math.round(w * SIDE_OF_WIDTH);
+            int shutterD = Math.round(w * SHUTTER_OF_WIDTH);
+            int centreY = Math.round(bandH * SHUTTER_AT_BAND);
 
-        FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(shutterD, shutterD);
-        slp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        slp.topMargin = centreY - shutterD / 2;
-        shutter = new View(act);
-        shutter.setBackground(circle(0xFFFFFFFF, 0xFF000000, dp(3)));
-        shutter.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                shoot();
-            }
-        });
-        band.addView(shutter, slp);
+            FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(shutterD, shutterD);
+            slp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            slp.topMargin = centreY - shutterD / 2;
+            shutter = new View(act);
+            shutter.setBackground(circle(0xFFFFFFFF, 0xFF000000, dp(3)));
+            shutter.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    shoot();
+                }
+            });
+            band.addView(shutter, slp);
 
-        FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams(side, side);
-        glp.gravity = Gravity.TOP | Gravity.START;
-        glp.topMargin = centreY - side / 2;
-        glp.leftMargin = Math.round(w * SIDE_AT_WIDTH) - side / 2;
-        band.addView(galleryButton(side), glp);
+            FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams(side, side);
+            glp.gravity = Gravity.TOP | Gravity.START;
+            glp.topMargin = centreY - side / 2;
+            glp.leftMargin = Math.round(w * SIDE_AT_WIDTH) - side / 2;
+            band.addView(galleryButton(side), glp);
 
-        FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(side, side);
-        rlp.gravity = Gravity.TOP | Gravity.END;
-        rlp.topMargin = centreY - side / 2;
-        rlp.rightMargin = Math.round(w * (1f - SIDE_AT_WIDTH)) - side / 2;
-        band.addView(flipButton(side), rlp);
+            FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(side, side);
+            rlp.gravity = Gravity.TOP | Gravity.END;
+            rlp.topMargin = centreY - side / 2;
+            rlp.rightMargin = Math.round(w * (1f - SIDE_AT_WIDTH)) - side / 2;
+            band.addView(flipButton(side), rlp);
+        }
+
 
         panel = new LinearLayout(act);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -383,7 +388,11 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         life.setCurrentState(Lifecycle.State.RESUMED);
         buildGrid();
         loadStrip();
-        startCameraFlow();
+        if (camOk) {
+            startCameraFlow();
+        } else {
+            startMediaFlow();
+        }
     }
 
     private void dragOn(View v) {
@@ -472,14 +481,18 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
                 float v = Math.min(1f, (System.currentTimeMillis() - t0) / 220f);
                 setPanelHeight(from + Math.round((target - from) * v));
                 float fade = 1f - Math.min(1f, v / 0.625f);
-                shutter.setAlpha(fade);
+                if (shutter != null) {
+                    shutter.setAlpha(fade);
+                }
                 if (grid != null) {
                     grid.setAlpha(fade);
                 }
                 if (v < 1f) {
                     ui.post(this);
                 } else {
-                    shutter.setAlpha(1f);
+                    if (shutter != null) {
+                        shutter.setAlpha(1f);
+                    }
                     if (grid != null) {
                         grid.setAlpha(1f);
                     }
@@ -512,6 +525,35 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
                 }
             }
         });
+    }
+
+    /** قبل أندرويد 10 مفيش PreviewView، فالشيت بيفتح بالشريط والمنتقي بس من غير شريط كاميرا. */
+    private void startMediaFlow() {
+        if (Build.VERSION.SDK_INT < 23) {
+            loadStrip();
+            return;
+        }
+        try {
+            if (!hasMedia()) {
+                act.requestPermissions(mediaPermissions(), REQ_CAM);
+            }
+        } catch (Throwable t) {
+            return;
+        }
+        ui.postDelayed(new Runnable() {
+            public void run() {
+                if (!finished) {
+                    loadStrip();
+                }
+            }
+        }, 700);
+    }
+
+    private String[] mediaPermissions() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            return new String[]{"android.permission.READ_MEDIA_IMAGES"};
+        }
+        return new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE};
     }
 
     private void startCameraFlow() {
@@ -828,6 +870,10 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         if (finished) {
             return;
         }
+        if (!camOk) {
+            setPanelHeight(fullH);
+            return;
+        }
         if (gridKind == 2) {
             setPanelHeight(band.getVisibility() == View.GONE ? Math.round(fullH * 0.72f) : collapsedH);
         } else {
@@ -980,6 +1026,10 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
 
     public LinearLayout stripView() {
         return strip;
+    }
+
+    public boolean cameraSupported() {
+        return camOk;
     }
 
     public FrameLayout gridView() {

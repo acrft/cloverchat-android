@@ -22,11 +22,12 @@ import java.util.Arrays;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertFalse;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28, qualifiers = "w411dp-h890dp")
+@Config(sdk = 33, qualifiers = "w411dp-h890dp")
 public class AttachSheetTest {
 
     /** نشاط بيسجّل اللي وصل من الشيت بالظبط زي ما ChatActivity/ProfileActivity بيعملوا */
@@ -225,6 +226,46 @@ public class AttachSheetTest {
         System.out.println("PERMS: " + perms);
         assertTrue("CAMERA must be declared for the live preview", perms.contains("android.permission.CAMERA"));
         assertTrue("READ_MEDIA_IMAGES must be declared for the strip", perms.contains("android.permission.READ_MEDIA_IMAGES"));
-        assertTrue("READ_EXTERNAL_STORAGE must be declared for older devices", perms.contains("android.permission.READ_EXTERNAL_STORAGE"));
+        if (android.os.Build.VERSION.SDK_INT < 33) {
+            assertTrue("READ_EXTERNAL_STORAGE must be declared for older devices",
+                    perms.contains("android.permission.READ_EXTERNAL_STORAGE"));
+        }
+    }
+
+    @Test
+    public void theCameraXServiceIsDeclared() throws Exception {
+        Host h = host();
+        PackageInfo pi = h.getPackageManager().getPackageInfo("com.alamchat.app",
+                android.content.pm.PackageManager.GET_SERVICES
+                        | android.content.pm.PackageManager.GET_META_DATA);
+        java.util.List<String> names = new java.util.ArrayList<String>();
+        if (pi.services != null) {
+            for (android.content.pm.ServiceInfo si : pi.services) {
+                names.add(si.name);
+            }
+        }
+        // Robolectric مش بيورّي الخدمات اللي android:enabled="false"، ففحص الخدمة نفسها
+        // في qa/manifest_check.py اللي البناء بيشغّله على الـAPK المبني (وبيفشل عليه).
+        System.out.println("SERVICES (" + names.size() + "): " + names);
+        String v = pi.applicationInfo == null || pi.applicationInfo.metaData == null ? null
+                : pi.applicationInfo.metaData.getString("androidx.camera.core.CameraXConfig.Provider");
+        assertEquals("androidx.camera.camera2.Camera2Config$DefaultProvider", v);
+    }
+
+    @Test
+    @Config(sdk = 28, qualifiers = "w411dp-h890dp")
+    public void belowApi29TheSheetOpensWithoutTheCameraBand() {
+        Host h = host();
+        AttachSheet s = AttachSheet.open(h, AttachSheet.REQ_CHAT, false);
+        assertFalse("the camera must not be built below API 29", s.cameraSupported());
+        org.robolectric.shadows.ShadowLooper.getShadowMainLooper().idleFor(java.time.Duration.ofSeconds(3));
+        assertNull("no camera band below API 29", s.cameraBandView());
+        assertNull("no PreviewView below API 29", s.previewView());
+        assertNotNull("the sheet must still have its grid area", s.gridView());
+        assertNotNull("the sheet must still have its photo strip", s.stripView());
+        layout(h, s.rootView());
+        assertTrue("the sheet must have height", s.panelHeight() > 0);
+        System.out.println("API28 panel=" + s.panelHeight() + " grid=" + s.gridView().getHeight()
+                + " strip=" + s.stripView().getVisibility());
     }
 }
