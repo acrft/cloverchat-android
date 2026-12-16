@@ -39,8 +39,7 @@ def main(apk):
     if 'com.alamchat.app.DebugSheetActivity' in tree:
         problems.append("a debug-only entry point leaked into the release manifest")
 
-    for name, want in (("android.permission.CAMERA", True),
-                       ("android.permission.READ_MEDIA_IMAGES", True),
+    for name, want in (("android.permission.READ_MEDIA_IMAGES", True),
                        ("android.permission.READ_EXTERNAL_STORAGE", True)):
         if want and name not in tree:
             problems.append("permission missing: " + name)

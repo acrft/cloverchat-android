@@ -69,61 +69,48 @@ public class AttachSheetTest {
     }
 
     @Test
-    public void theSheetIsTheCameraAndTheStripSitsAtTheBottom() {
+    public void theSheetIsARowWithTheRollAndTheCameraTile() {
         Host h = host();
         AttachSheet s = AttachSheet.open(h, AttachSheet.REQ_CHAT, false);
         assertNotNull("the sheet is not attached", s.rootView().getParent());
         layout(h, s.rootView());
 
         int H = h.getResources().getDisplayMetrics().heightPixels;
-        int W = h.getResources().getDisplayMetrics().widthPixels;
-
-        // الشيت شبه الشاشة كلها، والمعاينة بتملا اللي فوق اللوحة
-        assertEquals("the sheet does not leave a small gap at the top", H - dp(h, 12), s.sheetHeight());
-        assertTrue("the preview does not fill the sheet", s.bandHeight() > s.sheetHeight() * 0.7f);
-        assertEquals("the panel is not at the bottom of the sheet",
-                s.sheetHeight(), s.bandHeight() + s.panelHeight());
+        assertEquals("the sheet must be a short panel at the bottom", dp(h, 132), s.panelHeight());
+        assertEquals("the sheet height is wrong", H, s.sheetHeight());
+        assertNotNull("no photo strip", s.stripView());
+        assertNotNull("no camera tile", s.cameraTileView());
+        assertEquals("the camera tile must be visible on a modern device",
+                View.VISIBLE, s.cameraTileView().getVisibility());
+        assertEquals("the camera screen must start hidden", View.GONE, s.cameraBandView().getVisibility());
         assertEquals("the camera view is not CameraX's PreviewView",
                 "androidx.camera.view.PreviewView", s.previewView().getClass().getName());
-
-        // الكاميرا هي الخلفية: المعاينة بتملا الشريط اللي فوق اللوحة
-        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, s.previewView().getLayoutParams().width);
-
-        View shutter = s.shutterView();
-        assertEquals("the shutter is not 13% of the width", Math.round(W * 0.13f), shutter.getWidth());
-        assertTrue("the shutter is not inside the preview", shutter.getHeight() > 0);
-
-        assertNotNull("no photo strip", s.stripView());
-        assertEquals("the strip must be inside the sheet", ViewGroup.LayoutParams.MATCH_PARENT,
-                s.stripView().getLayoutParams().width);
-        System.out.println("SHEET sheet=" + s.sheetHeight() + " band=" + s.bandHeight()
-                + " panel=" + s.panelHeight() + " shutter=" + shutter.getWidth());
+        assertEquals("the shutter fill is not 62dp", dp(h, 62), s.shutterView().getLayoutParams().width);
+        System.out.println("SHEET panel=" + s.panelHeight() + " sheet=" + s.sheetHeight()
+                + " tile=" + s.cameraTileView().getWidth() + " shutter=" + s.shutterView().getWidth());
     }
 
     @Test
-    public void draggingTheStripOpensTheSystemPickerFullScreen() {
+    public void theCameraTileStartsTheSystemCameraWithOurFileProviderTarget() {
         Host h = host();
+        Intent cam = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+        android.content.pm.ResolveInfo ri = new android.content.pm.ResolveInfo();
+        ri.activityInfo = new android.content.pm.ActivityInfo();
+        ri.activityInfo.packageName = "com.android.camera";
+        ri.activityInfo.name = "com.android.camera.CaptureActivity";
+        Shadows.shadowOf(h.getPackageManager()).addResolveInfoForIntent(cam, ri);
+
         AttachSheet s = AttachSheet.open(h, AttachSheet.REQ_CHAT, false);
-        android.view.MotionEvent down = android.view.MotionEvent.obtain(0, 0,
-                android.view.MotionEvent.ACTION_DOWN, 10f, 10f, 0);
-        android.view.MotionEvent up = android.view.MotionEvent.obtain(0, 0,
-                android.view.MotionEvent.ACTION_UP, 10f, -200f, 0);
-        View panel = (View) s.stripView().getParent();
-        panel.dispatchTouchEvent(down);
-        panel.dispatchTouchEvent(up);
-        ShadowActivity.IntentForResult r = null;
-        for (int i = 0; i < 6; i++) {
-            ShadowActivity.IntentForResult next = Shadows.shadowOf(h).getNextStartedActivityForResult();
-            if (next == null) {
-                break;
-            }
-            if (next.requestCode == AttachSheet.REQ_CHAT) {
-                r = next;
-                break;
-            }
-        }
-        assertNotNull("dragging up started nothing", r);
-        System.out.println("DRAG picker: " + r.intent.getAction() + " " + r.intent.getType());
+        s.cameraTileView().performClick();
+        ShadowActivity.IntentForResult r = Shadows.shadowOf(h).getNextStartedActivityForResult();
+        assertNotNull("the camera app was not started", r);
+        assertEquals(android.provider.MediaStore.ACTION_IMAGE_CAPTURE, r.intent.getAction());
+        assertEquals(AttachSheet.REQ_CHAT, r.requestCode);
+        Uri out = (Uri) r.intent.getParcelableExtra(android.provider.MediaStore.EXTRA_OUTPUT);
+        assertNotNull("no FileProvider target for the full photo", out);
+        assertTrue("the capture target is not our FileProvider: " + out,
+                out.toString().startsWith("content://com.alamchat.app.fileprovider"));
+        System.out.println("CAPTURE intent=" + r.intent.getAction() + " out=" + out);
     }
 
     @Test
@@ -190,36 +177,32 @@ public class AttachSheetTest {
     }
 
     @Test
-    public void withoutACameraTheStripAndThePickerFillTheSheet() {
+    public void withoutACameraTheSheetIsStillTheRollAndThePicker() {
         Host h = host();
         AttachSheet s = AttachSheet.open(h, AttachSheet.REQ_CHAT, false);
         org.robolectric.shadows.ShadowLooper.getShadowMainLooper().idleFor(java.time.Duration.ofSeconds(6));
         layout(h, s.rootView());
-        // مفيش كاميرا في بيئة الاختبار: مفيش شريط ميت، واللوحة بتملا الشيت
-        assertEquals(View.GONE, s.cameraBandView().getVisibility());
-        assertEquals("the panel does not fill the sheet", s.sheetHeight(), s.panelHeight());
-        assertEquals("the gallery tile must be there", View.VISIBLE, s.gridView().getVisibility());
+        assertEquals("the camera screen must close when the camera fails",
+                View.GONE, s.cameraBandView().getVisibility());
+        assertEquals("the sheet must keep its row", dp(h, 132), s.panelHeight());
         assertNotNull("no photo strip", s.stripView());
-        assertTrue("the sheet has no height", s.panelHeight() > 0);
-        System.out.println("NO-CAMERA panel=" + s.panelHeight() + " sheet=" + s.sheetHeight()
-                + " band=" + s.cameraBandView().getVisibility());
+        System.out.println("NO-CAMERA panel=" + s.panelHeight() + " band=" + s.cameraBandView().getVisibility());
     }
 
     @Test
     @Config(sdk = 28, qualifiers = "w411dp-h890dp")
-    public void belowApi29TheSheetOpensWithoutTheCameraBand() {
+    public void belowApi29TheSheetOpensWithoutACameraAtAll() {
         Host h = host();
         AttachSheet s = AttachSheet.open(h, AttachSheet.REQ_CHAT, false);
         assertFalse("the camera must not be built below API 29", s.cameraSupported());
-        org.robolectric.shadows.ShadowLooper.getShadowMainLooper().idleFor(java.time.Duration.ofSeconds(3));
-        assertNull("no camera band below API 29", s.cameraBandView());
+        assertNull("no camera screen below API 29", s.cameraBandView());
         assertNull("no PreviewView below API 29", s.previewView());
-        assertEquals("the preview must not take any height", 0, s.bandHeight());
+        assertEquals("the camera tile must be removed, not shown dead",
+                View.GONE, s.cameraTileView().getVisibility());
         layout(h, s.rootView());
-        assertEquals("the strip and the picker must fill the sheet", s.sheetHeight(), s.panelHeight());
-        assertEquals(View.VISIBLE, s.gridView().getVisibility());
+        assertEquals(dp(h, 132), s.panelHeight());
         assertNotNull("no photo strip", s.stripView());
-        System.out.println("API28 panel=" + s.panelHeight() + " sheet=" + s.sheetHeight());
+        System.out.println("API28 panel=" + s.panelHeight() + " tile=" + s.cameraTileView().getVisibility());
     }
 
     @Test
@@ -230,7 +213,7 @@ public class AttachSheetTest {
         java.util.List<String> perms = pi.requestedPermissions == null
                 ? new java.util.ArrayList<String>() : Arrays.asList(pi.requestedPermissions);
         System.out.println("PERMS: " + perms);
-        assertTrue("CAMERA must be declared for the live preview", perms.contains("android.permission.CAMERA"));
+        assertFalse("CAMERA must not be declared: the capture uses the system camera app", perms.contains("android.permission.CAMERA"));
         assertTrue("READ_MEDIA_IMAGES must be declared for the strip", perms.contains("android.permission.READ_MEDIA_IMAGES"));
     }
 }

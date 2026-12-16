@@ -83,8 +83,14 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
 
     private FrameLayout root;
     private FrameLayout sheet;
-    private int sheetTop;
     private int sheetH;
+    private int panelHpx;
+    private FrameLayout camTile;
+    private LinearLayout camStrip;
+    private View flashButton;
+    private boolean torch;
+    private static volatile Uri pendingCapture;
+    private static volatile boolean delivering;
     private FrameLayout band;
     private boolean camOk;
     private LinearLayout panel;
@@ -177,10 +183,9 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         int h = act.getResources().getDisplayMetrics().heightPixels;
         camOk = Build.VERSION.SDK_INT >= 29;
         fullH = h;
-        sheetTop = dp(12);
-        sheetH = h - sheetTop;
-        collapsedH = sheetH;
-        bandH = sheetH - panelBaseH();
+        sheetH = h;
+        panelHpx = dp(24 + 100 + 8);
+        bandH = h;
 
         root = new FrameLayout(act);
         root.setBackgroundColor(0x99000000);
@@ -194,14 +199,62 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         sbg.setCornerRadii(new float[]{sr, sr, sr, sr, 0f, 0f, 0f, 0f});
         sheet.setBackground(sbg);
         root.addView(sheet, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, sheetH, Gravity.BOTTOM));
+                ViewGroup.LayoutParams.MATCH_PARENT, panelHpx, Gravity.BOTTOM));
+
+        panel = new LinearLayout(act);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setClickable(true);
+        sheet.addView(panel, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, panelHpx, Gravity.BOTTOM));
+        panel.addView(makeHandle());
+
+        /* صف واحد: الroll بيملا، وتايل الكاميرا في أوله — نفس ترتيب جوجل ماسدجز */
+        FrameLayout row = new FrameLayout(act);
+        row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        LinearLayout.LayoutParams rowlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(100));
+        rowlp.setMargins(dp(4), 0, dp(4), dp(8));
+        panel.addView(row, rowlp);
+
+        strip = new LinearLayout(act);
+        strip.setOrientation(LinearLayout.HORIZONTAL);
+        strip.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+        strip.setClipToPadding(false);
+        strip.setVisibility(View.GONE);
+        row.addView(strip, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        /* تايل الكاميرا: 4dp حواف، 4dp حشو، 4:3، radius 4dp */
+        camTile = new FrameLayout(act);
+        GradientDrawable tbg = new GradientDrawable();
+        tbg.setColor(0xFF1B2A2F);
+        tbg.setCornerRadius(dp(4));
+        tbg.setStroke(dp(1), 0x66FFFFFF);
+        camTile.setBackground(tbg);
+        camTile.setPadding(dp(4), dp(4), dp(4), dp(4));
+        int tileW = Math.round(dp(100) * 3f / 4f);
+        FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(tileW, dp(100), Gravity.START | Gravity.CENTER_VERTICAL);
+        tlp.leftMargin = dp(4);
+        row.addView(camTile, tlp);
+        View camIcon = new GridGlyph(act);
+        camTile.addView(camIcon, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        camTile.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                showCamera();
+            }
+        });
+        if (!camOk || !hasCameraApp()) {
+            camTile.setVisibility(View.GONE);
+        }
 
         if (camOk) {
-            /* الكاميرا هي الشيت نفسه: المعاينة من أول الشيت لآخر الشريط */
+            /* شاشة الكاميرا الكاملة، زي camera_fragment.xml بالأرقام */
             band = new FrameLayout(act);
             band.setBackgroundColor(0xFF000000);
-            sheet.addView(band, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, bandH, Gravity.TOP));
+            band.setVisibility(View.GONE);
+            root.addView(band, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
             previewView = new PreviewView(act);
             previewView.setScaleType(PreviewView.ScaleType.FILL_CENTER);
@@ -209,87 +262,114 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
             band.addView(previewView, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
+            band.addView(scrim(true), new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(112), Gravity.TOP));
+            band.addView(scrim(false), new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(200), Gravity.BOTTOM));
+
             camNote = new TextView(act);
             camNote.setTextSize(13f);
             camNote.setTypeface(Faces.face(act, false));
             camNote.setTextColor(0xFFFFD9D9);
             camNote.setGravity(Gravity.CENTER);
             camNote.setVisibility(View.GONE);
-            FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
-            nlp.leftMargin = dp(30);
-            nlp.rightMargin = dp(30);
-            band.addView(camNote, nlp);
+            band.addView(camNote, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
 
-            /* قفل فوق المعاينة على اليمين */
-            band.addView(iconButton("×", 44), corner(Gravity.TOP | Gravity.END));
+            View camClose = iconButton("×", 48);
+            camClose.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    closeCamera();
+                }
+            });
+            band.addView(camClose, corner4(Gravity.TOP | Gravity.START));
+            flashButton = iconButton("⚡", 48);
+            flashButton.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    toggleFlash();
+                }
+            });
+            band.addView(flashButton, corner4(Gravity.TOP | Gravity.END));
 
-            /* فوق زرار التصوير: شيب "صورة" — مفيش شيب فيديو لأن التطبيق مش بيرسل فيديو */
-            LinearLayout chips = new LinearLayout(act);
-            chips.setOrientation(LinearLayout.HORIZONTAL);
-            chips.setGravity(Gravity.CENTER);
-            chips.addView(chip("صورة", true));
-            FrameLayout.LayoutParams chlp = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, dp(36), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-            chlp.bottomMargin = dp(30);
-            band.addView(chips, chlp);
+            /* شريط الأوضاع: 56dp وعلى 127dp من تحت، وشيب واحد بس لأن مفيش فيديو */
+            LinearLayout modes = new LinearLayout(act);
+            modes.setGravity(Gravity.CENTER);
+            modes.addView(chip("صورة", true));
+            FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(56), Gravity.BOTTOM);
+            mlp.bottomMargin = dp(127);
+            band.addView(modes, mlp);
 
-            /* صف الكاميرا: صورة المعرض على الشمال، التصوير في النص، وتبديل الكاميرا على اليمين */
-            FrameLayout controls = new FrameLayout(act);
-            controls.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-            FrameLayout.LayoutParams ctlp = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(84), Gravity.BOTTOM);
-            ctlp.bottomMargin = dp(78);
-            band.addView(controls, ctlp);
+            /* صف الشاتر: فليب 48dp متسلسل على شمال حلقة 72dp، والصف على 26dp من تحت */
+            LinearLayout shotRow = new LinearLayout(act);
+            shotRow.setOrientation(LinearLayout.HORIZONTAL);
+            shotRow.setGravity(Gravity.CENTER_VERTICAL | Gravity.CENTER_HORIZONTAL);
+            shotRow.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            FrameLayout.LayoutParams shlp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(72), Gravity.BOTTOM);
+            shlp.bottomMargin = dp(26);
+            band.addView(shotRow, shlp);
 
-            int shutterD = Math.round(w * SHUTTER_OF_WIDTH);
-            int side = Math.round(w * SIDE_OF_WIDTH);
+            FrameLayout ring = new FrameLayout(act);
+            GradientDrawable rbg = new GradientDrawable();
+            rbg.setShape(GradientDrawable.OVAL);
+            rbg.setColor(0x00000000);
+            rbg.setStroke(dp(3), 0xFFFFFFFF);
+            ring.setBackground(rbg);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(dp(72), dp(72));
+            shotRow.addView(ring, rlp);
+
             shutter = new View(act);
-            shutter.setBackground(circle(0xFFFFFFFF, 0xFF000000, dp(3)));
+            GradientDrawable fill = new GradientDrawable();
+            fill.setShape(GradientDrawable.OVAL);
+            fill.setColor(0xFFCFD7DB);
+            shutter.setBackground(fill);
+            FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(dp(62), dp(62), Gravity.CENTER);
+            ring.addView(shutter, flp);
             shutter.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     shoot();
                 }
             });
-            FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(shutterD, shutterD, Gravity.CENTER);
-            controls.addView(shutter, slp);
+            ring.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    shoot();
+                }
+            });
 
-            FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams(side, side, Gravity.START | Gravity.CENTER_VERTICAL);
-            glp.leftMargin = dp(24);
-            controls.addView(galleryButton(side), glp);
+            LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(dp(48), dp(48));
+            fl.rightMargin = 0;
+            View flip = flipButton(48);
+            shotRow.addView(flip, fl);
 
-            FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(side, side, Gravity.END | Gravity.CENTER_VERTICAL);
-            rlp.rightMargin = dp(24);
-            controls.addView(flipButton(side), rlp);
+            /* شريط الصور تحت الشاتر جوه شاشة الكاميرا */
+            camStrip = new LinearLayout(act);
+            camStrip.setOrientation(LinearLayout.HORIZONTAL);
+            camStrip.setGravity(Gravity.CENTER_VERTICAL);
+            FrameLayout.LayoutParams cslp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(88), Gravity.BOTTOM);
+            cslp.bottomMargin = dp(8);
+            band.addView(camStrip, cslp);
         }
-
-        /* لوحة الشريط تحت المعاينة، جوه نفس الشيت */
-        panel = new LinearLayout(act);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackgroundColor(0xFF101A1D);
-        panel.setClickable(true);
-        sheet.addView(panel, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, panelBaseH(), Gravity.BOTTOM));
-
-        panel.addView(makeHandle());
-
-        strip = new LinearLayout(act);
-        strip.setOrientation(LinearLayout.HORIZONTAL);
-        strip.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams stlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(72));
-        stlp.setMargins(dp(12), 0, dp(12), dp(8));
-        strip.setVisibility(View.GONE);
-        panel.addView(strip, stlp);
-
-        grid = new FrameLayout(act);
-        LinearLayout.LayoutParams gl2 = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        gl2.setMargins(dp(12), 0, dp(12), dp(10));
-        panel.addView(grid, gl2);
-        grid.setVisibility(View.GONE);
-
+        if (camStrip != null) {
+            dragOn(camStrip);
+        }
         dragOn(panel);
+
+        /* شبكة قديمة: بتفضل موجودة عشان مسار "مفيش منتقي مدمج" يشتغل، ومخفية دايماً */
+        grid = new FrameLayout(act);
+        grid.setVisibility(View.GONE);
+        panel.addView(grid, new LinearLayout.LayoutParams(0, 0));
+    }
+
+    /** تدرّج الشاشة العلوي والسفلي زي scrim_top / scrim_bottom */
+    private View scrim(boolean top) {
+        View v = new View(act);
+        GradientDrawable g = new GradientDrawable(
+                top ? GradientDrawable.Orientation.TOP_BOTTOM : GradientDrawable.Orientation.BOTTOM_TOP,
+                new int[]{0xB3000000, 0x00000000});
+        v.setBackground(g);
+        return v;
     }
 
     /** صف "صورة" فوق زرار التصوير. الشيب المختار أبيض، وغيره غامق. */
@@ -303,6 +383,128 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         v.setBackground(round(on ? 0xFFFFFFFF : 0x66000000, dp(18)));
         v.setPadding(dp(18), dp(7), dp(18), dp(7));
         return v;
+    }
+
+    private FrameLayout.LayoutParams corner4(int gravity) {
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(48), dp(48), gravity);
+        lp.topMargin = dp(4);
+        if ((gravity & Gravity.START) != 0) {
+            lp.leftMargin = dp(4);
+        } else {
+            lp.rightMargin = dp(4);
+        }
+        return lp;
+    }
+
+    /** كاميرا التلفون نفسها: intent للنظام بمكان حفظ من عندنا، والصورة بترجع بنفس مسار المعرض. */
+    private void showCamera() {
+        try {
+            if (!hasCameraApp()) {
+                return;
+            }
+            File dir = act.getCacheDir();
+            File f = new File(dir, "capture_" + System.currentTimeMillis() + ".jpg");
+            Uri out = androidx.core.content.FileProvider.getUriForFile(act, AUTHORITY, f);
+            Intent i = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+            i.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, out);
+            i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            pendingCapture = out;
+            watchCapture(act);
+            dismiss();
+            act.startActivityForResult(i, req);
+        } catch (Throwable t) {
+            pendingCapture = null;
+        }
+    }
+
+    /** هل في تطبيق كاميرا على الجهاز؟ لو مفيش، التايل بيتشال بدل ما يبقى زر ميت. */
+    static boolean hasCameraApp() {
+        try {
+            Intent i = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+            return i.resolveActivity(act().getPackageManager()) != null;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static AttachSheet liveRef;
+
+    private static android.app.Activity act() {
+        return liveRef == null ? null : liveRef.act;
+    }
+
+    /** أول ما التطبيق يرجع للمقدمة بعد الكاميرا: الصورة تتسلّم زي ما المعرض بيسلّم. */
+    private void watchCapture(final Activity a) {
+        try {
+            a.getApplication().registerActivityLifecycleCallbacks(new android.app.Application.ActivityLifecycleCallbacks() {
+                public void onActivityCreated(Activity x, android.os.Bundle b) { }
+                public void onActivityStarted(Activity x) { }
+                public void onActivityResumed(Activity x) {
+                    if (x != a || pendingCapture == null || delivering) {
+                        return;
+                    }
+                    final Uri u = pendingCapture;
+                    delivering = true;
+                    a.getApplication().unregisterActivityLifecycleCallbacks(this);
+                    a.getWindow().getDecorView().postDelayed(new Runnable() {
+                        public void run() {
+                            delivering = false;
+                            pendingCapture = null;
+                            try {
+                                java.io.File f = new java.io.File(u.getPath());
+                                if (f.exists() && f.length() > 0L) {
+                                    deliverTo(a, u);
+                                }
+                            } catch (Throwable t) {
+                            }
+                        }
+                    }, 250);
+                }
+                public void onActivityPaused(Activity x) { }
+                public void onActivityStopped(Activity x) { }
+                public void onActivitySaveInstanceState(Activity x, android.os.Bundle b) { }
+                public void onActivityDestroyed(Activity x) { }
+            });
+        } catch (Throwable t) {
+        }
+    }
+
+    /** نفس تسليم deliver لكن من غير الشيت (الشيت اتقفل قبل الكاميرا). */
+    private static void deliverTo(Activity a, Uri uri) {
+        try {
+            Intent data = new Intent();
+            data.setData(uri);
+            Method m = resultMethod(a.getClass());
+            if (m != null) {
+                m.setAccessible(true);
+                m.invoke(a, Integer.valueOf(REQ_CHAT), Integer.valueOf(Activity.RESULT_OK), data);
+            }
+        } catch (Throwable t) {
+        }
+    }
+
+    private void closeCamera() {
+        band.setVisibility(View.GONE);
+        cameraUp = false;
+        try {
+            if (provider != null) {
+                provider.unbindAll();
+            }
+        } catch (Throwable t) {
+        }
+    }
+
+    private void toggleFlash() {
+        try {
+            if (provider == null) {
+                return;
+            }
+            androidx.camera.core.Camera cam = provider.bindToLifecycle(
+                    AttachSheet.this, selector(), preview, capture);
+            torch = !torch;
+            cam.getCameraControl().enableTorch(torch);
+        } catch (Throwable t) {
+        }
     }
 
     private FrameLayout.LayoutParams corner(int gravity) {
@@ -408,14 +610,11 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         content.addView(root, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         live = this;
+        liveRef = this;
         life.setCurrentState(Lifecycle.State.RESUMED);
         buildGrid();
         loadStrip();
-        if (camOk) {
-            startCameraFlow();
-        } else {
-            startMediaFlow();
-        }
+        startMediaFlow();
     }
 
     /** السحب لفوق على لوحة الشريط بيفتح منتقي النظام على الشاشة كلها، زي الفيديو. */
@@ -701,15 +900,11 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     /** الكاميرا مش شغالة: نخفي الشريط خالص بدل ما نعرض شاشة ميتة. */
     private void camFail(String why) {
         cameraUp = false;
-        if (finished || band == null || band.getVisibility() == View.GONE) {
+        if (finished) {
             return;
         }
-        /* مفيش كاميرا: المعاينة بتختفي، والشريط والمعرض بيملوا الشيت، ومفيش نص خطأ */
-        band.setVisibility(View.GONE);
-        if (camNote != null) {
-            camNote.setVisibility(View.GONE);
-        }
-        relayout();
+        /* مفيش كاميرا: بنرجع للشيت بالroll والمنتقي، ومفيش شاشة سودة ولا نص خطأ */
+        closeCamera();
     }
 
     private int compactH() {
@@ -761,9 +956,9 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
 
     private String[] wantedPermissions() {
         if (Build.VERSION.SDK_INT >= 33) {
-            return new String[]{android.Manifest.permission.CAMERA, "android.permission.READ_MEDIA_IMAGES"};
+            return new String[]{"android.permission.READ_MEDIA_IMAGES"};
         }
-        return new String[]{android.Manifest.permission.CAMERA, android.Manifest.permission.READ_EXTERNAL_STORAGE};
+        return new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE};
     }
 
     private boolean hasMedia() {
@@ -819,6 +1014,25 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
             thumb(u, iv, dp(64));
         }
         strip.setVisibility(strip.getChildCount() > 0 ? View.VISIBLE : View.GONE);
+        if (camStrip != null) {
+            camStrip.removeAllViews();
+            for (int i = 0; i < recent.size(); i++) {
+                final Uri u = recent.get(i);
+                ImageView iv = new ImageView(act);
+                iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                iv.setBackground(outline(false));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(72), dp(72));
+                lp.setMarginEnd(dp(8));
+                iv.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        picked = u;
+                        deliver(u);
+                    }
+                });
+                camStrip.addView(iv, lp);
+                thumb(u, iv, dp(72));
+            }
+        }
         relayout();
     }
 
@@ -873,37 +1087,24 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     }
 
     private int panelH() {
-        if (!camOk || bandHidden()) {
-            return sheetH;
-        }
-        int h = panelBaseH();
-        if (strip != null && strip.getVisibility() == View.VISIBLE && strip.getChildCount() > 0) {
-            h += dp(72 + 8);
-        }
-        return h;
+        return panelHpx;
     }
 
     private boolean bandHidden() {
         return band == null || band.getVisibility() == View.GONE;
     }
 
-    /** الشيت مقاس واحد: المعاينة فوق واللوحة تحت. مفيش توسيع بالنسب، السحب بيفتح المنتقي. */
+    /** الشيت مقاس واحد: صف الroll وتايل الكاميرا. شاشة الكاميرا بتغطي الشاشة كلها لما تتفتح. */
     private void relayout() {
         if (finished) {
             return;
         }
-        int ph = panelH();
-        bandH = sheetH - ph;
-        if (band != null) {
-            ViewGroup.LayoutParams blp = band.getLayoutParams();
-            if (blp.height != bandH) {
-                blp.height = bandH;
-                band.setLayoutParams(blp);
-            }
+        setPanelHeight(panelHpx);
+        if (camTile != null) {
+            camTile.setVisibility(camOk ? View.VISIBLE : View.GONE);
         }
-        setPanelHeight(ph);
         if (grid != null) {
-            grid.setVisibility(camOk && !bandHidden() ? View.GONE : View.VISIBLE);
+            grid.setVisibility(View.GONE);
         }
     }
 
@@ -1056,6 +1257,14 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
 
     public boolean cameraSupported() {
         return camOk;
+    }
+
+    public View cameraTileView() {
+        return camTile;
+    }
+
+    public LinearLayout camStripView() {
+        return camStrip;
     }
 
     public FrameLayout gridView() {
