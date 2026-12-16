@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="compat_button_inset_horizontal_material">4.0dip</dimen>
+    <dimen name="compat_button_inset_vertical_material">6.0dip</dimen>
+    <dimen name="compat_button_padding_horizontal_material">8.0dip</dimen>
+    <dimen name="compat_button_padding_vertical_material">4.0dip</dimen>
+    <dimen name="compat_control_corner_material">2.0dip</dimen>
+    <dimen name="compat_notification_large_icon_max_height">320.0dip</dimen>
+    <dimen name="compat_notification_large_icon_max_width">320.0dip</dimen>
+    <dimen name="notification_action_icon_size">32.0dip</dimen>
+    <dimen name="notification_action_text_size">13.0sp</dimen>
+    <dimen name="notification_big_circle_margin">12.0dip</dimen>
+    <dimen name="notification_content_margin_start">0.0dip</dimen>
+    <dimen name="notification_large_icon_height">64.0dip</dimen>
+    <dimen name="notification_large_icon_width">64.0dip</dimen>
+    <dimen name="notification_main_column_padding_top">0.0dip</dimen>
+    <dimen name="notification_media_narrow_margin">12.0dip</dimen>
+    <dimen name="notification_right_icon_size">16.0dip</dimen>
+    <dimen name="notification_right_side_padding_top">4.0dip</dimen>
+    <dimen name="notification_small_icon_background_padding">3.0dip</dimen>
+    <dimen name="notification_small_icon_size_as_large">24.0dip</dimen>
+    <dimen name="notification_subtext_size">13.0sp</dimen>
+    <dimen name="notification_top_pad">10.0dip</dimen>
+    <dimen name="notification_top_pad_large_text">5.0dip</dimen>
+    <dimen name="nav_label">9.5dip</dimen>
+    <!-- شاشة الملف الشخصي: القيم الافتراضية بتوصل في شاشة قصيرة (649dip) من غير تمرير -->
+    <dimen name="profile_pad_top">14.0dip</dimen>
+    <dimen name="profile_pad_bottom">18.0dip</dimen>
+    <dimen name="profile_avatar">164.0dip</dimen>
+    <dimen name="profile_avatar_inner">150.0dip</dimen>
+    <dimen name="profile_avatar_badge">44.0dip</dimen>
+    <dimen name="profile_avatar_mt">15.0dip</dimen>
+    <dimen name="profile_avatar_mb">30.0dip</dimen>
+    <dimen name="profile_label_mt">16.0dip</dimen>
+    <dimen name="profile_label_mb">8.0dip</dimen>
+    <dimen name="profile_bio">138.0dip</dimen>
+</resources>
