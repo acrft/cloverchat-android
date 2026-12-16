@@ -24,14 +24,14 @@
     <dimen name="notification_top_pad_large_text">5.0dip</dimen>
     <dimen name="nav_label">9.5dip</dimen>
     <!-- شاشة الملف الشخصي: القيم الافتراضية بتوصل في شاشة قصيرة (649dip) من غير تمرير -->
-    <dimen name="profile_pad_top">14.0dip</dimen>
+    <dimen name="profile_pad_top">10.0dip</dimen>
     <dimen name="profile_pad_bottom">18.0dip</dimen>
-    <dimen name="profile_avatar">164.0dip</dimen>
-    <dimen name="profile_avatar_inner">150.0dip</dimen>
-    <dimen name="profile_avatar_badge">44.0dip</dimen>
-    <dimen name="profile_avatar_mt">15.0dip</dimen>
-    <dimen name="profile_avatar_mb">30.0dip</dimen>
-    <dimen name="profile_label_mt">16.0dip</dimen>
-    <dimen name="profile_label_mb">8.0dip</dimen>
-    <dimen name="profile_bio">138.0dip</dimen>
+    <dimen name="profile_avatar">118.0dip</dimen>
+    <dimen name="profile_avatar_inner">104.0dip</dimen>
+    <dimen name="profile_avatar_badge">36.0dip</dimen>
+    <dimen name="profile_avatar_mt">9.0dip</dimen>
+    <dimen name="profile_avatar_mb">23.0dip</dimen>
+    <dimen name="profile_label_mt">13.0dip</dimen>
+    <dimen name="profile_label_mb">6.0dip</dimen>
+    <dimen name="profile_bio">120.0dip</dimen>
 </resources>
