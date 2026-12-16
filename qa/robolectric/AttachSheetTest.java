@@ -85,6 +85,18 @@ public class AttachSheetTest {
         assertTrue("the camera zone has no height", s.cameraZoneView().getHeight() > dp(h, 100));
         assertNotNull("no shutter in the camera zone", s.shutterView());
         assertTrue("the grid zone has no height", s.gridView().getHeight() > 0);
+
+        // المعاينة بتاخد كل مساحة الكاميرا، والزرار ملزوق في آخرها مش في نصها
+        View preview = s.cameraZoneView() instanceof ViewGroup ? ((ViewGroup) s.cameraZoneView()).getChildAt(0) : null;
+        assertNotNull("no preview view in the camera zone", preview);
+        assertEquals("the preview does not fill the camera area",
+                s.cameraZoneView().getHeight(), preview.getHeight());
+        View shutter = s.shutterView();
+        int gap = s.cameraZoneView().getHeight() - (shutter.getTop() + shutter.getHeight());
+        assertTrue("the shutter is not pinned to the bottom of the preview, gap=" + gap,
+                gap >= 0 && gap <= dp(h, 16));
+        System.out.println("CAMERA zone=" + s.cameraZoneView().getHeight()
+                + " preview=" + preview.getHeight() + " shutterBottomGap=" + gap);
         assertEquals("this device has no embedded picker service, so the tile must be there",
                 1, s.gridKind());
         assertEquals("collapsed height is not 62% of the screen",

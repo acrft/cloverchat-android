@@ -386,6 +386,12 @@ public final class AttachSheet implements GridSink {
         nlp.rightMargin = dp(18);
         camZone.addView(camNote, nlp);
 
+        View fade = new View(act);
+        fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
+                new int[]{0x99000000, 0x00000000}));
+        camZone.addView(fade, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(112), Gravity.BOTTOM));
+
         shutter = new View(act);
         GradientDrawable ring = new GradientDrawable();
         ring.setShape(GradientDrawable.OVAL);
@@ -393,7 +399,7 @@ public final class AttachSheet implements GridSink {
         ring.setStroke(dp(3), 0xFFFFFFFF);
         shutter.setBackground(ring);
         FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(dp(62), dp(62), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        slp.bottomMargin = dp(12);
+        slp.bottomMargin = dp(10);
         shutter.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 shoot();
