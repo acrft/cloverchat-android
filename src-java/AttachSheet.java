@@ -5,30 +5,18 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.SurfaceTexture;
 import android.graphics.drawable.GradientDrawable;
-import android.text.SpannableStringBuilder;
-import android.text.Spanned;
-import android.text.style.ForegroundColorSpan;
-import android.hardware.camera2.CameraCaptureSession;
-import android.hardware.camera2.CameraCharacteristics;
-import android.hardware.camera2.CameraDevice;
-import android.hardware.camera2.CameraManager;
-import android.hardware.camera2.CaptureRequest;
-import android.media.Image;
-import android.media.ImageReader;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
-import android.os.HandlerThread;
 import android.os.Looper;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.Gravity;
 import android.view.MotionEvent;
-import android.view.Surface;
-import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
@@ -36,27 +24,44 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.camera.core.CameraSelector;
+import androidx.camera.core.ImageCapture;
+import androidx.camera.core.ImageCaptureException;
+import androidx.camera.core.Preview;
+import androidx.camera.lifecycle.ProcessCameraProvider;
+import androidx.camera.view.PreviewView;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LifecycleOwner;
+import androidx.lifecycle.LifecycleRegistry;
+
+import com.google.common.util.concurrent.ListenableFuture;
+
 import java.io.File;
-import java.io.FileOutputStream;
 import java.lang.reflect.Method;
-import java.nio.ByteBuffer;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.concurrent.Executor;
 
 /**
- * شيت المرفقات: كاميرا حية فوق، وتحتها شبكة صور المتجر (photo picker) من غير أي صلاحية للمعرض.
- * نفس الشيت بيتفتح من المحادثة (نتيجة برقم 1001) ومن صورة البروفايل (3001)،
- * واللي بيعمل بالصورة هو اللي بيستقبلها في onActivityResult زي ما هو، مافيش مسار تاني.
+ * شيت المرفقات، منسوخ من Google Messages (يونيو 2025): فيو فايندر كامل الشاشة
+ * بكاميرا CameraX، وتحته شيت المعرض المفتوح على آخر الصور ٣ في الصف، والسحب لفوق بيكبّره.
+ * الشبكة هي معرض النظام المدمج، ومافيش أي intent بيفتح كاميرا النظام.
  */
-public final class AttachSheet implements GridSink {
+public final class AttachSheet implements GridSink, LifecycleOwner {
 
-    /** أكواد الطلب اللي المضيفين مستنيينها: ChatActivity 0x3e9 و ProfileActivity 0xbb9 */
     public static final int REQ_CHAT = 1001;
     public static final int REQ_AVATAR = 3001;
 
+    /* المقاسات من المرجع: 1080x2424، Google Messages (يونيو 2025) */
+    public static final float CAMERA_BAND = 0.724f;   /* 1755 / 2424 */
+    public static final float SHUTTER_OF_WIDTH = 0.194f; /* 210 / 1080 */
+    public static final float SHUTTER_AT_BAND = 0.843f;  /* 1480 / 1755 */
+    public static final float SIDE_OF_WIDTH = 0.125f;    /* 135 / 1080 */
+    public static final float SIDE_AT_WIDTH = 0.206f;    /* 222 / 1080 */
+    public static final int GRID_COLUMNS = 3;
+    public static final int GRID_GAP_DP = 4;
+    public static final int GRID_RADIUS_DP = 2;
+
     private static final int REQ_CAM = 0x7a11;
     private static final String AUTHORITY = "com.alamchat.app.fileprovider";
-    private static final String PICK_IMAGES = "android.provider.action.PICK_IMAGES";
     private static final String EMBED_SERVICE = "com.android.photopicker.core.embedded.EmbeddedService.BIND";
 
     private static AttachSheet live;
@@ -64,35 +69,37 @@ public final class AttachSheet implements GridSink {
     private final Activity act;
     private final int req;
     private final boolean avatar;
+    private final LifecycleRegistry life;
 
-    private FrameLayout scrim;
+    private FrameLayout root;
+    private FrameLayout band;
     private LinearLayout panel;
-    private FrameLayout camZone;
-    private FrameLayout grid;
+    private PreviewView previewView;
     private TextView title;
+    private FrameLayout grid;
     private View shutter;
     private TextView camNote;
 
+    private int bandH;
     private int collapsedH;
-    private int expandedH;
+    private int fullH;
     private boolean expanded;
-    private boolean dragging;
 
-    /** 1 = شبكة المعرض العادية، 2 = شبكة المتجر المدمجة */
     private int gridKind;
     private boolean embeddedReady;
     private boolean finished;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
+    private final Executor main = new Executor() {
+        public void execute(Runnable r) {
+            ui.post(r);
+        }
+    };
 
-    private HandlerThread camThread;
-    private Handler camHandler;
-    private CameraDevice device;
-    private CameraCaptureSession session;
-    private ImageReader still;
-    private Surface previewSurface;
-    private String camId;
-    private int sensorOrientation = 90;
+    private ProcessCameraProvider provider;
+    private Preview preview;
+    private ImageCapture capture;
+    private boolean front;
     private boolean cameraUp;
     private int permTries;
 
@@ -100,10 +107,10 @@ public final class AttachSheet implements GridSink {
         act = a;
         req = request;
         avatar = avatarMode;
+        front = avatarMode;
+        life = new LifecycleRegistry(this);
         build();
     }
-
-    // ------------------------------------------------------------------ entry
 
     public static AttachSheet open(Activity a, int request, boolean avatarMode) {
         AttachSheet s = new AttachSheet(a, request, avatarMode);
@@ -123,7 +130,9 @@ public final class AttachSheet implements GridSink {
         return live;
     }
 
-    // ------------------------------------------------------------------ build
+    public Lifecycle getLifecycle() {
+        return life;
+    }
 
     private int dp(float v) {
         return Math.round(v * act.getResources().getDisplayMetrics().density);
@@ -136,93 +145,184 @@ public final class AttachSheet implements GridSink {
         return g;
     }
 
-    private void build() {
-        int screenH = act.getResources().getDisplayMetrics().heightPixels;
-        collapsedH = Math.round(screenH * 0.62f);
-        expandedH = screenH - dp(24);
-        if (expandedH < collapsedH) {
-            expandedH = collapsedH;
+    private static GradientDrawable circle(int fill, int stroke, int strokeW) {
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(fill);
+        if (strokeW > 0) {
+            g.setStroke(strokeW, stroke);
         }
+        return g;
+    }
 
-        scrim = new FrameLayout(act);
-        scrim.setBackgroundColor(0xB3000000);
-        scrim.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        scrim.setOnClickListener(new View.OnClickListener() {
+    private void build() {
+        int w = act.getResources().getDisplayMetrics().widthPixels;
+        int h = act.getResources().getDisplayMetrics().heightPixels;
+        bandH = Math.round(h * CAMERA_BAND);
+        fullH = h;
+        collapsedH = h - bandH;
+
+        root = new FrameLayout(act);
+        root.setBackgroundColor(0xFF000000);
+        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.setClickable(true);
+
+        band = new FrameLayout(act);
+        root.addView(band, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, bandH, Gravity.TOP));
+
+        previewView = new PreviewView(act);
+        previewView.setScaleType(PreviewView.ScaleType.FILL_CENTER);
+        previewView.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);
+        band.addView(previewView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        camNote = new TextView(act);
+        camNote.setTextSize(13f);
+        camNote.setTypeface(Faces.face(act, false));
+        camNote.setTextColor(0xFFFFD9D9);
+        camNote.setGravity(Gravity.CENTER);
+        camNote.setVisibility(View.GONE);
+        FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        nlp.leftMargin = dp(30);
+        nlp.rightMargin = dp(30);
+        band.addView(camNote, nlp);
+
+        band.addView(iconButton("×", 44), corner(Gravity.TOP | Gravity.START));
+        band.addView(switchButton(), corner(Gravity.TOP | Gravity.END));
+
+        int side = Math.round(w * SIDE_OF_WIDTH);
+        int shutterD = Math.round(w * SHUTTER_OF_WIDTH);
+        int centreY = Math.round(bandH * SHUTTER_AT_BAND);
+
+        FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(shutterD, shutterD);
+        slp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        slp.topMargin = centreY - shutterD / 2;
+        shutter = new View(act);
+        shutter.setBackground(circle(0xFFFFFFFF, 0xFF000000, dp(3)));
+        shutter.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                dismiss();
+                shoot();
             }
         });
+        band.addView(shutter, slp);
+
+        FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams(side, side);
+        glp.gravity = Gravity.TOP | Gravity.START;
+        glp.topMargin = centreY - side / 2;
+        glp.leftMargin = Math.round(w * SIDE_AT_WIDTH) - side / 2;
+        band.addView(galleryButton(side), glp);
+
+        FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(side, side);
+        rlp.gravity = Gravity.TOP | Gravity.END;
+        rlp.topMargin = centreY - side / 2;
+        rlp.rightMargin = Math.round(w * (1f - SIDE_AT_WIDTH)) - side / 2;
+        band.addView(flipButton(side), rlp);
 
         panel = new LinearLayout(act);
         panel.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xFF16262B);
-        float r = dp(22);
+        bg.setColor(0xFF101A1D);
+        float r = dp(18);
         bg.setCornerRadii(new float[]{r, r, r, r, 0f, 0f, 0f, 0f});
         panel.setBackground(bg);
         panel.setClickable(true);
-        panel.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, collapsedH, Gravity.BOTTOM));
-        scrim.addView(panel);
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, collapsedH, Gravity.BOTTOM);
+        root.addView(panel, plp);
 
-        panel.addView(makeHead());
-
-        camZone = new FrameLayout(act);
-        GradientDrawable camBg = round(0xFF0D1916, dp(18));
-        camZone.setBackground(camBg);
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(196));
-        clp.setMargins(dp(14), dp(2), dp(14), 0);
-        panel.addView(camZone, clp);
+        panel.addView(makeHandle());
 
         title = new TextView(act);
-        title.setTextSize(14f);
+        title.setTextSize(15f);
         title.setTypeface(Faces.face(act, true));
         title.setTextColor(0xFFEDF5F4);
         title.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         title.setSingleLine(true);
         title.setText(titleFor());
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(46));
-        tlp.setMargins(dp(20), dp(4), dp(20), 0);
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
+        tlp.setMargins(dp(20), 0, dp(20), 0);
         panel.addView(title, tlp);
+        dragOn(title);
 
         grid = new FrameLayout(act);
-        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams gl2 = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        glp.setMargins(dp(14), 0, dp(14), dp(14));
-        panel.addView(grid, glp);
+        gl2.setMargins(dp(GRID_GAP_DP), 0, dp(GRID_GAP_DP), 0);
+        panel.addView(grid, gl2);
     }
 
-    private View makeHead() {
-        FrameLayout head = new FrameLayout(act);
-        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(34));
-        head.setLayoutParams(hlp);
+    private FrameLayout.LayoutParams corner(int gravity) {
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(44), dp(44), gravity);
+        lp.topMargin = dp(14);
+        lp.leftMargin = dp(10);
+        lp.rightMargin = dp(10);
+        return lp;
+    }
 
-        View handle = new View(act);
-        handle.setBackground(round(0x66C5D8D6, dp(3)));
-        FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams(dp(38), dp(5), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        glp.topMargin = dp(10);
-        head.addView(handle, glp);
-
-        TextView close = new TextView(act);
-        close.setText("×");
-        close.setTextSize(20f);
-        close.setTextColor(0xFFA1B4B6);
-        close.setGravity(Gravity.CENTER);
-        FrameLayout.LayoutParams xlp = new FrameLayout.LayoutParams(dp(34), dp(30), Gravity.TOP | Gravity.START);
-        xlp.leftMargin = dp(10);
-        xlp.topMargin = dp(2);
-        close.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
+    private View iconButton(String glyph, int size) {
+        TextView v = new TextView(act);
+        v.setText(glyph);
+        v.setTextSize(22f);
+        v.setTextColor(0xFFFFFFFF);
+        v.setGravity(Gravity.CENTER);
+        v.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View x) {
                 dismiss();
             }
         });
-        head.addView(close, xlp);
+        return v;
+    }
 
-        dragOn(head);
-        return head;
+    private View switchButton() {
+        TextView v = new TextView(act);
+        v.setText("⟳");
+        v.setTextSize(24f);
+        v.setTextColor(0xFFFFFFFF);
+        v.setGravity(Gravity.CENTER);
+        v.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View x) {
+                front = !front;
+                bindCamera();
+            }
+        });
+        return v;
+    }
+
+    private View galleryButton(int size) {
+        View v = new View(act);
+        v.setBackground(circle(0x33FFFFFF, 0xFFFFFFFF, dp(2)));
+        FrameLayout inner = new FrameLayout(act);
+        GridGlyph g = new GridGlyph(act);
+        FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams(size / 2, size / 2, Gravity.CENTER);
+        inner.addView(g, glp);
+        v.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View x) {
+                openGallery();
+            }
+        });
+        return v;
+    }
+
+    private View flipButton(int size) {
+        View v = new View(act);
+        v.setBackground(circle(0x33FFFFFF, 0xFFFFFFFF, dp(2)));
+        return v;
+    }
+
+    private View makeHandle() {
+        FrameLayout wrap = new FrameLayout(act);
+        View bar = new View(act);
+        bar.setBackground(round(0x66C5D8D6, dp(2)));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(32), dp(4), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        lp.topMargin = dp(10);
+        wrap.addView(bar, lp);
+        wrap.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(24)));
+        dragOn(wrap);
+        return wrap;
     }
 
     private CharSequence titleFor() {
@@ -240,39 +340,27 @@ public final class AttachSheet implements GridSink {
             name = "";
         }
         String label = "إلى ";
-        String full = name.length() == 0 ? "إلى المحادثة" : label + name;
         if (name.length() == 0) {
-            return full;
+            return "إلى المحادثة";
         }
-        SpannableStringBuilder b = new SpannableStringBuilder(full);
+        SpannableStringBuilder b = new SpannableStringBuilder(label + name);
         b.setSpan(new ForegroundColorSpan(0xFFA1B4B6), 0, label.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return b;
     }
-
-    // ------------------------------------------------------------------ attach
 
     private void attach() {
         ViewGroup content = (ViewGroup) act.findViewById(android.R.id.content);
         if (content == null) {
             content = (ViewGroup) act.getWindow().getDecorView();
         }
-        content.addView(scrim, new FrameLayout.LayoutParams(
+        content.addView(root, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         live = this;
-        buildCameraZone();
+        life.setCurrentState(Lifecycle.State.RESUMED);
         buildGrid();
-        panel.post(new Runnable() {
-            public void run() {
-                if (finished) {
-                    return;
-                }
-                startCameraFlow();
-            }
-        });
+        startCameraFlow();
     }
-
-    // ------------------------------------------------------------------ drag
 
     private void dragOn(View v) {
         v.setOnTouchListener(new View.OnTouchListener() {
@@ -286,19 +374,17 @@ public final class AttachSheet implements GridSink {
                         startY = e.getRawY();
                         startH = panel.getLayoutParams().height;
                         moved = false;
-                        dragging = true;
                         return true;
                     case MotionEvent.ACTION_MOVE: {
                         int h = (int) (startH - (e.getRawY() - startY));
                         if (Math.abs(e.getRawY() - startY) > dp(4)) {
                             moved = true;
                         }
-                        setPanelHeight(h < collapsedH ? collapsedH : (h > expandedH ? expandedH : h));
+                        setPanelHeight(Math.max(collapsedH, Math.min(fullH, h)));
                         return true;
                     }
                     case MotionEvent.ACTION_UP:
                     case MotionEvent.ACTION_CANCEL:
-                        dragging = false;
                         if (!moved) {
                             toggle();
                             return true;
@@ -321,8 +407,7 @@ public final class AttachSheet implements GridSink {
     }
 
     private void snap() {
-        int mid = (collapsedH + expandedH) / 2;
-        if (panel.getLayoutParams().height >= mid) {
+        if (panel.getLayoutParams().height >= (collapsedH + fullH) / 2) {
             expand();
         } else {
             collapse();
@@ -330,7 +415,7 @@ public final class AttachSheet implements GridSink {
     }
 
     public void expand() {
-        animateTo(expandedH);
+        animateTo(fullH);
         expanded = true;
     }
 
@@ -349,17 +434,15 @@ public final class AttachSheet implements GridSink {
 
     private void animateTo(int target) {
         final int from = panel.getLayoutParams().height;
-        final int to = target;
         final long t0 = System.currentTimeMillis();
-        final int dur = 180;
         ui.post(new Runnable() {
             public void run() {
                 if (finished) {
                     return;
                 }
-                float p = Math.min(1f, (System.currentTimeMillis() - t0) / (float) dur);
+                float p = Math.min(1f, (System.currentTimeMillis() - t0) / 180f);
                 float e = new DecelerateInterpolator().getInterpolation(p);
-                setPanelHeight(from + Math.round((to - from) * e));
+                setPanelHeight(from + Math.round((target - from) * e));
                 if (p < 1f) {
                     ui.post(this);
                 }
@@ -367,106 +450,38 @@ public final class AttachSheet implements GridSink {
         });
     }
 
-    // ------------------------------------------------------------------ camera
-
-    private void buildCameraZone() {
-        TextureView tex = new TextureView(act);
-        camZone.addView(tex, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        camNote = new TextView(act);
-        camNote.setTextSize(12f);
-        camNote.setTypeface(Faces.face(act, false));
-        camNote.setTextColor(0xFFA1B4B6);
-        camNote.setGravity(Gravity.CENTER);
-        camNote.setVisibility(View.GONE);
-        FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
-        nlp.leftMargin = dp(18);
-        nlp.rightMargin = dp(18);
-        camZone.addView(camNote, nlp);
-
-        View fade = new View(act);
-        fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
-                new int[]{0x99000000, 0x00000000}));
-        camZone.addView(fade, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(112), Gravity.BOTTOM));
-
-        shutter = new View(act);
-        GradientDrawable ring = new GradientDrawable();
-        ring.setShape(GradientDrawable.OVAL);
-        ring.setColor(0x33FFFFFF);
-        ring.setStroke(dp(3), 0xFFFFFFFF);
-        shutter.setBackground(ring);
-        FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(dp(62), dp(62), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        slp.bottomMargin = dp(10);
-        shutter.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                shoot();
-            }
-        });
-        camZone.addView(shutter, slp);
-
-        tex.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
-            public void onSurfaceTextureAvailable(SurfaceTexture st, int w, int h) {
-                previewSurface = new Surface(st);
-                if (device != null) {
-                    openSession();
-                }
-            }
-
-            public void onSurfaceTextureSizeChanged(SurfaceTexture st, int w, int h) {
-            }
-
-            public boolean onSurfaceTextureDestroyed(SurfaceTexture st) {
-                return true;
-            }
-
-            public void onSurfaceTextureUpdated(SurfaceTexture st) {
-            }
-        });
-    }
-
-    private boolean hasCamera() {
-        try {
-            if (Build.VERSION.SDK_INT >= 23
-                    && act.checkSelfPermission(android.Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-                return false;
-            }
-            return true;
-        } catch (Throwable t) {
-            return false;
-        }
-    }
-
     private void startCameraFlow() {
         try {
             if (hasCamera()) {
-                startCamera();
+                bindCamera();
                 return;
             }
-            askCamera();
+            camNote.setText("اسمح بالكاميرا");
+            camNote.setVisibility(View.VISIBLE);
+            camNote.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    requestCamera();
+                }
+            });
+            requestCamera();
         } catch (Throwable t) {
             camFail("مش قادر أفتح الكاميرا");
         }
     }
 
-    private void askCamera() {
-        camNote.setText("اسمح بالكاميرا");
-        camNote.setVisibility(View.VISIBLE);
-        camNote.setClickable(true);
-        camNote.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                requestCamera();
-            }
-        });
-        requestCamera();
+    private boolean hasCamera() {
+        try {
+            return Build.VERSION.SDK_INT < 23
+                    || act.checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private void requestCamera() {
         try {
             if (Build.VERSION.SDK_INT < 23) {
-                startCamera();
+                bindCamera();
                 return;
             }
             act.requestPermissions(new String[]{android.Manifest.permission.CAMERA}, REQ_CAM);
@@ -485,7 +500,7 @@ public final class AttachSheet implements GridSink {
                 }
                 if (hasCamera()) {
                     camNote.setVisibility(View.GONE);
-                    startCamera();
+                    bindCamera();
                     return;
                 }
                 permTries++;
@@ -496,206 +511,66 @@ public final class AttachSheet implements GridSink {
         }, 400);
     }
 
-    private void startCamera() {
-        try {
-            CameraManager cm = (CameraManager) act.getSystemService(Context.CAMERA_SERVICE);
-            if (cm == null) {
-                camFail("مفيش كاميرا على الجهاز");
-                return;
-            }
-            String[] ids = cm.getCameraIdList();
-            if (ids == null || ids.length == 0) {
-                camFail("مفيش كاميرا على الجهاز");
-                return;
-            }
-            int want = avatar ? CameraCharacteristics.LENS_FACING_FRONT : CameraCharacteristics.LENS_FACING_BACK;
-            String chosen = null;
-            for (int i = 0; i < ids.length; i++) {
-                try {
-                    CameraCharacteristics ch = cm.getCameraCharacteristics(ids[i]);
-                    Integer f = ch.get(CameraCharacteristics.LENS_FACING);
-                    if (f != null && f.intValue() == want) {
-                        chosen = ids[i];
-                        break;
-                    }
-                } catch (Throwable t) {
-                }
-            }
-            if (chosen == null) {
-                chosen = ids[0];
-            }
-            camId = chosen;
-            try {
-                CameraCharacteristics ch = cm.getCameraCharacteristics(chosen);
-                Integer so = ch.get(CameraCharacteristics.SENSOR_ORIENTATION);
-                if (so != null) {
-                    sensorOrientation = so.intValue();
-                }
-            } catch (Throwable t) {
-            }
-            if (camThread == null) {
-                camThread = new HandlerThread("clover-attach-cam");
-                camThread.start();
-                camHandler = new Handler(camThread.getLooper());
-            }
-            cm.openCamera(chosen, new CameraDevice.StateCallback() {
-                public void onOpened(CameraDevice d) {
-                    device = d;
-                    cameraUp = true;
-                    if (previewSurface != null) {
-                        openSession();
-                    }
-                }
-
-                public void onDisconnected(CameraDevice d) {
-                    try {
-                        d.close();
-                    } catch (Throwable t) {
-                    }
-                    device = null;
-                    cameraUp = false;
-                }
-
-                public void onError(CameraDevice d, int code) {
-                    try {
-                        d.close();
-                    } catch (Throwable t) {
-                    }
-                    device = null;
-                    cameraUp = false;
-                    camFail("مش قادر أفتح الكاميرا");
-                }
-            }, camHandler);
-        } catch (Throwable t) {
-            camFail("مش قادر أفتح الكاميرا");
-        }
+    private CameraSelector selector() {
+        return front ? CameraSelector.DEFAULT_FRONT_CAMERA : CameraSelector.DEFAULT_BACK_CAMERA;
     }
 
-    private void openSession() {
+    private void bindCamera() {
         try {
-            CameraManager cm = (CameraManager) act.getSystemService(Context.CAMERA_SERVICE);
-            CameraCharacteristics ch = cm.getCameraCharacteristics(camId);
-            android.util.Size[] sizes = ch.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
-                    .getOutputSizes(android.graphics.ImageFormat.JPEG);
-            android.util.Size pick = sizes[0];
-            long best = 0;
-            for (int i = 0; i < sizes.length; i++) {
-                android.util.Size s = sizes[i];
-                long px = (long) s.getWidth() * s.getHeight();
-                if (s.getWidth() <= 1600 && px > best) {
-                    best = px;
-                    pick = s;
-                }
-            }
-            if (still != null) {
-                try {
-                    still.close();
-                } catch (Throwable t) {
-                }
-            }
-            still = ImageReader.newInstance(pick.getWidth(), pick.getHeight(),
-                    android.graphics.ImageFormat.JPEG, 2);
-            still.setOnImageAvailableListener(new ImageReader.OnImageAvailableListener() {
-                public void onImageAvailable(ImageReader r) {
-                    grab(r);
-                }
-            }, camHandler);
-
-            List<Surface> outs = new ArrayList<Surface>();
-            outs.add(previewSurface);
-            outs.add(still.getSurface());
-            device.createCaptureSession(outs, new CameraCaptureSession.StateCallback() {
-                public void onConfigured(CameraCaptureSession s) {
-                    session = s;
+            ListenableFuture<ProcessCameraProvider> f = ProcessCameraProvider.getInstance(act);
+            f.addListener(new Runnable() {
+                public void run() {
                     try {
-                        CaptureRequest.Builder b = device.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW);
-                        b.addTarget(previewSurface);
-                        b.set(CaptureRequest.CONTROL_MODE, CaptureRequest.CONTROL_MODE_AUTO);
-                        s.setRepeatingRequest(b.build(), null, camHandler);
+                        provider = f.get();
+                        preview = new Preview.Builder().build();
+                        preview.setSurfaceProvider(previewView.getSurfaceProvider());
+                        capture = new ImageCapture.Builder()
+                                .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                                .build();
+                        provider.unbindAll();
+                        provider.bindToLifecycle(AttachSheet.this, selector(), preview, capture);
+                        cameraUp = true;
+                        camNote.setVisibility(View.GONE);
                     } catch (Throwable t) {
                         camFail("مش قادر أفتح الكاميرا");
                     }
                 }
-
-                public void onConfigureFailed(CameraCaptureSession s) {
-                    camFail("مش قادر أفتح الكاميرا");
-                }
-            }, camHandler);
+            }, main);
         } catch (Throwable t) {
             camFail("مش قادر أفتح الكاميرا");
         }
-    }
-
-    private int orientation() {
-        int deg = 0;
-        try {
-            int rot = act.getWindowManager().getDefaultDisplay().getRotation();
-            if (rot == Surface.ROTATION_90) {
-                deg = 90;
-            } else if (rot == Surface.ROTATION_180) {
-                deg = 180;
-            } else if (rot == Surface.ROTATION_270) {
-                deg = 270;
-            }
-        } catch (Throwable t) {
-            deg = 0;
-        }
-        if (avatar) {
-            return (sensorOrientation + deg) % 360;
-        }
-        return (sensorOrientation - deg + 360) % 360;
     }
 
     private void shoot() {
         try {
-            if (device == null || session == null || still == null) {
+            if (capture == null) {
                 camFail("مش قادر أفتح الكاميرا");
                 return;
             }
-            CaptureRequest.Builder b = device.createCaptureRequest(CameraDevice.TEMPLATE_STILL_CAPTURE);
-            b.addTarget(still.getSurface());
-            b.set(CaptureRequest.JPEG_ORIENTATION, Integer.valueOf(orientation()));
-            b.set(CaptureRequest.CONTROL_MODE, CaptureRequest.CONTROL_MODE_AUTO);
-            session.capture(b.build(), null, camHandler);
-            shutter.animate().scaleX(0.86f).scaleY(0.86f).setDuration(90).withEndAction(new Runnable() {
+            final File f = new File(act.getCacheDir(), "attach_" + System.currentTimeMillis() + ".jpg");
+            ImageCapture.OutputFileOptions opts =
+                    new ImageCapture.OutputFileOptions.Builder(f).build();
+            shutter.animate().scaleX(0.88f).scaleY(0.88f).setDuration(90).withEndAction(new Runnable() {
                 public void run() {
                     shutter.animate().scaleX(1f).scaleY(1f).setDuration(90).start();
                 }
             }).start();
+            capture.takePicture(opts, main,
+                    new ImageCapture.OnImageSavedCallback() {
+                        public void onImageSaved(ImageCapture.OutputFileResults r) {
+                            try {
+                                deliver(androidx.core.content.FileProvider.getUriForFile(act, AUTHORITY, f));
+                            } catch (Throwable t) {
+                                camFail("مش قادر أحفظ الصورة");
+                            }
+                        }
+
+                        public void onError(ImageCaptureException e) {
+                            camFail("مش قادر أصوّر");
+                        }
+                    });
         } catch (Throwable t) {
             camFail("مش قادر أفتح الكاميرا");
-        }
-    }
-
-    private void grab(ImageReader r) {
-        Image img = null;
-        try {
-            img = r.acquireLatestImage();
-            if (img == null) {
-                return;
-            }
-            ByteBuffer buf = img.getPlanes()[0].getBuffer();
-            byte[] data = new byte[buf.remaining()];
-            buf.get(data);
-            File f = new File(act.getCacheDir(), "attach_" + System.currentTimeMillis() + ".jpg");
-            FileOutputStream out = new FileOutputStream(f);
-            try {
-                out.write(data);
-                out.flush();
-            } finally {
-                out.close();
-            }
-            Uri u = androidx.core.content.FileProvider.getUriForFile(act, AUTHORITY, f);
-            deliver(u);
-        } catch (Throwable t) {
-            camFail("مش قادر أحفظ الصورة");
-        } finally {
-            if (img != null) {
-                try {
-                    img.close();
-                } catch (Throwable t) {
-                }
-            }
         }
     }
 
@@ -704,14 +579,9 @@ public final class AttachSheet implements GridSink {
         if (finished || camNote == null) {
             return;
         }
-        camNote.setText(why == null || why.length() == 0 ? "الكاميرا مش متاحة" : why);
+        camNote.setText(why);
         camNote.setVisibility(View.VISIBLE);
-        if (shutter != null) {
-            shutter.setVisibility(View.GONE);
-        }
     }
-
-    // ------------------------------------------------------------------ grid
 
     private void buildGrid() {
         if (embeddedAvailable()) {
@@ -732,7 +602,6 @@ public final class AttachSheet implements GridSink {
                 }, 2500);
                 return;
             } catch (Throwable t) {
-                // ما ينفعش نكسر الشيت عشان شبكة المتجر
             }
         }
         fallbackGrid();
@@ -757,8 +626,7 @@ public final class AttachSheet implements GridSink {
             if (ext < 15) {
                 return false;
             }
-            Intent i = new Intent(EMBED_SERVICE);
-            return act.getPackageManager().queryIntentServices(i, 0).size() > 0;
+            return act.getPackageManager().queryIntentServices(new Intent(EMBED_SERVICE), 0).size() > 0;
         } catch (Throwable t) {
             return false;
         }
@@ -768,11 +636,10 @@ public final class AttachSheet implements GridSink {
         grid.removeAllViews();
         gridKind = 1;
         embeddedReady = false;
-
         LinearLayout tile = new LinearLayout(act);
         tile.setOrientation(LinearLayout.HORIZONTAL);
         tile.setGravity(Gravity.CENTER_VERTICAL);
-        tile.setBackground(round(0xFF20363C, dp(16)));
+        tile.setBackground(round(0xFF1B2A2F, dp(14)));
         tile.setClickable(true);
         tile.setPadding(dp(14), dp(12), dp(14), dp(12));
         tile.setOnClickListener(new View.OnClickListener() {
@@ -780,12 +647,10 @@ public final class AttachSheet implements GridSink {
                 openGallery();
             }
         });
-
         View glyph = new GridGlyph(act);
-        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(dp(34), dp(34));
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(dp(30), dp(30));
         glp.setMarginEnd(dp(12));
         tile.addView(glyph, glp);
-
         LinearLayout col = new LinearLayout(act);
         col.setOrientation(LinearLayout.VERTICAL);
         TextView name = new TextView(act);
@@ -801,12 +666,11 @@ public final class AttachSheet implements GridSink {
         col.addView(name);
         col.addView(sub);
         tile.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP);
-        grid.addView(tile, tlp);
+        grid.addView(tile, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
     }
 
+    /** منتقي النظام العادي، من غير أي كاميرا. */
     public void openGallery() {
         Intent i = classicPicker(act);
         dismiss();
@@ -817,25 +681,16 @@ public final class AttachSheet implements GridSink {
         }
     }
 
-    /** نفس المسار اللي كان موجود قبل الشيت: النظام بيدي Uri والمضيف بيعمل الباقي. */
+    /**
+     * منتقي النظام العادي. مش بنستخدم ACTION_PICK_IMAGES خالص: على سامسونج
+     * المنتقي ده بيعرض كاميرا النظام جواه، وده اللي حصل على جهازه في 259.
+     */
     public static Intent classicPicker(Activity a) {
-        try {
-            if (Build.VERSION.SDK_INT >= 33) {
-                Intent i = new Intent(PICK_IMAGES);
-                i.setType("image/*");
-                if (a.getPackageManager().resolveActivity(i, 0) != null) {
-                    return i;
-                }
-            }
-        } catch (Throwable t) {
-        }
         Intent i = new Intent(Intent.ACTION_GET_CONTENT);
         i.setType("image/*");
         i.addCategory(Intent.CATEGORY_OPENABLE);
         return i;
     }
-
-    // ------------------------------------------------------------------ sink
 
     public void onReady() {
         embeddedReady = true;
@@ -857,8 +712,6 @@ public final class AttachSheet implements GridSink {
         }
     }
 
-    // ------------------------------------------------------------------ deliver
-
     private void deliver(Uri uri) {
         if (uri == null) {
             return;
@@ -873,7 +726,6 @@ public final class AttachSheet implements GridSink {
                 m.invoke(act, Integer.valueOf(req), Integer.valueOf(Activity.RESULT_OK), data);
             }
         } catch (Throwable t) {
-            // المضيف هو اللي بيعالج، لو رفض مافيش حاجة نعملها هنا
         }
     }
 
@@ -898,8 +750,6 @@ public final class AttachSheet implements GridSink {
         return null;
     }
 
-    // ------------------------------------------------------------------ close
-
     public void dismiss() {
         if (finished) {
             return;
@@ -913,62 +763,41 @@ public final class AttachSheet implements GridSink {
         } catch (Throwable t) {
         }
         try {
-            if (session != null) {
-                session.close();
+            life.setCurrentState(Lifecycle.State.DESTROYED);
+        } catch (Throwable t) {
+        }
+        try {
+            if (provider != null) {
+                provider.unbindAll();
             }
         } catch (Throwable t) {
         }
-        session = null;
+        provider = null;
+        capture = null;
+        preview = null;
         try {
-            if (device != null) {
-                device.close();
-            }
-        } catch (Throwable t) {
-        }
-        device = null;
-        try {
-            if (still != null) {
-                still.close();
-            }
-        } catch (Throwable t) {
-        }
-        still = null;
-        try {
-            if (previewSurface != null) {
-                previewSurface.release();
-            }
-        } catch (Throwable t) {
-        }
-        previewSurface = null;
-        try {
-            if (camThread != null) {
-                camThread.quitSafely();
-            }
-        } catch (Throwable t) {
-        }
-        camThread = null;
-        camHandler = null;
-        try {
-            ViewGroup parent = (ViewGroup) scrim.getParent();
+            ViewGroup parent = (ViewGroup) root.getParent();
             if (parent != null) {
-                parent.removeView(scrim);
+                parent.removeView(root);
             }
         } catch (Throwable t) {
         }
     }
 
-    // ------------------------------------------------------------------ test hooks
-
     public View rootView() {
-        return scrim;
+        return root;
+    }
+
+    public View cameraBandView() {
+        return band;
+    }
+
+    public PreviewView previewView() {
+        return previewView;
     }
 
     public TextView titleView() {
         return title;
-    }
-
-    public View cameraZoneView() {
-        return camZone;
     }
 
     public View shutterView() {
@@ -996,11 +825,15 @@ public final class AttachSheet implements GridSink {
     }
 
     public int expandedHeight() {
-        return expandedH;
+        return fullH;
+    }
+
+    public int bandHeight() {
+        return bandH;
     }
 
     public void expandNow() {
-        setPanelHeight(expandedH);
+        setPanelHeight(fullH);
         expanded = true;
     }
 
@@ -1009,18 +842,16 @@ public final class AttachSheet implements GridSink {
         expanded = false;
     }
 
-    /** أيقونة شبكة ٣×٣ بسيطة زي أيقونة المعرض في التطبيقات. */
     public static final class GridGlyph extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         public GridGlyph(Context c) {
             super(c);
-            p.setColor(0xFF55E99D);
+            p.setColor(0xFFFFFFFF);
         }
 
         protected void onDraw(Canvas canvas) {
             float w = getWidth();
-            float h = getHeight();
             float gap = w * 0.12f;
             float cell = (w - gap * 2f) / 3f;
             RectF r = new RectF();

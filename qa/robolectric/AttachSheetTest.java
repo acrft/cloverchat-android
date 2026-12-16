@@ -82,25 +82,29 @@ public class AttachSheetTest {
         assertEquals("إلى أحمد", s.titleView().getText().toString());
 
         layout(h, s.rootView());
-        assertTrue("the camera zone has no height", s.cameraZoneView().getHeight() > dp(h, 100));
-        assertNotNull("no shutter in the camera zone", s.shutterView());
-        assertTrue("the grid zone has no height", s.gridView().getHeight() > 0);
+        int W = h.getResources().getDisplayMetrics().widthPixels;
+        int H = h.getResources().getDisplayMetrics().heightPixels;
 
-        // المعاينة بتاخد كل مساحة الكاميرا، والزرار ملزوق في آخرها مش في نصها
-        View preview = s.cameraZoneView() instanceof ViewGroup ? ((ViewGroup) s.cameraZoneView()).getChildAt(0) : null;
-        assertNotNull("no preview view in the camera zone", preview);
-        assertEquals("the preview does not fill the camera area",
-                s.cameraZoneView().getHeight(), preview.getHeight());
+        // المقاسات كلها من مرجع Google Messages: 1080x2424 -> نسب
+        assertEquals("camera band is not 72.4% of the screen", Math.round(H * 0.724f), s.bandHeight());
+        assertEquals("the sheet is not the rest of the screen", H - s.bandHeight(), s.panelHeight());
+        assertEquals("the sheet collapsed height is wrong", H - Math.round(H * 0.724f), s.collapsedHeight());
+
         View shutter = s.shutterView();
-        int gap = s.cameraZoneView().getHeight() - (shutter.getTop() + shutter.getHeight());
-        assertTrue("the shutter is not pinned to the bottom of the preview, gap=" + gap,
-                gap >= 0 && gap <= dp(h, 16));
-        System.out.println("CAMERA zone=" + s.cameraZoneView().getHeight()
-                + " preview=" + preview.getHeight() + " shutterBottomGap=" + gap);
+        assertEquals("shutter is not 19.4% of the width", Math.round(W * 0.194f), shutter.getWidth());
+        int centre = shutter.getTop() + shutter.getHeight() / 2;
+        assertEquals("shutter centre is not at 84.3% of the camera band",
+                Math.round(s.bandHeight() * 0.843f), centre);
+        System.out.println("GEOMETRY band=" + s.bandHeight() + "/" + H + " panel=" + s.panelHeight()
+                + " shutter=" + shutter.getWidth() + "dip centre=" + centre);
+
+        assertEquals("the camera view is not CameraX's PreviewView",
+                "androidx.camera.view.PreviewView", s.previewView().getClass().getName());
+        assertTrue("the grid zone has no height", s.gridView().getHeight() > 0);
+        assertEquals("the grid is not three across", 3, com.alamchat.app.AttachSheet.GRID_COLUMNS);
         assertEquals("this device has no embedded picker service, so the tile must be there",
                 1, s.gridKind());
-        assertEquals("collapsed height is not 62% of the screen",
-                Math.round(h.getResources().getDisplayMetrics().heightPixels * 0.62f), s.panelHeight());
+
     }
 
     @Test
@@ -122,7 +126,7 @@ public class AttachSheetTest {
         Host h = host();
         AttachSheet s = AttachSheet.open(h, AttachSheet.REQ_AVATAR, true);
         assertEquals("صورة البروفايل", s.titleView().getText().toString());
-        assertNotNull(s.cameraZoneView());
+        assertNotNull(s.cameraBandView());
         assertNotNull(s.gridView());
         assertEquals(1, s.gridKind());
     }
@@ -165,6 +169,27 @@ public class AttachSheetTest {
         assertEquals(Activity.RESULT_OK, Host.result);
         assertEquals(u, Host.uri);
         System.out.println("HANDOFF avatar: code=" + Host.code + " uri=" + Host.uri);
+    }
+
+    @Test
+    public void neverStartsASystemCamera() {
+        Host h = host();
+        AttachSheet s = AttachSheet.open(h, AttachSheet.REQ_CHAT, false);
+        s.shutterView().performClick();
+        s.openGallery();
+        java.util.List<Intent> started = new java.util.ArrayList<Intent>();
+        Intent i;
+        while ((i = Shadows.shadowOf(h).getNextStartedActivity()) != null) {
+            started.add(i);
+        }
+        System.out.println("STARTED: " + started);
+        assertFalse("ACTION_PICK_IMAGES can show Samsung's camera, it must not be used",
+                started.size() > 0 && "android.provider.action.PICK_IMAGES".equals(started.get(0).getAction()));
+        for (Intent x : started) {
+            String a = x.getAction() == null ? "" : x.getAction();
+            assertFalse("a system camera intent was started: " + a,
+                    a.equals("android.media.action.IMAGE_CAPTURE") || a.equals("android.media.action.IMAGE_CAPTURE_SECURE"));
+        }
     }
 
     @Test
