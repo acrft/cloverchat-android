@@ -413,7 +413,11 @@ public final class UpdateRow {
                                 pendingUrl = f.apk;
                                 pendingAlt = f.apkAlt;
                                 pendingMd5 = f.md5;
-                                status.setText("إصدار جديد: " + pendingName + " (" + f.tag + ")");
+                                /* الاسم كان بيتصفر ومحدش بيحطه، فالسطر كان بيطلع "إصدار جديد:  (v257)" */
+                                pendingName = f.versionName == null ? "" : f.versionName.trim();
+                                status.setText(pendingName.length() == 0
+                                        ? "إصدار جديد (" + f.tag + ")"
+                                        : "إصدار جديد: " + pendingName + " (" + f.tag + ")");
                                 boolean hot = Prefetch.readyFor(a, f.md5);
                                 btn.setText("تحديث");
                                 if (!hot) {
@@ -470,13 +474,16 @@ public final class UpdateRow {
 
     static final String API = "https://api.github.com/repos/acrft/cloverchat-android/releases/latest";
 
+    /** نفس العنوان، بس قابل للتوجيه في الاختبار عشان مايخرجش على الشبكة */
+    static String apiUrl = API;
+
     static volatile int ghCode = 0;
 
     /** Primary source: the public GitHub release. Null when it cannot be used. */
     static Result fromGithub(int installed) {
         String body;
         try {
-            body = get(API);
+            body = get(apiUrl);
         } catch (Throwable t) {
             return null;
         }
