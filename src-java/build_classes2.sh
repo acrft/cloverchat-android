@@ -44,7 +44,7 @@ for c in BackBtn Pace Prefetch Live Background ServiceToggle SettingsActivity Up
 done
 echo "--- d8 ---"
 java -cp "$D8" com.android.tools.r8.D8 --min-api 21 --release --lib "$AJAR" --classpath /tmp/jout/stub \
-  --output /tmp/jout/dex /tmp/jout/cls/com/alamchat/app/*.class /tmp/jout/pp.jar /tmp/jout/cx.jar 2>&1 | tee /tmp/jout/ecj-stub.log | tail -5
+  --output /tmp/jout/dex $(find /tmp/jout/cls -name "*.class") /tmp/jout/pp.jar /tmp/jout/cx.jar 2>&1 | tee /tmp/jout/ecj-stub.log | tail -5
 [ "${PIPESTATUS[0]}" -eq 0 ] || { echo "COMPILE FAILED (stubs) — see /tmp/jout/ecj-stub.log" >&2; tail -40 /tmp/jout/ecj-stub.log >&2; exit 1; }
 cp /tmp/jout/dex/classes.dex /tmp/jout/classes2.dex
 ls -la /tmp/jout/classes2.dex
