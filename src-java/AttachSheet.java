@@ -4,6 +4,10 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ContentUris;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.provider.MediaStore;
 import android.content.pm.PackageManager;
 import android.provider.MediaStore;
 import android.graphics.Canvas;
@@ -23,6 +27,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -82,6 +87,8 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     private PreviewView previewView;
     private TextView title;
     private FrameLayout grid;
+    private LinearLayout strip;
+    private Uri picked;
     private final List<Uri> recent = new ArrayList<Uri>();
     private View shutter;
     private TextView camNote;
@@ -254,6 +261,15 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         dragOn(title);
 
 
+        strip = new LinearLayout(act);
+        strip.setOrientation(LinearLayout.HORIZONTAL);
+        strip.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams stlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(72));
+        stlp.setMargins(dp(12), 0, dp(12), dp(6));
+        strip.setVisibility(View.GONE);
+        panel.addView(strip, stlp);
+
         grid = new FrameLayout(act);
         LinearLayout.LayoutParams gl2 = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -366,6 +382,7 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         live = this;
         life.setCurrentState(Lifecycle.State.RESUMED);
         buildGrid();
+        loadStrip();
         startCameraFlow();
     }
 
@@ -434,13 +451,41 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     }
 
     public void expand() {
-        animateTo(fullH);
+        growTo(fullH);
         expanded = true;
     }
 
     public void collapse() {
-        animateTo(collapsedH);
+        growTo(panel.getLayoutParams().height);
         expanded = false;
+    }
+
+    /** نفس منحنى جوجل: الشيت بيكبر والكروت بتخف مع القيمة. */
+    private void growTo(final int target) {
+        final int from = panel.getLayoutParams().height;
+        final long t0 = System.currentTimeMillis();
+        ui.post(new Runnable() {
+            public void run() {
+                if (finished) {
+                    return;
+                }
+                float v = Math.min(1f, (System.currentTimeMillis() - t0) / 220f);
+                setPanelHeight(from + Math.round((target - from) * v));
+                float fade = 1f - Math.min(1f, v / 0.625f);
+                shutter.setAlpha(fade);
+                if (grid != null) {
+                    grid.setAlpha(fade);
+                }
+                if (v < 1f) {
+                    ui.post(this);
+                } else {
+                    shutter.setAlpha(1f);
+                    if (grid != null) {
+                        grid.setAlpha(1f);
+                    }
+                }
+            }
+        });
     }
 
     public void toggle() {
@@ -531,7 +576,10 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
                     camNote.setVisibility(View.GONE);
                     bindCamera();
                 }
-                if (hasCamera()) {
+                if (hasMedia()) {
+                    loadStrip();
+                }
+                if (hasCamera() && hasMedia()) {
                     return;
                 }
                 permTries++;
@@ -621,7 +669,11 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     }
 
     private int compactH() {
-        return dp(24 + 48 + 64 + 20);
+        int h = dp(24 + 48 + 64 + 20);
+        if (strip != null && strip.getVisibility() == View.VISIBLE && strip.getChildCount() > 0) {
+            h += dp(72) + dp(6);
+        }
+        return h;
     }
 
     /** صف الصور الأخيرة من المعرض + صف "المعرض" اللي بيفتح منتقي النظام. */
@@ -664,7 +716,111 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     }
 
     private String[] wantedPermissions() {
-        return new String[]{android.Manifest.permission.CAMERA};
+        if (Build.VERSION.SDK_INT >= 33) {
+            return new String[]{android.Manifest.permission.CAMERA, "android.permission.READ_MEDIA_IMAGES"};
+        }
+        return new String[]{android.Manifest.permission.CAMERA, android.Manifest.permission.READ_EXTERNAL_STORAGE};
+    }
+
+    private boolean hasMedia() {
+        try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                return act.checkSelfPermission("android.permission.READ_MEDIA_IMAGES") == PackageManager.PERMISSION_GRANTED;
+            }
+            return act.checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** شريط آخر الصور من مكتبته، الأحدث الأول، مربعات صغيرة بحواف مدوّرة والمختار بإطار. */
+    private void loadStrip() {
+        strip.removeAllViews();
+        recent.clear();
+        if (!hasMedia()) {
+            return;
+        }
+        Cursor c = null;
+        try {
+            c = act.getContentResolver().query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    new String[]{MediaStore.Images.Media._ID}, null, null,
+                    MediaStore.Images.Media.DATE_ADDED + " DESC");
+            while (c != null && c.moveToNext() && recent.size() < 8) {
+                recent.add(ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, c.getLong(0)));
+            }
+        } catch (Throwable t) {
+            recent.clear();
+        } finally {
+            if (c != null) {
+                try {
+                    c.close();
+                } catch (Throwable t) {
+                }
+            }
+        }
+        for (int i = 0; i < recent.size(); i++) {
+            final Uri u = recent.get(i);
+            final ImageView iv = new ImageView(act);
+            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            iv.setBackground(outline(false));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(64), dp(64));
+            lp.setMarginEnd(dp(8));
+            iv.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    picked = u;
+                    deliver(u);
+                }
+            });
+            strip.addView(iv, lp);
+            thumb(u, iv, dp(64));
+        }
+        strip.setVisibility(strip.getChildCount() > 0 ? View.VISIBLE : View.GONE);
+        relayout();
+    }
+
+    private GradientDrawable outline(boolean on) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(0xFF20363C);
+        g.setCornerRadius(dp(10));
+        if (on) {
+            g.setStroke(dp(2), 0xFF55E99D);
+        }
+        return g;
+    }
+
+    private void thumb(final Uri u, final ImageView iv, final int size) {
+        new Thread(new Runnable() {
+            public void run() {
+                Bitmap b = null;
+                try {
+                    BitmapFactory.Options o = new BitmapFactory.Options();
+                    o.inJustDecodeBounds = true;
+                    android.content.res.AssetFileDescriptor a1 = act.getContentResolver().openAssetFileDescriptor(u, "r");
+                    BitmapFactory.decodeFileDescriptor(a1.getFileDescriptor(), null, o);
+                    a1.close();
+                    int sample = 1;
+                    while (o.outWidth / (sample * 2) >= size) {
+                        sample *= 2;
+                    }
+                    BitmapFactory.Options o2 = new BitmapFactory.Options();
+                    o2.inSampleSize = sample;
+                    android.content.res.AssetFileDescriptor a2 = act.getContentResolver().openAssetFileDescriptor(u, "r");
+                    b = BitmapFactory.decodeFileDescriptor(a2.getFileDescriptor(), null, o2);
+                    a2.close();
+                } catch (Throwable t) {
+                    b = null;
+                }
+                final Bitmap bmp = b;
+                if (bmp == null) {
+                    return;
+                }
+                ui.post(new Runnable() {
+                    public void run() {
+                        iv.setImageBitmap(bmp);
+                    }
+                });
+            }
+        }).start();
     }
 
     /** الارتفاع بيتبع المحتوى: شبكة المعرض لو موجودة، وإلا صف واحد بس. */
@@ -820,6 +976,10 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
 
     public View shutterView() {
         return shutter;
+    }
+
+    public LinearLayout stripView() {
+        return strip;
     }
 
     public FrameLayout gridView() {

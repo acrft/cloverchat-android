@@ -210,6 +210,7 @@ public class AttachSheetTest {
         assertEquals(View.GONE, s.cameraBandView().getVisibility());
         assertTrue("the sheet has no height", s.panelHeight() > 0);
         assertNotNull("no grid area", s.gridView());
+        assertNotNull("no photo strip", s.stripView());
         System.out.println("NO-CAMERA panel=" + s.panelHeight() + " compact=" + s.compactHeight()
                 + " band=" + s.cameraBandView().getVisibility());
     }
@@ -223,7 +224,7 @@ public class AttachSheetTest {
                 ? new java.util.ArrayList<String>() : Arrays.asList(pi.requestedPermissions);
         System.out.println("PERMS: " + perms);
         assertTrue("CAMERA must be declared for the live preview", perms.contains("android.permission.CAMERA"));
-        assertFalse("READ_MEDIA_IMAGES must not be requested", perms.contains("android.permission.READ_MEDIA_IMAGES"));
-        assertFalse("READ_EXTERNAL_STORAGE must not be requested", perms.contains("android.permission.READ_EXTERNAL_STORAGE"));
+        assertTrue("READ_MEDIA_IMAGES must be declared for the strip", perms.contains("android.permission.READ_MEDIA_IMAGES"));
+        assertTrue("READ_EXTERNAL_STORAGE must be declared for older devices", perms.contains("android.permission.READ_EXTERNAL_STORAGE"));
     }
 }
