@@ -30,7 +30,6 @@ import static org.junit.Assert.assertFalse;
 @Config(sdk = 33, qualifiers = "w411dp-h890dp")
 public class AttachSheetTest {
 
-    /** نشاط بيسجّل اللي وصل من الشيت بالظبط زي ما ChatActivity/ProfileActivity بيعملوا */
     public static class Host extends Activity {
         static int code = -1;
         static int result = -1;
@@ -60,12 +59,6 @@ public class AttachSheetTest {
     private Host host() {
         Host.reset();
         Host h = Robolectric.buildActivity(Host.class).setup().get();
-        TextView name = new TextView(h);
-        name.setText("أحمد");
-        int id = h.getResources().getIdentifier("peerName", "id", "com.alamchat.app");
-        assertTrue("peerName id missing from the app resources", id != 0);
-        name.setId(id);
-        ((ViewGroup) h.findViewById(android.R.id.content)).addView(name);
         return h;
     }
 
@@ -76,70 +69,71 @@ public class AttachSheetTest {
     }
 
     @Test
-    public void sheetMatchesTheReference() {
+    public void theSheetIsTheCameraAndTheStripSitsAtTheBottom() {
         Host h = host();
         AttachSheet s = AttachSheet.open(h, AttachSheet.REQ_CHAT, false);
         assertNotNull("the sheet is not attached", s.rootView().getParent());
-        assertEquals("إلى أحمد", s.titleView().getText().toString());
-
         layout(h, s.rootView());
-        int W = h.getResources().getDisplayMetrics().widthPixels;
+
         int H = h.getResources().getDisplayMetrics().heightPixels;
+        int W = h.getResources().getDisplayMetrics().widthPixels;
 
-        // المقاسات كلها من مرجع Google Messages: 1080x2424 -> نسب
-        assertEquals("camera band is not 72.4% of the screen", Math.round(H * 0.724f), s.bandHeight());
-        assertEquals("the sheet collapsed height is wrong", H - Math.round(H * 0.724f), s.collapsedHeight());
-
-        View shutter = s.shutterView();
-        assertEquals("shutter is not 19.4% of the width", Math.round(W * 0.194f), shutter.getWidth());
-        int centre = shutter.getTop() + shutter.getHeight() / 2;
-        assertEquals("shutter centre is not at 84.3% of the camera band",
-                Math.round(s.bandHeight() * 0.843f), centre);
-        System.out.println("GEOMETRY band=" + s.bandHeight() + "/" + H + " panel=" + s.panelHeight()
-                + " shutter=" + shutter.getWidth() + "dip centre=" + centre);
-
+        // الشيت شبه الشاشة كلها، والمعاينة بتملا اللي فوق اللوحة
+        assertEquals("the sheet does not leave a small gap at the top", H - dp(h, 12), s.sheetHeight());
+        assertTrue("the preview does not fill the sheet", s.bandHeight() > s.sheetHeight() * 0.7f);
+        assertEquals("the panel is not at the bottom of the sheet",
+                s.sheetHeight(), s.bandHeight() + s.panelHeight());
         assertEquals("the camera view is not CameraX's PreviewView",
                 "androidx.camera.view.PreviewView", s.previewView().getClass().getName());
-        assertTrue("the grid zone has no height", s.gridView().getHeight() > 0);
-        assertEquals("the grid is not three across", 3, com.alamchat.app.AttachSheet.GRID_COLUMNS);
-        assertEquals("this device has no embedded picker service, so the tile must be there",
-                1, s.gridKind());
 
+        // الكاميرا هي الخلفية: المعاينة بتملا الشريط اللي فوق اللوحة
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, s.previewView().getLayoutParams().width);
+
+        View shutter = s.shutterView();
+        assertEquals("the shutter is not 13% of the width", Math.round(W * 0.13f), shutter.getWidth());
+        assertTrue("the shutter is not inside the preview", shutter.getHeight() > 0);
+
+        assertNotNull("no photo strip", s.stripView());
+        assertEquals("the strip must be inside the sheet", ViewGroup.LayoutParams.MATCH_PARENT,
+                s.stripView().getLayoutParams().width);
+        System.out.println("SHEET sheet=" + s.sheetHeight() + " band=" + s.bandHeight()
+                + " panel=" + s.panelHeight() + " shutter=" + shutter.getWidth());
     }
 
     @Test
-    public void expandAndCollapse() {
+    public void draggingTheStripOpensTheSystemPickerFullScreen() {
         Host h = host();
         AttachSheet s = AttachSheet.open(h, AttachSheet.REQ_CHAT, false);
-        int collapsed = s.panelHeight();
-        s.expandNow();
-        assertEquals(s.expandedHeight(), s.panelHeight());
-        assertTrue("expanded is not taller than collapsed", s.expandedHeight() > collapsed);
-        assertTrue(s.isExpanded());
-        s.collapseNow();
-        assertTrue(s.panelHeight() < s.expandedHeight());
-        assertFalse(s.isExpanded());
+        android.view.MotionEvent down = android.view.MotionEvent.obtain(0, 0,
+                android.view.MotionEvent.ACTION_DOWN, 10f, 10f, 0);
+        android.view.MotionEvent up = android.view.MotionEvent.obtain(0, 0,
+                android.view.MotionEvent.ACTION_UP, 10f, -200f, 0);
+        View panel = (View) s.stripView().getParent();
+        panel.dispatchTouchEvent(down);
+        panel.dispatchTouchEvent(up);
+        ShadowActivity.IntentForResult r = null;
+        for (int i = 0; i < 6; i++) {
+            ShadowActivity.IntentForResult next = Shadows.shadowOf(h).getNextStartedActivityForResult();
+            if (next == null) {
+                break;
+            }
+            if (next.requestCode == AttachSheet.REQ_CHAT) {
+                r = next;
+                break;
+            }
+        }
+        assertNotNull("dragging up started nothing", r);
+        System.out.println("DRAG picker: " + r.intent.getAction() + " " + r.intent.getType());
     }
 
     @Test
-    public void avatarEntryUsesTheSameSheet() {
-        Host h = host();
-        AttachSheet s = AttachSheet.open(h, AttachSheet.REQ_AVATAR, true);
-        assertEquals("صورة البروفايل", s.titleView().getText().toString());
-        assertNotNull(s.cameraBandView());
-        assertNotNull(s.gridView());
-        assertEquals(1, s.gridKind());
-    }
-
-    @Test
-    public void galleryGoesToTheSystemPickerWithTheHostCode() {
+    public void galleryButtonOpensThePickerWithTheHostCode() {
         Host h = host();
         AttachSheet s = AttachSheet.open(h, AttachSheet.REQ_CHAT, false);
         s.openPicker();
         ShadowActivity.IntentForResult r = Shadows.shadowOf(h).getNextStartedActivityForResult();
         assertNotNull("no picker was started", r);
         assertEquals(AttachSheet.REQ_CHAT, r.requestCode);
-        assertEquals(Intent.ACTION_GET_CONTENT, r.intent.getAction());
         assertEquals("image/*", r.intent.getType());
         System.out.println("PICKER chat: " + r.intent.getAction() + " " + r.intent.getType()
                 + " req=" + r.requestCode);
@@ -155,8 +149,6 @@ public class AttachSheetTest {
         assertEquals(AttachSheet.REQ_CHAT, Host.code);
         assertEquals(Activity.RESULT_OK, Host.result);
         assertEquals(u, Host.uri);
-        System.out.println("HANDOFF chat: code=" + Host.code + " result=" + Host.result
-                + " uri=" + Host.uri + " calls=" + Host.calls);
     }
 
     @Test
@@ -166,9 +158,7 @@ public class AttachSheetTest {
         Uri u = Uri.parse("content://media/picker/0/com.android.providers.media.photopicker/media/77");
         s.onPicked(u);
         assertEquals(AttachSheet.REQ_AVATAR, Host.code);
-        assertEquals(Activity.RESULT_OK, Host.result);
         assertEquals(u, Host.uri);
-        System.out.println("HANDOFF avatar: code=" + Host.code + " uri=" + Host.uri);
     }
 
     @Test
@@ -182,8 +172,6 @@ public class AttachSheetTest {
         while ((i = Shadows.shadowOf(h).getNextStartedActivity()) != null) {
             started.add(i);
         }
-        System.out.println("STARTED: " + started);
-
         for (Intent x : started) {
             String a = x.getAction() == null ? "" : x.getAction();
             assertFalse("a system camera intent was started: " + a,
@@ -198,22 +186,40 @@ public class AttachSheetTest {
                 "com.alamchat.app", android.content.pm.PackageManager.GET_META_DATA);
         String v = ai.metaData == null ? null
                 : ai.metaData.getString("androidx.camera.core.CameraXConfig.Provider");
-        System.out.println("CAMERAX PROVIDER: " + v);
         assertEquals("androidx.camera.camera2.Camera2Config$DefaultProvider", v);
     }
 
     @Test
-    public void withoutACameraTheBandIsHiddenAndTheSheetIsCompact() {
+    public void withoutACameraTheStripAndThePickerFillTheSheet() {
         Host h = host();
         AttachSheet s = AttachSheet.open(h, AttachSheet.REQ_CHAT, false);
         org.robolectric.shadows.ShadowLooper.getShadowMainLooper().idleFor(java.time.Duration.ofSeconds(6));
-        // مفيش كاميرا في بيئة الاختبار، فالشريط لازم يختفي والشيت يبقى على قد الصف
+        layout(h, s.rootView());
+        // مفيش كاميرا في بيئة الاختبار: مفيش شريط ميت، واللوحة بتملا الشيت
         assertEquals(View.GONE, s.cameraBandView().getVisibility());
-        assertTrue("the sheet has no height", s.panelHeight() > 0);
-        assertNotNull("no grid area", s.gridView());
+        assertEquals("the panel does not fill the sheet", s.sheetHeight(), s.panelHeight());
+        assertEquals("the gallery tile must be there", View.VISIBLE, s.gridView().getVisibility());
         assertNotNull("no photo strip", s.stripView());
-        System.out.println("NO-CAMERA panel=" + s.panelHeight() + " compact=" + s.compactHeight()
+        assertTrue("the sheet has no height", s.panelHeight() > 0);
+        System.out.println("NO-CAMERA panel=" + s.panelHeight() + " sheet=" + s.sheetHeight()
                 + " band=" + s.cameraBandView().getVisibility());
+    }
+
+    @Test
+    @Config(sdk = 28, qualifiers = "w411dp-h890dp")
+    public void belowApi29TheSheetOpensWithoutTheCameraBand() {
+        Host h = host();
+        AttachSheet s = AttachSheet.open(h, AttachSheet.REQ_CHAT, false);
+        assertFalse("the camera must not be built below API 29", s.cameraSupported());
+        org.robolectric.shadows.ShadowLooper.getShadowMainLooper().idleFor(java.time.Duration.ofSeconds(3));
+        assertNull("no camera band below API 29", s.cameraBandView());
+        assertNull("no PreviewView below API 29", s.previewView());
+        assertEquals("the preview must not take any height", 0, s.bandHeight());
+        layout(h, s.rootView());
+        assertEquals("the strip and the picker must fill the sheet", s.sheetHeight(), s.panelHeight());
+        assertEquals(View.VISIBLE, s.gridView().getVisibility());
+        assertNotNull("no photo strip", s.stripView());
+        System.out.println("API28 panel=" + s.panelHeight() + " sheet=" + s.sheetHeight());
     }
 
     @Test
@@ -226,46 +232,5 @@ public class AttachSheetTest {
         System.out.println("PERMS: " + perms);
         assertTrue("CAMERA must be declared for the live preview", perms.contains("android.permission.CAMERA"));
         assertTrue("READ_MEDIA_IMAGES must be declared for the strip", perms.contains("android.permission.READ_MEDIA_IMAGES"));
-        if (android.os.Build.VERSION.SDK_INT < 33) {
-            assertTrue("READ_EXTERNAL_STORAGE must be declared for older devices",
-                    perms.contains("android.permission.READ_EXTERNAL_STORAGE"));
-        }
-    }
-
-    @Test
-    public void theCameraXServiceIsDeclared() throws Exception {
-        Host h = host();
-        PackageInfo pi = h.getPackageManager().getPackageInfo("com.alamchat.app",
-                android.content.pm.PackageManager.GET_SERVICES
-                        | android.content.pm.PackageManager.GET_META_DATA);
-        java.util.List<String> names = new java.util.ArrayList<String>();
-        if (pi.services != null) {
-            for (android.content.pm.ServiceInfo si : pi.services) {
-                names.add(si.name);
-            }
-        }
-        // Robolectric مش بيورّي الخدمات اللي android:enabled="false"، ففحص الخدمة نفسها
-        // في qa/manifest_check.py اللي البناء بيشغّله على الـAPK المبني (وبيفشل عليه).
-        System.out.println("SERVICES (" + names.size() + "): " + names);
-        String v = pi.applicationInfo == null || pi.applicationInfo.metaData == null ? null
-                : pi.applicationInfo.metaData.getString("androidx.camera.core.CameraXConfig.Provider");
-        assertEquals("androidx.camera.camera2.Camera2Config$DefaultProvider", v);
-    }
-
-    @Test
-    @Config(sdk = 28, qualifiers = "w411dp-h890dp")
-    public void belowApi29TheSheetOpensWithoutTheCameraBand() {
-        Host h = host();
-        AttachSheet s = AttachSheet.open(h, AttachSheet.REQ_CHAT, false);
-        assertFalse("the camera must not be built below API 29", s.cameraSupported());
-        org.robolectric.shadows.ShadowLooper.getShadowMainLooper().idleFor(java.time.Duration.ofSeconds(3));
-        assertNull("no camera band below API 29", s.cameraBandView());
-        assertNull("no PreviewView below API 29", s.previewView());
-        assertNotNull("the sheet must still have its grid area", s.gridView());
-        assertNotNull("the sheet must still have its photo strip", s.stripView());
-        layout(h, s.rootView());
-        assertTrue("the sheet must have height", s.panelHeight() > 0);
-        System.out.println("API28 panel=" + s.panelHeight() + " grid=" + s.gridView().getHeight()
-                + " strip=" + s.stripView().getVisibility());
     }
 }

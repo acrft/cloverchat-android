@@ -61,9 +61,9 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
 
     /* المقاسات من المرجع: 1080x2424، Google Messages (يونيو 2025) */
     public static final float CAMERA_BAND = 0.724f;   /* 1755 / 2424 */
-    public static final float SHUTTER_OF_WIDTH = 0.194f; /* 210 / 1080 */
+    public static final float SHUTTER_OF_WIDTH = 0.130f; /* 62 / 478 في فيديو جوجل ماسدجز */
     public static final float SHUTTER_AT_BAND = 0.843f;  /* 1480 / 1755 */
-    public static final float SIDE_OF_WIDTH = 0.125f;    /* 135 / 1080 */
+    public static final float SIDE_OF_WIDTH = 0.090f;    /* 43 / 478 */
     public static final float SIDE_AT_WIDTH = 0.206f;    /* 222 / 1080 */
     public static final int GRID_COLUMNS = 3;
     public static final int GRID_GAP_DP = 4;
@@ -82,6 +82,9 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     private final LifecycleRegistry life;
 
     private FrameLayout root;
+    private FrameLayout sheet;
+    private int sheetTop;
+    private int sheetH;
     private FrameLayout band;
     private boolean camOk;
     private LinearLayout panel;
@@ -173,18 +176,31 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         int w = act.getResources().getDisplayMetrics().widthPixels;
         int h = act.getResources().getDisplayMetrics().heightPixels;
         camOk = Build.VERSION.SDK_INT >= 29;
-        bandH = camOk ? Math.round(h * CAMERA_BAND) : 0;
         fullH = h;
-        collapsedH = h - bandH;
+        sheetTop = dp(12);
+        sheetH = h - sheetTop;
+        collapsedH = sheetH;
+        bandH = sheetH - panelBaseH();
 
         root = new FrameLayout(act);
-        root.setBackgroundColor(0xFF000000);
+        root.setBackgroundColor(0x99000000);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         root.setClickable(true);
 
+        sheet = new FrameLayout(act);
+        GradientDrawable sbg = new GradientDrawable();
+        sbg.setColor(0xFF101A1D);
+        float sr = dp(20);
+        sbg.setCornerRadii(new float[]{sr, sr, sr, sr, 0f, 0f, 0f, 0f});
+        sheet.setBackground(sbg);
+        root.addView(sheet, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, sheetH, Gravity.BOTTOM));
+
         if (camOk) {
+            /* الكاميرا هي الشيت نفسه: المعاينة من أول الشيت لآخر الشريط */
             band = new FrameLayout(act);
-            root.addView(band, new FrameLayout.LayoutParams(
+            band.setBackgroundColor(0xFF000000);
+            sheet.addView(band, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, bandH, Gravity.TOP));
 
             previewView = new PreviewView(act);
@@ -205,16 +221,29 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
             nlp.rightMargin = dp(30);
             band.addView(camNote, nlp);
 
-            band.addView(iconButton("×", 44), corner(Gravity.TOP | Gravity.START));
-            band.addView(switchButton(), corner(Gravity.TOP | Gravity.END));
+            /* قفل فوق المعاينة على اليمين */
+            band.addView(iconButton("×", 44), corner(Gravity.TOP | Gravity.END));
 
-            int side = Math.round(w * SIDE_OF_WIDTH);
+            /* فوق زرار التصوير: شيب "صورة" — مفيش شيب فيديو لأن التطبيق مش بيرسل فيديو */
+            LinearLayout chips = new LinearLayout(act);
+            chips.setOrientation(LinearLayout.HORIZONTAL);
+            chips.setGravity(Gravity.CENTER);
+            chips.addView(chip("صورة", true));
+            FrameLayout.LayoutParams chlp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, dp(36), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+            chlp.bottomMargin = dp(30);
+            band.addView(chips, chlp);
+
+            /* صف الكاميرا: صورة المعرض على الشمال، التصوير في النص، وتبديل الكاميرا على اليمين */
+            FrameLayout controls = new FrameLayout(act);
+            controls.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            FrameLayout.LayoutParams ctlp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(84), Gravity.BOTTOM);
+            ctlp.bottomMargin = dp(78);
+            band.addView(controls, ctlp);
+
             int shutterD = Math.round(w * SHUTTER_OF_WIDTH);
-            int centreY = Math.round(bandH * SHUTTER_AT_BAND);
-
-            FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(shutterD, shutterD);
-            slp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-            slp.topMargin = centreY - shutterD / 2;
+            int side = Math.round(w * SIDE_OF_WIDTH);
             shutter = new View(act);
             shutter.setBackground(circle(0xFFFFFFFF, 0xFF000000, dp(3)));
             shutter.setOnClickListener(new View.OnClickListener() {
@@ -222,64 +251,58 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
                     shoot();
                 }
             });
-            band.addView(shutter, slp);
+            FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(shutterD, shutterD, Gravity.CENTER);
+            controls.addView(shutter, slp);
 
-            FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams(side, side);
-            glp.gravity = Gravity.TOP | Gravity.START;
-            glp.topMargin = centreY - side / 2;
-            glp.leftMargin = Math.round(w * SIDE_AT_WIDTH) - side / 2;
-            band.addView(galleryButton(side), glp);
+            FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams(side, side, Gravity.START | Gravity.CENTER_VERTICAL);
+            glp.leftMargin = dp(24);
+            controls.addView(galleryButton(side), glp);
 
-            FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(side, side);
-            rlp.gravity = Gravity.TOP | Gravity.END;
-            rlp.topMargin = centreY - side / 2;
-            rlp.rightMargin = Math.round(w * (1f - SIDE_AT_WIDTH)) - side / 2;
-            band.addView(flipButton(side), rlp);
+            FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(side, side, Gravity.END | Gravity.CENTER_VERTICAL);
+            rlp.rightMargin = dp(24);
+            controls.addView(flipButton(side), rlp);
         }
 
-
+        /* لوحة الشريط تحت المعاينة، جوه نفس الشيت */
         panel = new LinearLayout(act);
         panel.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xFF101A1D);
-        float r = dp(18);
-        bg.setCornerRadii(new float[]{r, r, r, r, 0f, 0f, 0f, 0f});
-        panel.setBackground(bg);
+        panel.setBackgroundColor(0xFF101A1D);
         panel.setClickable(true);
-        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
-        root.addView(panel, plp);
+        sheet.addView(panel, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, panelBaseH(), Gravity.BOTTOM));
 
         panel.addView(makeHandle());
-
-        title = new TextView(act);
-        title.setTextSize(15f);
-        title.setTypeface(Faces.face(act, true));
-        title.setTextColor(0xFFEDF5F4);
-        title.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        title.setSingleLine(true);
-        title.setText(titleFor());
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
-        tlp.setMargins(dp(20), 0, dp(20), 0);
-        panel.addView(title, tlp);
-        dragOn(title);
-
 
         strip = new LinearLayout(act);
         strip.setOrientation(LinearLayout.HORIZONTAL);
         strip.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams stlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(72));
-        stlp.setMargins(dp(12), 0, dp(12), dp(6));
+        stlp.setMargins(dp(12), 0, dp(12), dp(8));
         strip.setVisibility(View.GONE);
         panel.addView(strip, stlp);
 
         grid = new FrameLayout(act);
         LinearLayout.LayoutParams gl2 = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        gl2.setMargins(dp(4), 0, dp(4), dp(10));
+        gl2.setMargins(dp(12), 0, dp(12), dp(10));
         panel.addView(grid, gl2);
+        grid.setVisibility(View.GONE);
+
+        dragOn(panel);
+    }
+
+    /** صف "صورة" فوق زرار التصوير. الشيب المختار أبيض، وغيره غامق. */
+    private View chip(String text, boolean on) {
+        TextView v = new TextView(act);
+        v.setText(text);
+        v.setTextSize(13f);
+        v.setTypeface(Faces.face(act, true));
+        v.setTextColor(on ? 0xFF0D1916 : 0xFFEDF5F4);
+        v.setGravity(Gravity.CENTER);
+        v.setBackground(round(on ? 0xFFFFFFFF : 0x66000000, dp(18)));
+        v.setPadding(dp(18), dp(7), dp(18), dp(7));
+        return v;
     }
 
     private FrameLayout.LayoutParams corner(int gravity) {
@@ -395,52 +418,30 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         }
     }
 
+    /** السحب لفوق على لوحة الشريط بيفتح منتقي النظام على الشاشة كلها، زي الفيديو. */
     private void dragOn(View v) {
         v.setOnTouchListener(new View.OnTouchListener() {
             float startY;
-            int startH;
-            boolean moved;
 
             public boolean onTouch(View view, MotionEvent e) {
                 switch (e.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN:
-                        if (compact()) {
-                            return false;
-                        }
                         startY = e.getRawY();
-                        startH = panel.getLayoutParams().height;
-                        moved = false;
                         return true;
-                    case MotionEvent.ACTION_MOVE: {
-                        int h = (int) (startH - (e.getRawY() - startY));
-                        if (Math.abs(e.getRawY() - startY) > dp(4)) {
-                            moved = true;
-                        }
-                        setPanelHeight(Math.max(collapsedH, Math.min(fullH, h)));
-                        return true;
-                    }
                     case MotionEvent.ACTION_UP:
+                        openPicker();
+                        return true;
                     case MotionEvent.ACTION_CANCEL:
-                        boolean up = startY - e.getRawY() > dp(30);
-                        if (gridKind == 2) {
-                            if (up || !moved) {
-                                expand();
-                            }
-                            return true;
-                        }
-                        if (up || !moved) {
-                            openPicker();
-                        }
                         return true;
                     default:
-                        return false;
+                        return true;
                 }
             }
         });
     }
 
     private boolean compact() {
-        return gridKind != 2 && collapsedH <= compactH() + dp(2);
+        return false;
     }
 
     private void setPanelHeight(int h) {
@@ -703,6 +704,7 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         if (finished || band == null || band.getVisibility() == View.GONE) {
             return;
         }
+        /* مفيش كاميرا: المعاينة بتختفي، والشريط والمعرض بيملوا الشيت، ومفيش نص خطأ */
         band.setVisibility(View.GONE);
         if (camNote != null) {
             camNote.setVisibility(View.GONE);
@@ -711,7 +713,7 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     }
 
     private int compactH() {
-        int h = dp(24 + 48 + 64 + 20);
+        int h = panelBaseH();
         if (strip != null && strip.getVisibility() == View.VISIBLE && strip.getChildCount() > 0) {
             h += dp(72) + dp(6);
         }
@@ -865,19 +867,43 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         }).start();
     }
 
-    /** الارتفاع بيتبع المحتوى: شبكة المعرض لو موجودة، وإلا صف واحد بس. */
+    /** لوحة الشريط: المقبض + الشريط. ولو الكاميرا مش شغالة، اللوحة بتملا الشيت كله. */
+    private int panelBaseH() {
+        return dp(24 + 12);
+    }
+
+    private int panelH() {
+        if (!camOk || bandHidden()) {
+            return sheetH;
+        }
+        int h = panelBaseH();
+        if (strip != null && strip.getVisibility() == View.VISIBLE && strip.getChildCount() > 0) {
+            h += dp(72 + 8);
+        }
+        return h;
+    }
+
+    private boolean bandHidden() {
+        return band == null || band.getVisibility() == View.GONE;
+    }
+
+    /** الشيت مقاس واحد: المعاينة فوق واللوحة تحت. مفيش توسيع بالنسب، السحب بيفتح المنتقي. */
     private void relayout() {
         if (finished) {
             return;
         }
-        if (!camOk) {
-            setPanelHeight(fullH);
-            return;
+        int ph = panelH();
+        bandH = sheetH - ph;
+        if (band != null) {
+            ViewGroup.LayoutParams blp = band.getLayoutParams();
+            if (blp.height != bandH) {
+                blp.height = bandH;
+                band.setLayoutParams(blp);
+            }
         }
-        if (gridKind == 2) {
-            setPanelHeight(band.getVisibility() == View.GONE ? Math.round(fullH * 0.72f) : collapsedH);
-        } else {
-            setPanelHeight(compactH());
+        setPanelHeight(ph);
+        if (grid != null) {
+            grid.setVisibility(camOk && !bandHidden() ? View.GONE : View.VISIBLE);
         }
     }
 
@@ -1049,11 +1075,15 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     }
 
     public int collapsedHeight() {
-        return collapsedH;
+        return sheetH;
     }
 
     public int expandedHeight() {
-        return fullH;
+        return sheetH;
+    }
+
+    public int sheetHeight() {
+        return sheetH;
     }
 
     public int compactHeight() {
@@ -1065,13 +1095,11 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     }
 
     public void expandNow() {
-        setPanelHeight(fullH);
-        expanded = true;
+        relayout();
     }
 
     public void collapseNow() {
-        setPanelHeight(collapsedH);
-        expanded = false;
+        relayout();
     }
 
     public static final class GridGlyph extends View {
