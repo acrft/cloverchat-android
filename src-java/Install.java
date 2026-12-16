@@ -263,6 +263,7 @@ public final class Install {
             }
             if (cancelled) {
                 wipe(part);
+                DownNotif.stop(a);
                 return null;
             }
             if (code != 200) {
@@ -298,6 +299,7 @@ public final class Install {
                 continue;
             }
             Prefetch.markDone(a, md5);
+            DownNotif.done(a);
             return null;
         }
         return "التنزيل فشل مرتين — " + (last == null ? "الملف مش مطابق" : last)
@@ -354,6 +356,7 @@ public final class Install {
                                 if (pct != null) {
                                     pct.setText(iso(v + "%") + " · " + iso(bytesText(read)) + " من " + iso(bytesText(all)));
                                 }
+                                DownNotif.progress(act, v, read, all);
                             } else {
                                 if (bar != null) {
                                     bar.setIndeterminate(true);

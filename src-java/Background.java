@@ -97,6 +97,12 @@ public final class Background {
     public static final class StopReceiver extends BroadcastReceiver {
         public void onReceive(Context c, Intent i) {
             try {
+                String a = i == null ? null : i.getAction();
+                if ("com.alamchat.app.CANCEL_DOWNLOAD".equals(a)) {
+                    Install.cancel();
+                    DownNotif.stop(c);
+                    return;
+                }
                 set(c, false);
             } catch (Throwable t) {
             }

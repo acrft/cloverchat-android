@@ -121,8 +121,20 @@ public final class ProfilePhoto {
         photo.setBackground(frame);
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(side, side, Gravity.CENTER);
         root.addView(photo, plp);
+        /* نفس مصدر صورة شاشة التعديل: ملف الحساب المحفوظ */
         try {
-            AvatarFill.apply(photo, "", "");
+            String url = "";
+            String name = "";
+            try {
+                Store st = Store.Companion.get(act);
+                org.json.JSONObject prof = st == null ? null : st.profile();
+                if (prof != null) {
+                    url = prof.optString("photo", "");
+                    name = Users.INSTANCE.displayName(prof);
+                }
+            } catch (Throwable t) {
+            }
+            AvatarFill.apply(photo, url, name);
         } catch (Throwable t) {
         }
     }

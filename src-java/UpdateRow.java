@@ -229,6 +229,38 @@ public final class UpdateRow {
     private static final int UPD_NOTIF_ID = 0x5550;
 
     /** إشعار واحد بس للتحديث: كل نسخة أحدث بتستبدل اللي قبلها، ومش بيتكرر لنفس النسخة */
+
+    /**
+     * فحص تحديث تلقائي: أول ما التطبيق يفتح، وكل 3 ساعات على الأكثر.
+     * مش بينزّل حاجة — لو في نسخة أحدث بيطلع إشعار، والتنزيل لما هو يقبل.
+     */
+    public static void autoCheck(final android.app.Activity a) {
+        if (a == null) {
+            return;
+        }
+        try {
+            long last = prefs(a).getLong("upd_auto_at", 0L);
+            long now = System.currentTimeMillis();
+            if (now - last < 3L * 3600L * 1000L) {
+                return;
+            }
+            prefs(a).edit().putLong("upd_auto_at", now).apply();
+            final int installed = versionCode(a);
+            new Thread(new Runnable() {
+                public void run() {
+                    try {
+                        Result f = fetch(installed);
+                        if (f != null && f.state == 1) {
+                            notifyNew(a, f.tag);
+                        }
+                    } catch (Throwable t) {
+                    }
+                }
+            }).start();
+        } catch (Throwable t) {
+        }
+    }
+
     static void notifyNew(Context c, String tag) {
         if (c == null || tag == null || tag.length() == 0) {
             return;
