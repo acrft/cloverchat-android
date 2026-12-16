@@ -13,6 +13,22 @@ public final class Prefetch {
     private Prefetch() { }
 
     private static volatile boolean running = false;
+    /** قفل واحد: تنزيل واحد بس بيكتب update.part، سواء من الخلفية أو من الزرار */
+    static final Object LOCK = new Object();
+    /** الطلب من تنزيل الخلفية إنه يسيب الملف للزرار */
+    private static volatile boolean yield_ = false;
+
+    static void yieldToInstall() {
+        yield_ = true;
+    }
+
+    static void resumeBackground() {
+        yield_ = false;
+    }
+
+    static boolean yielding() {
+        return yield_;
+    }
     /** -1 لما مفيش تنزيل، وإلا النسبة المئوية */
     static volatile int pct = -1;
     private static volatile long bytes = 0L;
@@ -95,8 +111,14 @@ public final class Prefetch {
         pct = -1;
         bytes = 0L;
         total = 0L;
+        yield_ = false;
         new Thread(new Runnable() {
             public void run() {
+              synchronized (LOCK) {
+                if (yield_) {
+                    running = false;
+                    return;
+                }
                 try {
                     File part = Prefetch.part(a);
                     if (!Prefetch.partMatches(a, md5)) {
@@ -114,12 +136,27 @@ public final class Prefetch {
                         }
                     };
                     int code = Install.download(url, part, p, null);
+                    if (code == 499) {
+                        /* الزرار خد الملف: بنمسح الناقص وبنسيب */
+                        Install.wipe(part);
+                        return;
+                    }
                     if (code != 200 && alt != null && alt.length() > 0 && !alt.equals(url)) {
                         try {
                             part.delete();
                         } catch (Throwable t) {
                         }
                         code = Install.download(alt, part, p, null);
+                        if (code == 499) {
+                            Install.wipe(part);
+                            return;
+                        }
+                    }
+                    long want = Install.expectFor(md5);
+                    if (code == 200 && want > 0L && part.length() != want) {
+                        Install.wipe(part);
+                        note = "الملف ناقص";
+                        code = -3;
                     }
                     if (code == 200 && md5 != null && md5.length() > 0) {
                         String got = Install.md5(part);
@@ -151,6 +188,7 @@ public final class Prefetch {
                     running = false;
                     pct = -1;
                 }
+              }
             }
         }).start();
     }

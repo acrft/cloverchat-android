@@ -27,6 +27,24 @@ public final class Install {
 
     /** عنوان تاني للملف نفسه: لو الأول فشل بنجرب ده مرة واحدة بدل ما نبدأ من الصفر */
     static volatile String alt = "";
+    /**
+     * الحجم المتوقع من update.json مربوط بالبصمة بتاعته: لو الملف على القرص مش بالحجم ده
+     * يبقى ناقص ومش بنحسب بصمته. مربوط بالبصمة عشان قيمة قديمة من نسخة تانية متأثرش.
+     */
+    static volatile String expectMd5 = "";
+    static volatile long expectSize = 0L;
+
+    static void setExpect(String md5, long size) {
+        expectMd5 = md5 == null ? "" : md5;
+        expectSize = size;
+    }
+
+    static long expectFor(String md5) {
+        if (md5 == null || md5.length() == 0 || !md5.equalsIgnoreCase(expectMd5)) {
+            return 0L;
+        }
+        return expectSize;
+    }
     private static volatile HttpURLConnection conn = null;
 
     public static boolean isRunning() {
@@ -153,73 +171,18 @@ public final class Install {
                         });
                         return;
                     }
-                    File dir = a.getCacheDir();
-                    if (dir == null) {
+                    if (a.getCacheDir() == null) {
                         err = "مفيش مكان مؤقت في الجهاز";
                     } else {
-                        File out = Prefetch.ready(a);
-                        File part = Prefetch.part(a);
-                        int code = 200;
-                        if (Prefetch.readyFor(a, md5)) {
-                            /* اتنزّل خلاص في الخلفية: بنفتح المثبّت على طول */
-                        } else {
-                            if (part.exists() && !Prefetch.partMatches(a, md5)) {
-                                try {
-                                    part.delete();
-                                } catch (Throwable t) {
-                                }
-                            }
-                            code = download(url, part, a, bar, pct);
-                            if (code != 200 && !cancelled) {
-                                String b = alt;
-                                if (b != null && b.length() > 0 && !b.equals(url)) {
-                                    /* محاولة تانية على العنوان الاحتياطي، بمسح الملف الناقص */
-                                    try {
-                                        part.delete();
-                                    } catch (Throwable t) {
-                                    }
-                                    try {
-                                        if (bar != null) {
-                                            bar.setProgress(0);
-                                        }
-                                        if (pct != null) {
-                                            pct.setText(iso("0%") + " · " + iso("0 ك.ب"));
-                                        }
-                                    } catch (Throwable t) {
-                                    }
-                                    code = download(b, part, a, bar, pct);
-                                }
-                            }
-                            if (code == 200) {
-                                try {
-                                    out.delete();
-                                } catch (Throwable t) {
-                                }
-                                if (!part.renameTo(out)) {
-                                    err = "مش قادر أحفظ الملف";
-                                } else {
-                                    Prefetch.markDone(a, md5);
-                                }
-                            }
-                        }
-                        if (err == null && code != 200) {
-                            err = "فشل التنزيل: الموقع رد " + code;
-                        } else if (err == null && (!out.exists() || out.length() <= 0)) {
-                            err = "فشل التنزيل: الملف فاضي";
-                        } else if (err == null && md5 != null && md5.length() > 0) {
-                            String got = md5(out);
-                            if (!got.equalsIgnoreCase(md5)) {
-                                err = "الملف اللي نزل مش مطابق للبصمة (md5)";
-                                try {
-                                    out.delete();
-                                } catch (Throwable t) {
-                                }
-                            }
+                        /* تنزيل واحد بس بيكتب الملف: بنوقف اللي في الخلفية وبنستنى اللوك */
+                        Prefetch.yieldToInstall();
+                        synchronized (Prefetch.LOCK) {
+                            Prefetch.resumeBackground();
+                            err = fetch(a, url, md5, bar, pct);
                         }
                         if (cancelled) {
                             err = null;
                         } else if (err == null) {
-                            /* البصمة طابقت: المثبّت بيتفتح لوحده، والزرار بيفضل تثبيت لو رجع */
                             String why = installNow(a);
                             if (why != null) {
                                 err = why;
@@ -264,6 +227,90 @@ public final class Install {
                 });
             }
         }).start();
+    }
+
+    /**
+     * ينزّل الملف ويتحقق منه. محاولتين بالكتير على نفس العنوان: المرة الأولى، ولو
+     * الحجم أو البصمة مش مطابقين بيمسح الملف ويجرّب تاني لوحده من غير ما يطلب من حد.
+     * البصمة بتتحسب بعد ما الملف يتقفل، وعلى حجم مطابق للي في update.json بس.
+     */
+    static String fetch(Activity a, String url, String md5, ProgressBar bar, TextView pct) {
+        File out = Prefetch.ready(a);
+        File part = Prefetch.part(a);
+        String last = null;
+        for (int attempt = 1; attempt <= 2; attempt++) {
+            wipe(part);
+            wipe(out);
+            Prefetch.writeMeta(a, md5);
+            if (bar != null) {
+                try {
+                    bar.setProgress(0);
+                } catch (Throwable t) {
+                }
+            }
+            int code = 0;
+            try {
+                code = download(url, part, a, bar, pct);
+                if (code != 200 && !cancelled) {
+                    String b = alt;
+                    if (b != null && b.length() > 0 && !b.equals(url)) {
+                        wipe(part);
+                        code = download(b, part, a, bar, pct);
+                    }
+                }
+            } catch (Throwable t) {
+                code = -1;
+            }
+            if (cancelled) {
+                wipe(part);
+                return null;
+            }
+            if (code != 200) {
+                last = code == -3 ? "التنزيل وقف في النص"
+                        : code == -2 ? "الاتصال قطع والملف ناقص"
+                        : "الموقع رد " + code;
+                wipe(part);
+                continue;
+            }
+            long got = part.length();
+            long want = expectFor(md5);
+            if (want > 0L && got != want) {
+                last = "الملف اللي نزل " + bytesText(got) + " والمفروض " + bytesText(want);
+                wipe(part);
+                continue;
+            }
+            if (md5 != null && md5.length() > 0) {
+                String h;
+                try {
+                    h = md5(part);
+                } catch (Throwable t) {
+                    h = "";
+                }
+                if (!h.equalsIgnoreCase(md5)) {
+                    last = "الملف اللي نزل مش مطابق للبصمة";
+                    wipe(part);
+                    continue;
+                }
+            }
+            if (!part.renameTo(out)) {
+                last = "مش قادر أحفظ الملف";
+                wipe(part);
+                continue;
+            }
+            Prefetch.markDone(a, md5);
+            return null;
+        }
+        return "التنزيل فشل مرتين — " + (last == null ? "الملف مش مطابق" : last)
+                + ". اتأكد من الاتصال واضغط تحديث تاني.";
+    }
+
+    static void wipe(File f) {
+        try {
+            if (f != null && f.exists()) {
+                f.delete();
+            }
+        } catch (Throwable t) {
+        }
     }
 
     /** عزل اتجاه الأرقام جوه سطر عربي، عشان "2.2 م.ب" ميتقلبش */
@@ -340,8 +387,9 @@ public final class Install {
         }
         int code = c.getResponseCode();
         if (code == 416) {
+            /* الملف اللي عندنا مش نسخة كاملة موثوقة: من البداية، مش بنعتبره ناجح */
             c.disconnect();
-            return 200;
+            return 416;
         }
         if (code != 200 && code != 206) {
             c.disconnect();
@@ -375,6 +423,19 @@ public final class Install {
             if (cancelled) {
                 break;
             }
+            if (Prefetch.yielding()) {
+                try {
+                    fos.flush();
+                    fos.close();
+                } catch (Throwable t) {
+                }
+                try {
+                    in.close();
+                } catch (Throwable t) {
+                }
+                c.disconnect();
+                return 499;
+            }
             fos.write(buf, 0, n);
             read += n;
             if (p == null) {
@@ -394,6 +455,10 @@ public final class Install {
         c.disconnect();
         if (p != null && total > 0L) {
             p.on(read, total);
+        }
+        if (!cancelled && total > 0L && read != total) {
+            /* ناقص: السيرفر قال حجم واللي نزل مش هو */
+            return -3;
         }
         return 200;
     }

@@ -27,6 +27,7 @@ public final class UpdateRow {
     private static volatile String pendingUrl = "";
     private static volatile String pendingAlt = "";
     private static volatile String pendingMd5 = "";
+    private static volatile long pendingSize = 0L;
     private static volatile String pendingName = "";
 
     public static void bind(final Activity a) {
@@ -61,6 +62,7 @@ public final class UpdateRow {
                     }
                     if (pending != null) {
                         Install.alt = pendingAlt;
+                        Install.setExpect(pendingMd5, pendingSize);
                         Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
                         return;
                     }
@@ -209,6 +211,7 @@ public final class UpdateRow {
                     }
                     if (pending != null) {
                         Install.alt = pendingAlt;
+                        Install.setExpect(pendingMd5, pendingSize);
                         Install.start(a, pendingUrl, pendingMd5, status, btn, bar, pct);
                         return;
                     }
@@ -442,11 +445,13 @@ public final class UpdateRow {
                                 pendingUrl = f.apk;
                                 pendingAlt = f.apkAlt;
                                 pendingMd5 = f.md5;
+                                pendingSize = f.size;
                                 /* الاسم كان بيتصفر ومحدش بيحطه، فالسطر كان بيطلع "إصدار جديد:  (v257)" */
                                 pendingName = f.versionName == null ? "" : f.versionName.trim();
                                 status.setText(pendingName.length() == 0
                                         ? "إصدار جديد (" + f.tag + ")"
                                         : "إصدار جديد: " + pendingName + " (" + f.tag + ")");
+                                Install.setExpect(f.md5, f.size);
                                 boolean hot = Install.hasVerified(a, f.md5);
                                 if (hot) {
                                     btn.setText("تثبيت");
@@ -502,6 +507,7 @@ public final class UpdateRow {
         String apkAlt = "";
         String note = "";
         String md5 = "";
+        long size = 0L;
         String detail = "";
     }
 
@@ -596,6 +602,7 @@ public final class UpdateRow {
             r.apkAlt = o.optString("apkAlt", "");
             r.note = o.optString("note", "");
             r.md5 = o.optString("md5", "");
+            r.size = o.optLong("size", 0L);
             if (r.version <= 0) {
                 r.state = 4;
                 return r;
