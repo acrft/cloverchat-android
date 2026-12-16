@@ -3,7 +3,9 @@ package com.alamchat.app;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.ContentUris;
 import android.content.pm.PackageManager;
+import android.provider.MediaStore;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
@@ -38,6 +40,8 @@ import com.google.common.util.concurrent.ListenableFuture;
 
 import java.io.File;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Executor;
 
 /**
@@ -62,6 +66,7 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
 
     private static final int REQ_CAM = 0x7a11;
     private static final String AUTHORITY = "com.alamchat.app.fileprovider";
+    private static final String PICK_IMAGES = "android.provider.action.PICK_IMAGES";
     private static final String EMBED_SERVICE = "com.android.photopicker.core.embedded.EmbeddedService.BIND";
 
     private static AttachSheet live;
@@ -77,6 +82,7 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     private PreviewView previewView;
     private TextView title;
     private FrameLayout grid;
+    private final List<Uri> recent = new ArrayList<Uri>();
     private View shutter;
     private TextView camNote;
 
@@ -229,7 +235,7 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         panel.setBackground(bg);
         panel.setClickable(true);
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, collapsedH, Gravity.BOTTOM);
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
         root.addView(panel, plp);
 
         panel.addView(makeHandle());
@@ -247,10 +253,11 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         panel.addView(title, tlp);
         dragOn(title);
 
+
         grid = new FrameLayout(act);
         LinearLayout.LayoutParams gl2 = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        gl2.setMargins(dp(GRID_GAP_DP), 0, dp(GRID_GAP_DP), 0);
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        gl2.setMargins(dp(4), 0, dp(4), dp(10));
         panel.addView(grid, gl2);
     }
 
@@ -300,7 +307,7 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         inner.addView(g, glp);
         v.setOnClickListener(new View.OnClickListener() {
             public void onClick(View x) {
-                openGallery();
+                openPicker();
             }
         });
         return v;
@@ -371,6 +378,9 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
             public boolean onTouch(View view, MotionEvent e) {
                 switch (e.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN:
+                        if (compact()) {
+                            return false;
+                        }
                         startY = e.getRawY();
                         startH = panel.getLayoutParams().height;
                         moved = false;
@@ -385,17 +395,26 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
                     }
                     case MotionEvent.ACTION_UP:
                     case MotionEvent.ACTION_CANCEL:
-                        if (!moved) {
-                            toggle();
+                        boolean up = startY - e.getRawY() > dp(30);
+                        if (gridKind == 2) {
+                            if (up || !moved) {
+                                expand();
+                            }
                             return true;
                         }
-                        snap();
+                        if (up || !moved) {
+                            openPicker();
+                        }
                         return true;
                     default:
                         return false;
                 }
             }
         });
+    }
+
+    private boolean compact() {
+        return gridKind != 2 && collapsedH <= compactH() + dp(2);
     }
 
     private void setPanelHeight(int h) {
@@ -452,17 +471,12 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
 
     private void startCameraFlow() {
         try {
-            if (hasCamera()) {
-                bindCamera();
+            if (!hasCamera()) {
+                askPermissions();
                 return;
             }
-            camNote.setText("اسمح بالكاميرا");
-            camNote.setVisibility(View.VISIBLE);
-            camNote.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    requestCamera();
-                }
-            });
+            bindCamera();
+            camNote.setVisibility(View.GONE);
             requestCamera();
         } catch (Throwable t) {
             camFail("مش قادر أفتح الكاميرا");
@@ -478,13 +492,28 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         }
     }
 
+    private void askPermissions() {
+        if (Build.VERSION.SDK_INT < 23) {
+            bindCamera();
+            return;
+        }
+        try {
+            act.requestPermissions(wantedPermissions(), REQ_CAM);
+        } catch (Throwable t) {
+            camFail("perm");
+            return;
+        }
+        permTries = 0;
+        waitPermission();
+    }
+
     private void requestCamera() {
         try {
             if (Build.VERSION.SDK_INT < 23) {
                 bindCamera();
                 return;
             }
-            act.requestPermissions(new String[]{android.Manifest.permission.CAMERA}, REQ_CAM);
+            act.requestPermissions(wantedPermissions(), REQ_CAM);
         } catch (Throwable t) {
             return;
         }
@@ -501,11 +530,15 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
                 if (hasCamera()) {
                     camNote.setVisibility(View.GONE);
                     bindCamera();
+                }
+                if (hasCamera()) {
                     return;
                 }
                 permTries++;
-                if (permTries < 40) {
+                if (permTries < 10) {
                     waitPermission();
+                } else if (!hasCamera()) {
+                    camFail("no permission");
                 }
             }
         }, 400);
@@ -574,68 +607,27 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         }
     }
 
+    /** الكاميرا مش شغالة: نخفي الشريط خالص بدل ما نعرض شاشة ميتة. */
     private void camFail(String why) {
         cameraUp = false;
-        if (finished || camNote == null) {
+        if (finished || band == null || band.getVisibility() == View.GONE) {
             return;
         }
-        camNote.setText(why);
-        camNote.setVisibility(View.VISIBLE);
+        band.setVisibility(View.GONE);
+        if (camNote != null) {
+            camNote.setVisibility(View.GONE);
+        }
+        relayout();
     }
 
+    private int compactH() {
+        return dp(24 + 48 + 64 + 20);
+    }
+
+    /** صف الصور الأخيرة من المعرض + صف "المعرض" اللي بيفتح منتقي النظام. */
     private void buildGrid() {
-        if (embeddedAvailable()) {
-            try {
-                Class<?> k = Class.forName("com.alamchat.app.EmbeddedGrid");
-                Method m = k.getMethod("make", Context.class, GridSink.class);
-                View v = (View) m.invoke(null, act, this);
-                grid.removeAllViews();
-                grid.addView(v, new FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-                gridKind = 2;
-                ui.postDelayed(new Runnable() {
-                    public void run() {
-                        if (!finished && gridKind == 2 && !embeddedReady) {
-                            fallbackGrid();
-                        }
-                    }
-                }, 2500);
-                return;
-            } catch (Throwable t) {
-            }
-        }
-        fallbackGrid();
-    }
-
-    private boolean embeddedAvailable() {
-        try {
-            if (Build.VERSION.SDK_INT < 34) {
-                return false;
-            }
-            int ext = 0;
-            try {
-                Class<?> se = Class.forName("android.os.ext.SdkExtensions");
-                Method g = se.getMethod("getExtensionVersion", Integer.TYPE);
-                Object v = g.invoke(null, Integer.valueOf(34));
-                if (v instanceof Integer) {
-                    ext = ((Integer) v).intValue();
-                }
-            } catch (Throwable t) {
-                ext = 0;
-            }
-            if (ext < 15) {
-                return false;
-            }
-            return act.getPackageManager().queryIntentServices(new Intent(EMBED_SERVICE), 0).size() > 0;
-        } catch (Throwable t) {
-            return false;
-        }
-    }
-
-    private void fallbackGrid() {
         grid.removeAllViews();
         gridKind = 1;
-        embeddedReady = false;
         LinearLayout tile = new LinearLayout(act);
         tile.setOrientation(LinearLayout.HORIZONTAL);
         tile.setGravity(Gravity.CENTER_VERTICAL);
@@ -644,7 +636,7 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         tile.setPadding(dp(14), dp(12), dp(14), dp(12));
         tile.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                openGallery();
+                openPicker();
             }
         });
         View glyph = new GridGlyph(act);
@@ -659,7 +651,7 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         name.setTypeface(Faces.face(act, true));
         name.setTextColor(0xFFEDF5F4);
         TextView sub = new TextView(act);
-        sub.setText("كل الصور والفيديو · من غير صلاحية للمعرض");
+        sub.setText("كل الصور والفيديو");
         sub.setTextSize(11f);
         sub.setTypeface(Faces.face(act, false));
         sub.setTextColor(0xFFA1B4B6);
@@ -667,11 +659,27 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         col.addView(sub);
         tile.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         grid.addView(tile, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        relayout();
     }
 
-    /** منتقي النظام العادي، من غير أي كاميرا. */
-    public void openGallery() {
+    private String[] wantedPermissions() {
+        return new String[]{android.Manifest.permission.CAMERA};
+    }
+
+    /** الارتفاع بيتبع المحتوى: شبكة المعرض لو موجودة، وإلا صف واحد بس. */
+    private void relayout() {
+        if (finished) {
+            return;
+        }
+        if (gridKind == 2) {
+            setPanelHeight(band.getVisibility() == View.GONE ? Math.round(fullH * 0.72f) : collapsedH);
+        } else {
+            setPanelHeight(compactH());
+        }
+    }
+
+    public void openPicker() {
         Intent i = classicPicker(act);
         dismiss();
         try {
@@ -686,6 +694,16 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
      * المنتقي ده بيعرض كاميرا النظام جواه، وده اللي حصل على جهازه في 259.
      */
     public static Intent classicPicker(Activity a) {
+        try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                Intent p = new Intent(PICK_IMAGES);
+                p.setType("image/*");
+                if (a.getPackageManager().resolveActivity(p, 0) != null) {
+                    return p;
+                }
+            }
+        } catch (Throwable t) {
+        }
         Intent i = new Intent(Intent.ACTION_GET_CONTENT);
         i.setType("image/*");
         i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -708,7 +726,7 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
 
     public void onError(String why) {
         if (!finished && gridKind == 2) {
-            fallbackGrid();
+            buildGrid();
         }
     }
 
@@ -826,6 +844,10 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
 
     public int expandedHeight() {
         return fullH;
+    }
+
+    public int compactHeight() {
+        return compactH();
     }
 
     public int bandHeight() {
