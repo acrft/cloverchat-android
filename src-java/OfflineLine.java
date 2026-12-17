@@ -32,6 +32,7 @@ public final class OfflineLine {
     private static long born;
     private static volatile int probeSeq = 0;
     private static volatile boolean probeDone = false;
+    private static volatile int fails = 0;
 
     private OfflineLine() {
     }
@@ -196,8 +197,11 @@ public final class OfflineLine {
                 public void run() {
                     try {
                         if (seq == probeSeq && !probeDone) {
-                            Log.i("OfflineLine", "probe timeout -> offline");
-                            show(a, true);
+                            fails++;
+                            Log.i("OfflineLine", "probe timeout, fails=" + fails);
+                            if (fails >= 2) {
+                                show(a, true);
+                            }
                         }
                     } catch (Throwable t) {
                     }
@@ -214,9 +218,19 @@ public final class OfflineLine {
                                         return;
                                     }
                                     probeDone = true;
-                                    Log.i("OfflineLine", "probe answered=" + ok
+                                    if (ok) {
+                                        fails = 0;
+                                    } else {
+                                        fails++;
+                                    }
+                                    Log.i("OfflineLine", "probe answered=" + ok + " fails=" + fails
                                             + " in " + (SystemClock.uptimeMillis() - start) + "ms");
-                                    show(a, !ok);
+                                    /* سطر واحد غلط بيبان كدبة: لازم فشلتين ورا بعض */
+                                    if (ok) {
+                                        show(a, false);
+                                    } else if (fails >= 2) {
+                                        show(a, true);
+                                    }
                                 } catch (Throwable t) {
                                 }
                             }
@@ -253,8 +267,8 @@ public final class OfflineLine {
                 }
             } catch (Throwable t) {
             }
-            boolean json = head.startsWith("{") || head.length() == 0;
-            boolean real = json && (code == 200 || code == 400 || code == 401 || code == 403);
+            /* أي رد من السيرفر نفسه (2xx أو 4xx) معناه إن فيه اتصال؛ الشكل مش مهم */
+            boolean real = code >= 200 && code < 500;
             String flat = head.replace('\n', ' ').replace('\r', ' ').replace('\t', ' ');
             if (flat.length() > 40) {
                 flat = flat.substring(0, 40);
