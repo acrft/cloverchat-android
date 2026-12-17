@@ -96,7 +96,7 @@ public final class BioLine {
         }
         URL u = new URL(DB + "/users/" + uid + ".json?auth=" + token);
         HttpURLConnection c = (HttpURLConnection) u.openConnection();
-        c.setConnectTimeout(8000);
+        c.setConnectTimeout(5000);
         c.setReadTimeout(8000);
         c.setRequestProperty("User-Agent", "CloverChat");
         int code = c.getResponseCode();

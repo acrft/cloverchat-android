@@ -132,6 +132,8 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         avatar = avatarMode;
         front = avatarMode;
         life = new LifecycleRegistry(this);
+        /* لازم يبقى live قبل build، لأن hasCameraApp بيسأل على الـActivity وقت البناء */
+        liveRef = this;
         build();
     }
 
@@ -421,9 +423,22 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     static boolean hasCameraApp() {
         try {
             Intent i = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
-            return i.resolveActivity(act().getPackageManager()) != null;
+            android.content.pm.PackageManager pm = act().getPackageManager();
+            boolean res = i.resolveActivity(pm) != null;
+            int n = 0;
+            try {
+                java.util.List<android.content.pm.ResolveInfo> list = pm.queryIntentActivities(i, 0);
+                n = list == null ? 0 : list.size();
+            } catch (Throwable t) {
+            }
+            android.util.Log.i("AttachSheet", "camera check: resolve=" + res + " query=" + n
+                    + " sdk=" + android.os.Build.VERSION.SDK_INT);
+            /* resolveActivity بيرجع null على أندرويد 11+ لو الكويريز ناقصة، فبنسأل مين بيرد على الإنستنت */
+            return res || n > 0;
         } catch (Throwable t) {
-            return false;
+            /* لو السؤال نفسه فشل، منخبيش حاجة شغالة: التايل يفضل ظاهر */
+            android.util.Log.w("AttachSheet", "camera check failed, showing the tile", t);
+            return true;
         }
     }
 
@@ -451,9 +466,25 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
                             delivering = false;
                             pendingCapture = null;
                             try {
-                                java.io.File f = new java.io.File(u.getPath());
-                                if (f.exists() && f.length() > 0L) {
-                                    deliverTo(a, u);
+                                /* content:// ملهاش مسار على القرص: بنسأل الريسولفر عن الحجم */
+                                long size = -1L;
+                                try {
+                                    android.content.res.AssetFileDescriptor afd =
+                                            a.getContentResolver().openAssetFileDescriptor(u, "r");
+                                    if (afd != null) {
+                                        size = afd.getLength();
+                                        afd.close();
+                                    }
+                                } catch (Throwable t) {
+                                }
+                                boolean ok = size > 0L;
+                                android.util.Log.i("AttachSheet", "capture back: uri=" + u
+                                        + " bytes=" + size);
+                                if (ok) {
+                                    /* ننسخ لملف عندنا، عشان التسليم ميحتاجش صلاحية URI بتخلص */
+                                    Uri local = copyToCache(a, u);
+                                    android.util.Log.i("AttachSheet", "capture copied: " + local);
+                                    deliverTo(a, local == null ? u : local);
                                 }
                             } catch (Throwable t) {
                             }
@@ -469,12 +500,41 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         }
     }
 
+    /** نسخة عندنا في الكاش، عشان التسليم يبقى على ملف حقيقي مش صلاحية URI مؤقتة. */
+    private static Uri copyToCache(Activity a, Uri src) {
+        try {
+            java.io.File out = new java.io.File(a.getCacheDir(),
+                    "shot_" + System.currentTimeMillis() + ".jpg");
+            java.io.InputStream in = a.getContentResolver().openInputStream(src);
+            if (in == null) {
+                return null;
+            }
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                fos.write(buf, 0, n);
+            }
+            fos.close();
+            in.close();
+            if (out.length() <= 0L) {
+                return null;
+            }
+            return androidx.core.content.FileProvider.getUriForFile(a, AUTHORITY, out);
+        } catch (Throwable t) {
+            android.util.Log.w("AttachSheet", "copy to cache failed", t);
+            return null;
+        }
+    }
+
     /** نفس تسليم deliver لكن من غير الشيت (الشيت اتقفل قبل الكاميرا). */
     private static void deliverTo(Activity a, Uri uri) {
         try {
             Intent data = new Intent();
             data.setData(uri);
             Method m = resultMethod(a.getClass());
+            android.util.Log.i("AttachSheet", "capture deliver: handler=" + (m != null)
+                    + " to=" + a.getClass().getSimpleName() + " uri=" + uri);
             if (m != null) {
                 m.setAccessible(true);
                 m.invoke(a, Integer.valueOf(REQ_CHAT), Integer.valueOf(Activity.RESULT_OK), data);

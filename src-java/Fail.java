@@ -15,6 +15,7 @@ public final class Fail {
 
     private static volatile String pending = null;
     private static volatile long pendingAt = 0L;
+    private static volatile boolean pendingQuiet = false;
     private static volatile String lastSaid = "";
     private static volatile long lastSaidAt = 0L;
 
@@ -53,7 +54,21 @@ public final class Fail {
         return OTHER;
     }
 
+    /** فشل سلبي (جلب في الخلفية): بيتقال في السطر الهادي، مش في ديلوج */
+    private static void setQuiet(String line) {
+        try {
+            if (line == null || line.length() == 0) {
+                return;
+            }
+            pending = line;
+            pendingAt = System.currentTimeMillis();
+            pendingQuiet = true;
+        } catch (Throwable t) {
+        }
+    }
+
     private static void set(String line) {
+        pendingQuiet = false;
         pending = line;
         pendingAt = System.currentTimeMillis();
     }
@@ -201,7 +216,7 @@ public final class Fail {
                 + " · tokLen=" + tokLen + " · " + shown;
         /* السطر الخام بيتحفظ للتشخيص بس: مش بيتعرض للمستخدم */
         lastRaw = line;
-        set(cls.equals("NET")
+        setQuiet(cls.equals("NET")
                 ? "مفيش اتصال بالسيرفر. لسه بحاول تاني لوحدي"
                 : (cls.equals("429")
                         ? "السيرفر مشغول من كتر المحاولات — استنى دقيقة وهيرجع لوحده"
@@ -211,17 +226,17 @@ public final class Fail {
 
     /** نفس الرسالة من مكان مفيش فيه الاستثناء في الإيد */
     public static void list() {
-        set("مش قادر أجيب المحادثات دلوقتي. هحاول تاني لوحدي");
+        setQuiet("مش قادر أجيب المحادثات دلوقتي. هحاول تاني لوحدي");
     }
 
     /** مزامنة جهات الاتصال فشلت */
     public static void contacts(Throwable t) {
-        set(kind(t) == NET ? "مفيش نت. المزامنة ما تمتش"
+        setQuiet(kind(t) == NET ? "مفيش نت. المزامنة ما تمتش"
                 : "مش قادر أزامن جهات الاتصال دلوقتي، جرّب تاني");
     }
 
     public static void contacts() {
-        set("مفيش نت. المزامنة ما تمتش");
+        setQuiet("مفيش نت. المزامنة ما تمتش");
     }
 
     /** التطبيق مش مسموح له يقرا جهات الاتصال */
@@ -280,8 +295,14 @@ public final class Fail {
                 return;
             }
             pending = null;
+            boolean quiet = pendingQuiet;
+            pendingQuiet = false;
             lastSaid = p;
             lastSaidAt = now;
+            if (quiet) {
+                OfflineLine.set(a, true);
+                return;
+            }
             if (!showDialog(a, p)) {
                 UiKt.toast(a, p);
             }
