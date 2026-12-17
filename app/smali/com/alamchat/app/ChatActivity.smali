@@ -5169,44 +5169,12 @@
 .method private final pickImage()V
     .locals 2
 
-    .line 712
-    new-instance v0, Landroid/content/Intent;
-
-    const-string v1, "android.intent.action.GET_CONTENT"
-
-    invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
-
-    const-string v1, "image/*"
-
-    .line 713
-    invoke-virtual {v0, v1}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
-
-    const-string v1, "android.intent.category.OPENABLE"
-
-    .line 714
-    invoke-virtual {v0, v1}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
-
-    const/16 v1, 0x3e9
-
-    .line 716
-    :try_start_0
-    invoke-virtual {p0, v0, v1}, Lcom/alamchat/app/ChatActivity;->startActivityForResult(Landroid/content/Intent;I)V
-    :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
-
-    goto :goto_0
-
-    .line 718
-    :catch_0
     move-object v0, p0
 
     check-cast v0, Landroid/app/Activity;
 
-    const-string v1, "\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u0641\u062a\u062d \u0645\u0639\u0631\u0636 \u0627\u0644\u0635\u0648\u0631"
+    invoke-static {v0}, Lcom/alamchat/app/AttachSheet;->openChat(Landroid/app/Activity;)Lcom/alamchat/app/AttachSheet;
 
-    invoke-static {v0, v1}, Lcom/alamchat/app/UiKt;->toast(Landroid/app/Activity;Ljava/lang/String;)V
-
-    :goto_0
     return-void
 .end method
 

@@ -825,6 +825,7 @@
 
     .line 66
     invoke-virtual {v9}, Landroid/app/Dialog;->show()V
+    invoke-static {v9}, Lcom/alamchat/app/Dlg;->fix(Landroid/app/Dialog;)V
 
     if-nez v21, :cond_7
 

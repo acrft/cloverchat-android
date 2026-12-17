@@ -93,8 +93,8 @@ public final class DownNotif {
             channel(c, m);
             int p = pct < 0 ? 0 : (pct > 100 ? 100 : pct);
             String text = total > 0
-                    ? Install.iso(p + "%") + " · " + Install.iso(Install.bytesText(read) + " من " + Install.bytesText(total))
-                    : Install.iso(Install.bytesText(read));
+                    ? Install.iso(p + "%") + " · " + Install.bytesText(read) + " من " + Install.bytesText(total)
+                    : Install.bytesText(read);
             Notification.Builder b = base(c, "بيتم تحميل التحديث", text);
             b.setProgress(100, p, pct < 0);
             b.addAction(new Notification.Action.Builder(

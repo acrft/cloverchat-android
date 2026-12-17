@@ -1253,6 +1253,7 @@
     .line 80
     :cond_3
     invoke-virtual {v3}, Landroid/app/Dialog;->show()V
+    invoke-static {v3}, Lcom/alamchat/app/Dlg;->fix(Landroid/app/Dialog;)V
 
     .line 82
     sget v1, Lcom/alamchat/app/R$id;->sheetScroll:I

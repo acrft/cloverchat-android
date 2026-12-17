@@ -400,7 +400,7 @@
     move-result-object v0
 
     .line 380
-    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+    invoke-static {v0}, Lcom/alamchat/app/Dlg;->show(Landroid/app/AlertDialog$Builder;)Landroid/app/AlertDialog;
 
     return-void
 .end method
@@ -504,7 +504,7 @@
     move-result-object v0
 
     .line 367
-    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+    invoke-static {v0}, Lcom/alamchat/app/Dlg;->show(Landroid/app/AlertDialog$Builder;)Landroid/app/AlertDialog;
 
     return-void
 .end method
@@ -780,6 +780,8 @@
     :cond_0
     check-cast v0, Landroid/view/View;
 
+    invoke-static {v0}, Lcom/alamchat/app/LinkedRows;->decorate(Landroid/view/View;)V
+
     return-object v0
 .end method
 
@@ -875,7 +877,7 @@
     invoke-static {p0, p1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
 
     .line 149
-    invoke-direct {p0}, Lcom/alamchat/app/ProfileActivity;->pickPhoto()V
+    invoke-static {p0}, Lcom/alamchat/app/BadgeMenu;->open(Landroid/app/Activity;)V
 
     return-void
 .end method
@@ -1013,44 +1015,12 @@
 .method private final pickPhoto()V
     .locals 2
 
-    .line 251
-    new-instance v0, Landroid/content/Intent;
-
-    const-string v1, "android.intent.action.GET_CONTENT"
-
-    invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
-
-    const-string v1, "image/*"
-
-    .line 252
-    invoke-virtual {v0, v1}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
-
-    const-string v1, "android.intent.category.OPENABLE"
-
-    .line 253
-    invoke-virtual {v0, v1}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
-
-    const/16 v1, 0xbb9
-
-    .line 255
-    :try_start_0
-    invoke-virtual {p0, v0, v1}, Lcom/alamchat/app/ProfileActivity;->startActivityForResult(Landroid/content/Intent;I)V
-    :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
-
-    goto :goto_0
-
-    .line 257
-    :catch_0
     move-object v0, p0
 
     check-cast v0, Landroid/app/Activity;
 
-    const-string v1, "\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u0641\u062a\u062d \u0645\u0639\u0631\u0636 \u0627\u0644\u0635\u0648\u0631"
+    invoke-static {v0}, Lcom/alamchat/app/ProfilePhoto;->open(Landroid/app/Activity;)Lcom/alamchat/app/ProfilePhoto;
 
-    invoke-static {v0, v1}, Lcom/alamchat/app/UiKt;->toast(Landroid/app/Activity;Ljava/lang/String;)V
-
-    :goto_0
     return-void
 .end method
 
@@ -1083,6 +1053,8 @@
 
 .method private final renderLinked()V
     .locals 8
+
+    return-void
 
     .line 211
     iget-object v0, p0, Lcom/alamchat/app/ProfileActivity;->linkedBox:Landroid/widget/LinearLayout;
@@ -2479,6 +2451,10 @@
 
     invoke-virtual {p1, v0}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
+    invoke-static {p1}, Lcom/alamchat/app/BadgeMenu;->decorate(Landroid/view/View;)V
+
+    invoke-static {p0}, Lcom/alamchat/app/BadgeMenu;->controls(Landroid/app/Activity;)V
+
     .line 150
     iget-object p1, p0, Lcom/alamchat/app/ProfileActivity;->avatar:Landroid/widget/ImageView;
 
@@ -2565,6 +2541,9 @@
     nop
 
     :goto_2
+
+
+
     return-void
 .end method
 
@@ -2745,6 +2724,31 @@
 
     .line 58
     invoke-direct {p0}, Lcom/alamchat/app/ProfileActivity;->renderServiceState()V
+
+    return-void
+.end method
+
+.method public static final synthetic savePickedPhoto(Lcom/alamchat/app/ProfileActivity;)V
+    .locals 0
+
+    invoke-direct {p0}, Lcom/alamchat/app/ProfileActivity;->save()V
+
+    return-void
+.end method
+
+.method public onBackPressed()V
+    .locals 1
+
+    invoke-static {}, Lcom/alamchat/app/ProfilePhoto;->back()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    return-void
+
+    :cond_0
+    invoke-super {p0}, Landroid/app/Activity;->onBackPressed()V
 
     return-void
 .end method

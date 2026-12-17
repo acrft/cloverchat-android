@@ -1322,7 +1322,7 @@
     const/4 v2, 0x0
 
     .line 343
-    invoke-virtual {v10, v2, v9}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
+    invoke-static {v10, v9}, Lcom/alamchat/app/Faces;->style(Landroid/widget/TextView;I)V
 
     .line 344
     invoke-virtual {v10, v0}, Landroid/widget/TextView;->setTextColor(I)V
@@ -2587,7 +2587,7 @@
     const/4 p1, 0x0
 
     .line 184
-    invoke-virtual {v0, p1, p0}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;I)V
+    invoke-static {v0, p0}, Lcom/alamchat/app/Faces;->style(Landroid/widget/TextView;I)V
 
     :cond_2
     const/4 p1, 0x4

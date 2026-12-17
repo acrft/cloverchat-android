@@ -558,6 +558,8 @@
 .method public onMessageReceived(Lcom/google/firebase/messaging/RemoteMessage;)V
     .locals 16
 
+    invoke-static {}, Lcom/alamchat/app/Live;->ping()V
+
     move-object/from16 v7, p0
 
     const-string v0, "message"

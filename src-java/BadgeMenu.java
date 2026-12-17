@@ -42,57 +42,49 @@ public final class BadgeMenu {
     }
 
 
-    /** زرارين تحت الصورة: كاميرا وبعدها قلم، في صف واحد في النص — مش فوق الصورة */
+    /** شارة الكاميرا بترجع جوه الصورة زي 5.48، ومفيش أي حاجة تحتها */
     public static void controls(final Activity act) {
         try {
-            int idAv = act.getResources().getIdentifier("pAv", "id", act.getPackageName());
             int idBadge = act.getResources().getIdentifier("changePhoto", "id", act.getPackageName());
-            View av = idAv == 0 ? null : act.findViewById(idAv);
             View badge = idBadge == 0 ? null : act.findViewById(idBadge);
-            /* الشارة القديمة اللي فوق الصورة بتتشال من الشاشة خالص */
-            if (badge != null) {
-                badge.setVisibility(View.GONE);
-            }
-            if (av == null) {
+            if (badge == null) {
                 return;
             }
-            View frame = av.getParent() instanceof View ? (View) av.getParent() : null;
-            if (frame == null || !(frame.getParent() instanceof ViewGroup)) {
-                return;
+            badge.setVisibility(View.VISIBLE);
+            /* رِبِل خفيف على الشكل الأصلي، من غير ما نغيّر لونه أو مقاسه */
+            if (badge.getBackground() != null && android.os.Build.VERSION.SDK_INT >= 23) {
+                android.graphics.drawable.Drawable orig = badge.getBackground();
+                GradientDrawable mask = new GradientDrawable();
+                mask.setShape(GradientDrawable.OVAL);
+                mask.setColor(Color.WHITE);
+                badge.setForeground(new RippleDrawable(ColorStateList.valueOf(0x55FFFFFF), null, mask));
             }
-            ViewGroup column = (ViewGroup) frame.getParent();
-            if (column.findViewWithTag("photoButtons") != null) {
-                return;
-            }
-            LinearLayout row = new LinearLayout(act);
-            row.setTag("photoButtons");
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER);
-            row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-
-            View cam = button(act, "\uD83D\uDCF7", new View.OnClickListener() {
-                public void onClick(View v) {
-                    open(act);
-                }
-            });
-            View pen = button(act, "\u270E", new View.OnClickListener() {
-                public void onClick(View v) {
-                    open(act);
-                }
-            });
-            LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(dp(act, 48), dp(act, 48));
-            LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(dp(act, 48), dp(act, 48));
-            lp2.leftMargin = dp(act, 20);
-            row.addView(cam, lp1);
-            row.addView(pen, lp2);
-
-            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            rlp.topMargin = dp(act, 8);
-            int at = column.indexOfChild(frame);
-            column.addView(row, at + 1, rlp);
+            badge.setClickable(true);
         } catch (Throwable t) {
         }
+    }
+
+    private static View cameraButton(final Activity act, View.OnClickListener l) {
+        android.widget.ImageView iv = new android.widget.ImageView(act);
+        try {
+            int id = act.getResources().getIdentifier("ic_camera", "drawable", act.getPackageName());
+            if (id != 0) {
+                iv.setImageResource(id);
+            }
+            iv.setColorFilter(0xFFFFFFFF);
+            iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
+        } catch (Throwable t) {
+        }
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(0xFF3DDC84);
+        GradientDrawable mask = new GradientDrawable();
+        mask.setShape(GradientDrawable.OVAL);
+        mask.setColor(Color.WHITE);
+        iv.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55FFFFFF), g, mask));
+        iv.setClickable(true);
+        iv.setOnClickListener(l);
+        return iv;
     }
 
     private static View button(final Activity act, String glyph, View.OnClickListener l) {

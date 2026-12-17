@@ -142,4 +142,6 @@
     <item type="id" name="settingsBody" />
     <item type="id" name="updBar" />
     <item type="id" name="updPct" />
+    <item type="id" name="swBackground" />
+    <item type="id" name="svcState" />
 </resources>

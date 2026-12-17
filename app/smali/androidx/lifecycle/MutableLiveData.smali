@@ -25,6 +25,17 @@
     return-void
 .end method
 
+# نسخة الكاميرا: CameraX 1.3.4 بتعمل MutableLiveData بقيمة ابتدائية
+.method public constructor <init>(Ljava/lang/Object;)V
+    .locals 0
+
+    invoke-direct {p0}, Landroidx/lifecycle/LiveData;-><init>()V
+
+    invoke-virtual {p0, p1}, Landroidx/lifecycle/MutableLiveData;->setValue(Ljava/lang/Object;)V
+
+    return-void
+.end method
+
 
 # virtual methods
 .method public postValue(Ljava/lang/Object;)V

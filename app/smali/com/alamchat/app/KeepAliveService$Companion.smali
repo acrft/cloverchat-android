@@ -308,6 +308,15 @@
 
     invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
 
+    invoke-static {p1}, Lcom/alamchat/app/Background;->allowed(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-nez v0, :allowed_ok
+
+    return-void
+
+    :allowed_ok
     .line 125
     :try_start_0
     new-instance v0, Landroid/content/Intent;

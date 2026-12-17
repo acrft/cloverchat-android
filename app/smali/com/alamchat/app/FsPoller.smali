@@ -1063,6 +1063,13 @@
     :goto_3
     add-int/2addr v4, v1
 
+    const/4 v6, 0x3
+
+    if-lt v4, v6, :diag_ok
+
+    goto :cond_5
+
+    :diag_ok
     .line 371
     invoke-virtual {v5}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
 
@@ -1142,7 +1149,7 @@
 
     mul-long v5, v5, v7
 
-    const-wide/16 v7, 0x3a98
+    const-wide/32 v7, 0x1d4c0
 
     invoke-static {v5, v6, v7, v8}, Ljava/lang/Math;->min(JJ)J
 
@@ -1150,6 +1157,10 @@
 
     .line 381
     :goto_5
+    invoke-static {v5, v6}, Lcom/alamchat/app/Pace;->jitter(J)J
+
+    move-result-wide v5
+
     iget-object v7, p0, Lcom/alamchat/app/FsPoller;->lock:Ljava/lang/Object;
 
     monitor-enter v7

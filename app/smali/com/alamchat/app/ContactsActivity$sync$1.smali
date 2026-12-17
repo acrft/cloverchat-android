@@ -220,6 +220,8 @@
 
     .line 126
     :cond_3
+    invoke-static {v8}, Lcom/alamchat/app/LocalName;->holdPhones(Lorg/json/JSONArray;)V
+
     new-instance v5, Lorg/json/JSONObject;
 
     invoke-direct {v5}, Lorg/json/JSONObject;-><init>()V
@@ -326,6 +328,8 @@
     add-int/lit8 v9, v9, 0x1
 
     goto :goto_2
+
+    invoke-static {v4}, Lcom/alamchat/app/LocalName;->zipUids(Ljava/util/Collection;)V
 
     .line 134
     :cond_8

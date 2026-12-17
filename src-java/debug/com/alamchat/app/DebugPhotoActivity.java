@@ -16,18 +16,22 @@ public class DebugPhotoActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         try {
-            File seed = new File("/sdcard/Pictures/seed.jpg");
-            File copy = new File(getCacheDir(), "seed_photo.jpg");
-            if (seed.exists() && (!copy.exists() || copy.length() == 0)) {
-                InputStream in = new java.io.FileInputStream(seed);
-                FileOutputStream out = new FileOutputStream(copy);
-                byte[] buf = new byte[16384];
-                int n;
-                while ((n = in.read(buf)) > 0) {
-                    out.write(buf, 0, n);
-                }
+            File copy = new File(getCacheDir(), "viewer_photo.jpg");
+            if (!copy.exists() || copy.length() == 0) {
+                android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(
+                        900, 600, android.graphics.Bitmap.Config.ARGB_8888);
+                android.graphics.Canvas cv = new android.graphics.Canvas(bmp);
+                cv.drawColor(0xFF6B4A2F);
+                android.graphics.Paint pt = new android.graphics.Paint();
+                pt.setColor(0xFFFFD9A0);
+                cv.drawRect(120, 180, 780, 560, pt);
+                pt.setColor(0xFF2ECC71);
+                cv.drawRect(200, 240, 330, 420, pt);
+                pt.setColor(0xFFFFE066);
+                cv.drawRect(560, 240, 690, 420, pt);
+                java.io.FileOutputStream out = new java.io.FileOutputStream(copy);
+                bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, out);
                 out.close();
-                in.close();
             }
             JSONObject prof = new JSONObject();
             prof.put("photo", copy.getAbsolutePath());

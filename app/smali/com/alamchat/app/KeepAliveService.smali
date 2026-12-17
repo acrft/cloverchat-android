@@ -275,6 +275,17 @@
     move-result-object v0
 
     .line 96
+    invoke-static {p0}, Lcom/alamchat/app/Background;->action(Landroid/content/Context;)Landroid/app/Notification$Action;
+
+    move-result-object v2
+
+    if-eqz v2, :no_stop_action
+
+    invoke-virtual {v0, v2}, Landroid/app/Notification$Builder;->addAction(Landroid/app/Notification$Action;)Landroid/app/Notification$Builder;
+
+    move-result-object v0
+
+    :no_stop_action
     invoke-virtual {v0}, Landroid/app/Notification$Builder;->build()Landroid/app/Notification;
 
     move-result-object v0

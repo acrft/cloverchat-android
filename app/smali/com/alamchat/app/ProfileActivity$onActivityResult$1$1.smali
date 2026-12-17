@@ -115,6 +115,10 @@
     move-result-object v1
 
     invoke-virtual {v0, v1}, Landroid/widget/ImageView;->setImageBitmap(Landroid/graphics/Bitmap;)V
+    # الصورة تتسجّل على طول، مش مستنية زرار الحفظ
+    iget-object v0, p0, Lcom/alamchat/app/ProfileActivity$onActivityResult$1$1;->this$0:Lcom/alamchat/app/ProfileActivity;
+
+    invoke-static {v0}, Lcom/alamchat/app/ProfileActivity;->savePickedPhoto(Lcom/alamchat/app/ProfileActivity;)V
 
     return-void
 .end method

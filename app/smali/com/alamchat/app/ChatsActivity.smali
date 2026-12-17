@@ -1101,7 +1101,7 @@
 
     move-result-object v0
 
-    invoke-virtual {v0}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+    invoke-static {v0}, Lcom/alamchat/app/Dlg;->show(Landroid/app/AlertDialog$Builder;)Landroid/app/AlertDialog;
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
@@ -5068,7 +5068,7 @@
 .method private final showWhatsNew()V
     .locals 6
 
-    const/16 v0, 0xba
+    const/16 v0, 0x102
 
     :try_start_0
     const-string v1, "cloverchat_ui"
@@ -5112,7 +5112,7 @@
 
     move-result-object v1
 
-    const-string v3, "\u2022 \u0625\u0635\u0644\u0627\u062d \u0627\u0644\u0643\u0631\u0627\u0634 \u0627\u0644\u0644\u064a \u0643\u0627\u0646 \u0628\u064a\u0642\u0641\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0623\u0648\u0644 \u0645\u0627 \u064a\u0641\u062a\u062d\n\u2022 \u0632\u0631\u0627\u0631 \u0625\u0644\u063a\u0627\u0621 \u0644\u062a\u0646\u0632\u064a\u0644 \u0627\u0644\u062a\u062d\u062f\u064a\u062b\u060c \u0648\u0627\u0644\u0635\u0641 \u0628\u064a\u0631\u062c\u0639 \u0644\u062d\u0627\u0644\u062a\u0647 \u0627\u0644\u0637\u0628\u064a\u0639\u064a\u0629 \u0628\u0639\u062f \u0627\u0644\u0625\u0644\u063a\u0627\u0621\n\u2022 \u0641\u062d\u0635 \u0627\u0644\u062a\u062d\u062f\u064a\u062b \u0623\u0648\u0644 \u0645\u0627 \u062a\u0641\u062a\u062d \u0627\u0644\u062a\u0637\u0628\u064a\u0642\u060c \u0648\u0646\u0642\u0637\u0629 \u0635\u063a\u064a\u0631\u0629 \u0639\u0644\u0649 \u062a\u0627\u0628 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a\n\u2022 \u0627\u0633\u0645 \u062d\u0633\u0627\u0628\u0643 \u0638\u0627\u0647\u0631 \u062a\u062d\u062a \u0627\u0633\u0645 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0641\u064a \u0643\u0644 \u0627\u0644\u0634\u0627\u0634\u0627\u062a\n\u2022 \u0636\u063a\u0637\u0629 \u0639\u0644\u0649 \u0635\u0648\u0631\u062a\u0643 \u0641\u064a \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a \u0628\u062a\u0641\u062a\u062d \u0627\u062e\u062a\u064a\u0627\u0631 \u0627\u0644\u0635\u0648\u0631\u0629 \u0632\u064a \u0627\u0644\u0643\u0627\u0645\u064a\u0631\u0627"
+    const-string v3, "\u2022 \u0632\u0631\u0627\u0631 \u0627\u0644\u062a\u062d\u062f\u064a\u062b \u0628\u0642\u0649 \u062a\u062b\u0628\u064a\u062a \u0628\u0639\u062f \u0645\u0627 \u0627\u0644\u0645\u0644\u0641 \u064a\u0646\u0632\u0644 \u0648\u064a\u062a\u0623\u0643\u062f\u060c \u0648\u0628\u064a\u0641\u062a\u062d \u0627\u0644\u0645\u062b\u0628\u0651\u062a \u0639\u0644\u0649 \u0637\u0648\u0644\u060c \u0648\u0645\u0634 \u0628\u064a\u0646\u0632\u0651\u0644 \u062a\u0627\u0646\u064a"
 
     invoke-virtual {v1, v3}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
 
@@ -5126,7 +5126,7 @@
 
     move-result-object v1
 
-    invoke-virtual {v1}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+    invoke-static {v1}, Lcom/alamchat/app/Dlg;->show(Landroid/app/AlertDialog$Builder;)Landroid/app/AlertDialog;
     :try_end_0
     .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
@@ -5688,11 +5688,17 @@
     move-exception v0
 
     :goto_1
+        invoke-static {p0}, Lcom/alamchat/app/UpdateRow;->autoCheck(Landroid/app/Activity;)V
+
+    invoke-static {p0}, Lcom/alamchat/app/OfflineLine;->install(Landroid/app/Activity;)V
+
     return-void
 .end method
 
 .method protected onDestroy()V
     .locals 1
+
+    invoke-static {}, Lcom/alamchat/app/OfflineLine;->stop()V
 
     .line 703
     iget-object v0, p0, Lcom/alamchat/app/ChatsActivity;->stream:Lcom/alamchat/app/FsPoller;
@@ -5752,6 +5758,8 @@
 
 .method protected onResume()V
     .locals 4
+
+    invoke-static {p0}, Lcom/alamchat/app/OfflineLine;->install(Landroid/app/Activity;)V
 
     .line 99
     invoke-super {p0}, Landroid/app/Activity;->onResume()V

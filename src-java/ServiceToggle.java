@@ -46,8 +46,8 @@ public final class ServiceToggle {
                 sw.setOnCheckedChangeListener(listener(a, sw, state));
             }
             if (state != null) {
-                state.setText(on ? "شغالة — بتفضل تستقبل الرسايل في الخلفية"
-                        : "متوقفة — مش هتستقبل حاجة لحد ما تفتح التطبيق");
+                state.setText(on ? "شغالة – بتستقبل الرسائل وهي مقفولة"
+                        : "متوقفة – مش هتستقبل حاجة لحد ما تفتح التطبيق");
             }
         } catch (Throwable t) {
         }

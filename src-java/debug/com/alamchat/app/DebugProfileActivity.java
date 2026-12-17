@@ -17,27 +17,38 @@ public class DebugProfileActivity extends Activity {
             fill("pName", "أحمد");
             fill("pBio", "بشتغل على تطبيقات الويب");
             fill("pUserIn", "ahmed");
-            /* صورة حقيقية مش مربعة، بتيجي في كاش التطبيق من الـCI */
+            /* صورة حقيقية مش مربعة: الهارنس بيرسمها بنفسه في الكاش، مفيش خطوة من الـCI */
             try {
-                java.io.File copy = new java.io.File(getCacheDir(), "harness_avatar.png");
+                java.io.File copy = new java.io.File(getCacheDir(), "harness_avatar.jpg");
+                if (!copy.exists() || copy.length() == 0) {
+                    android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(
+                            900, 600, android.graphics.Bitmap.Config.ARGB_8888);
+                    android.graphics.Canvas cv = new android.graphics.Canvas(bmp);
+                    cv.drawColor(0xFF6B4A2F);
+                    android.graphics.Paint pt = new android.graphics.Paint();
+                    pt.setColor(0xFFFFD9A0);
+                    cv.drawRect(120, 180, 780, 560, pt);
+                    pt.setColor(0xFF2ECC71);
+                    cv.drawRect(200, 240, 330, 420, pt);
+                    pt.setColor(0xFFFFE066);
+                    cv.drawRect(560, 240, 690, 420, pt);
+                    java.io.FileOutputStream out = new java.io.FileOutputStream(copy);
+                    bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, out);
+                    out.close();
+                }
                 int idAv = getResources().getIdentifier("pAv", "id", getPackageName());
                 android.view.View av = idAv == 0 ? null : findViewById(idAv);
-                if (av instanceof android.widget.ImageView && copy.exists() && copy.length() > 0) {
-                    FullPhoto.load((android.widget.ImageView) av, copy.getAbsolutePath());
-                }
-            } catch (Throwable t) {
-            }
-            try {
-                java.io.File copy = new java.io.File(getCacheDir(), "harness_avatar.png");
-                android.widget.TextView dbg = new android.widget.TextView(this);
-                dbg.setText("HARNESS avatar=" + (copy.exists() ? copy.length() + "B" : "missing"));
-                dbg.setTextColor(0xFFFFCC00);
-                dbg.setTextSize(11f);
-                android.view.ViewGroup root = (android.view.ViewGroup) findViewById(android.R.id.content);
-                if (root != null) {
-                    root.addView(dbg, new android.view.ViewGroup.LayoutParams(
-                            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-                            android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+                if (av instanceof android.widget.ImageView) {
+                    /* زي التطبيق: الصورة بتتقص دايرة جوه الحلقة */
+                    android.widget.ImageView iv = (android.widget.ImageView) av;
+                    iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+                    iv.setClipToOutline(true);
+                    iv.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                        public void getOutline(android.view.View v, android.graphics.Outline o) {
+                            o.setOval(0, 0, v.getWidth(), v.getHeight());
+                        }
+                    });
+                    FullPhoto.load(iv, copy.getAbsolutePath());
                 }
             } catch (Throwable t) {
             }

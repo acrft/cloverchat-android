@@ -315,7 +315,7 @@
 
     const/16 v7, 0x64
 
-    const-wide/16 v8, 0x2710
+    const-wide/32 v8, 0xea60
 
     const/4 v10, 0x6
 
@@ -355,6 +355,8 @@
 
     .line 258
     invoke-virtual {v3}, Lcom/alamchat/app/FsPoller;->start()V
+
+    invoke-static {v3}, Lcom/alamchat/app/Live;->add(Ljava/lang/Object;)V
     :try_end_3
     .catchall {:try_start_3 .. :try_end_3} :catchall_0
 

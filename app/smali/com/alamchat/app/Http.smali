@@ -117,9 +117,9 @@
 
     if-eqz v0, :cond_3
 
-    const/16 v0, 0x61a8
+    const/16 v0, 0x4e20
 
-    const/16 v8, 0x61a8
+    const/16 v8, 0x4e20
 
     goto :goto_3
 
@@ -210,12 +210,12 @@
     :try_start_1
     invoke-virtual {p2, p1}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
 
-    const/16 p1, 0x3a98
+    const/16 p1, 0x2710
 
     .line 100
     invoke-virtual {p2, p1}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
 
-    const p1, 0xafc8
+    const p1, 0x4e20
 
     .line 101
     invoke-virtual {p2, p1}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
@@ -505,7 +505,7 @@
     :try_start_1
     invoke-virtual {p2, p1}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
 
-    const/16 p1, 0x3a98
+    const/16 p1, 0x2710
 
     .line 69
     invoke-virtual {p2, p1}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
@@ -825,12 +825,12 @@
     :try_start_1
     invoke-virtual {p2, p1}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
 
-    const/16 p1, 0x3a98
+    const/16 p1, 0x2710
 
     .line 125
     invoke-virtual {p2, p1}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
 
-    const/16 p1, 0x61a8
+    const/16 p1, 0x4e20
 
     .line 126
     invoke-virtual {p2, p1}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V

@@ -87,6 +87,23 @@ public final class ProfilePhoto {
         bar.addView(title, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(56), Gravity.CENTER));
 
+        /* القلم في شاشة الصورة الكبيرة: بيفتح اختيارين الكاميرا أو المعرض */
+        TextView pencil = glyph("\u270E", 22);
+        pencil.setGravity(Gravity.CENTER);
+        pencil.setTextColor(0xFFFFFFFF);
+        pencil.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                try {
+                    BadgeMenu.open(act);
+                } catch (Throwable t) {
+                }
+            }
+        });
+        FrameLayout.LayoutParams penLp = new FrameLayout.LayoutParams(dp(48), dp(48),
+                Gravity.END | Gravity.CENTER_VERTICAL);
+        penLp.rightMargin = dp(8);
+        bar.addView(pencil, penLp);
+
         /* الصورة: مربع بحواف مدوّرة، مش قص كامل */
         int side = Math.min(w - dp(48), dp(360));
         ImageView photo = new ImageView(act);
@@ -274,6 +291,19 @@ public final class ProfilePhoto {
 
     public boolean isOpen() {
         return !finished;
+    }
+
+
+    /** زرار الرجوع بتاع النظام: يقفل الشاشة دي وبس، ويرجّع للي فتحها. */
+    public static boolean back() {
+        try {
+            if (live != null && live.isOpen()) {
+                live.close();
+                return true;
+            }
+        } catch (Throwable t) {
+        }
+        return false;
     }
 
     public static Uri pendingCapture() {

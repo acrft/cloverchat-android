@@ -791,6 +791,20 @@
 
     move-result-object v7
 
+    const-string v8, "phone"
+
+    invoke-virtual {v0, v8}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v8
+
+    invoke-static {p0, v7, v8}, Lcom/alamchat/app/LocalName;->line(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-static {p0, v7, v0}, Lcom/alamchat/app/LocalName;->row(Landroid/content/Context;Ljava/lang/String;Lorg/json/JSONObject;)Ljava/lang/String;
+
+    move-result-object v7
+
     .line 183
     move-object v8, v7
 
@@ -1250,6 +1264,12 @@
     .line 49
     :cond_5
     invoke-direct {p0}, Lcom/alamchat/app/ContactsActivity;->loadSaved()V
+
+        invoke-static {p0}, Lcom/alamchat/app/LocalName;->ask(Landroid/content/Context;)V
+
+        invoke-static {p0}, Lcom/alamchat/app/LocalName;->attach(Landroid/content/Context;)V
+
+    invoke-static {p0}, Lcom/alamchat/app/LocalName;->banner(Landroid/app/Activity;)V
 
     return-void
 .end method

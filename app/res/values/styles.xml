@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">@font/tajawal_regular</item>
         <item name="android:textColorPrimary">@color/ink</item>
         <item name="android:textColorSecondary">@color/muted</item>
         <item name="android:windowBackground">@drawable/bg_app</item>
@@ -43,6 +44,23 @@
         <item name="android:buttonBarNegativeButtonStyle">@style/CloverChatDialog.Button.Negative</item>
         <item name="android:buttonBarNeutralButtonStyle">@style/CloverChatDialog.Button.Negative</item>
         <item name="android:fontFamily">@font/tajawal_regular</item>
+        <item name="android:textAppearance">@style/CloverChatDialog.Text</item>
+        <item name="android:textAppearanceMedium">@style/CloverChatDialog.Text.Medium</item>
+        <item name="android:textAppearanceSmall">@style/CloverChatDialog.Text.Small</item>
+        <item name="android:textAppearanceLarge">@style/CloverChatDialog.Text</item>
+        <item name="android:textAppearanceListItem">@style/CloverChatDialog.Text</item>
+        <item name="android:textAppearanceListItemSmall">@style/CloverChatDialog.Text.Small</item>
+    </style>
+    <style name="CloverChatDialog.Text" parent="@android:style/TextAppearance.Material.Body1">
+        <item name="android:fontFamily">@font/tajawal_regular</item>
+        <item name="android:textSize">15.0sp</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+    <style name="CloverChatDialog.Text.Medium" parent="@style/CloverChatDialog.Text" />
+    <style name="CloverChatDialog.Text.Small" parent="@android:style/TextAppearance.Material.Body2">
+        <item name="android:fontFamily">@font/tajawal_regular</item>
+        <item name="android:textSize">13.0sp</item>
+        <item name="android:textColor">@color/muted</item>
     </style>
     <style name="CloverChatDialog.Title" parent="@android:style/TextAppearance.Material.DialogWindowTitle">
         <item name="android:textColor">@color/ink</item>

@@ -79,9 +79,9 @@ public final class Prefetch {
             return "";
         }
         if (total > 0L) {
-            return "بيتحمّل في الخلفية… " + Install.iso(pct + "%") + " · " + Install.iso(Install.bytesText(bytes));
+            return "بيتحمّل في الخلفية… " + Install.iso(pct + "%") + " · " + Install.bytesText(bytes);
         }
-        return "بيتحمّل في الخلفية… " + Install.iso(Install.bytesText(bytes));
+        return "بيتحمّل في الخلفية… " + Install.bytesText(bytes);
     }
 
     /** النسبة والبايت لوحدهم، للعرض في سطر صغير */
@@ -89,7 +89,7 @@ public final class Prefetch {
         if (!running || pct < 0) {
             return "";
         }
-        return Install.iso(pct + "%") + " · " + Install.iso(Install.bytesText(bytes));
+        return Install.iso(pct + "%") + " · " + Install.bytesText(bytes);
     }
 
     static int progressPct() {
