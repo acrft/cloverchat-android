@@ -141,7 +141,7 @@ python3 /tmp/patch_livedata.py
 # ---------- 4. الكومبايل ----------
 rm -rf /tmp/jout/classes 2>/dev/null
 if [ "$DEBUG" = "1" ]; then
-  export EXTRA_SRC="/tmp/jsrc/debug/com/alamchat/app/DebugSheetActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugProfileActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugChatsOffline.java /tmp/jsrc/debug/com/alamchat/app/DebugChatSheetActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugPhotoActivity.java"
+  export EXTRA_SRC="/tmp/jsrc/debug/com/alamchat/app/DebugSheetActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugProfileActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugChatsOffline.java /tmp/jsrc/debug/com/alamchat/app/DebugChatSheetActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugPhotoActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugContactsActivity.java"
   python3 - <<'PYD'
 p='/tmp/apk/src/AndroidManifest.xml'; s=open(p,encoding='utf-8').read()
 if 'DebugSheetActivity' not in s:
@@ -158,6 +158,11 @@ p='/tmp/apk/src/AndroidManifest.xml'; s=open(p,encoding='utf-8').read()
 if 'DebugChatSheetActivity' not in s:
     i=s.index('<application '); j=s.index('>', i)+1
     s=s[:j]+'\n        <activity android:name="com.alamchat.app.DebugChatSheetActivity" android:exported="true"/>'+s[j:]
+if 'DebugContactsActivity' not in s:
+    i=s.index('<application '); j=s.index('>', i)+1
+    s=s[:j]+'\n        <activity android:name="com.alamchat.app.DebugContactsActivity" android:exported="true"/>'+s[j:]
+if 'android.permission.WRITE_CONTACTS' not in s:
+    s=s.replace('</manifest>','    <uses-permission android:name="android.permission.WRITE_CONTACTS"/>\n</manifest>')
 if 'DebugPhotoActivity' not in s:
     i=s.index('<application '); j=s.index('>', i)+1
     s=s[:j]+'\n        <activity android:name="com.alamchat.app.DebugPhotoActivity" android:exported="true"/>'+s[j:]
@@ -171,7 +176,7 @@ else
   python3 - <<'PYD'
 import re
 p='/tmp/apk/src/AndroidManifest.xml'; s=open(p,encoding='utf-8').read()
-s=re.sub(r'\n\s*<activity android:name="com\.alamchat\.app\.Debug(Sheet|Profile|ChatSheet|Photo)Activity"[^/]*/>','',s)
+s=re.sub(r'\n\s*<activity android:name="com\.alamchat\.app\.Debug(Sheet|Profile|ChatSheet|Photo|Contacts)Activity"[^/]*/>','',s)
 open(p,'w',encoding='utf-8').write(s)
 print('debug activities removed from the release manifest')
 PYD

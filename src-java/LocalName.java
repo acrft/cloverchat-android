@@ -4,14 +4,41 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.provider.ContactsContract;
+import android.util.Log;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
-/** اسم صاحب الرقم زي ما الموبايل حافظه، بيتحط بين قوسين جنب اسم الحساب. */
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/**
+ * اسم صاحب الرقم زي ما الموبايل حافظه، جنب اسم الحساب بين قوسين.
+ * كل حاجة بتحصل على الجهاز: الأرقام والأسماء مش بتتبعت لأي مكان، واللوج فيه كود قصير بس.
+ */
 public final class LocalName {
     private static final int REQ = 4711;
+    private static final String TAG = "ContactsNames";
+    private static final String PREFS = "local_names";
+    private static Context app;
+    private static String pendingPhones = "";
 
     private LocalName() {
+    }
+
+    /** بنمسك الـcontext مرة واحدة من الشاشة اللي بتستخدمنا. */
+    public static void attach(Context c) {
+        try {
+            app = c.getApplicationContext();
+        } catch (Throwable t) {
+        }
     }
 
     public static boolean granted(Context c) {
@@ -23,7 +50,6 @@ public final class LocalName {
         }
     }
 
-    /** بنطلب الإذن مرة واحدة لما الشاشة تفتح. */
     public static void ask(Context c) {
         try {
             if (c instanceof Activity && !granted(c)) {
@@ -33,6 +59,119 @@ public final class LocalName {
         } catch (Throwable t) {
         }
     }
+
+    /** سطر عربي مرة واحدة + زرار يطلب الإذن، بدل ما الشاشة تسكت. */
+    public static void banner(final Activity act) {
+        try {
+            if (act == null || granted(act)) {
+                return;
+            }
+            ViewGroup root = (ViewGroup) act.findViewById(android.R.id.content);
+            if (root == null) {
+                return;
+            }
+            LinearLayout box = new LinearLayout(act);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setPadding(dp(act, 16), dp(act, 12), dp(act, 16), dp(act, 12));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(0xFF16241F);
+            bg.setCornerRadius(dp(act, 14));
+            bg.setStroke(dp(act, 1), 0xFF2E4A42);
+            box.setBackground(bg);
+
+            TextView line = new TextView(act);
+            line.setText("عشان نعرض أسماء جهات الاتصال جنب الحسابات، محتاجين إذن الوصول لجهات الاتصال.");
+            line.setTextSize(13f);
+            line.setTextColor(0xFFD4E2E0);
+            line.setGravity(Gravity.START);
+            box.addView(line);
+
+            Button grant = new Button(act);
+            grant.setText("اسمح بالوصول");
+            grant.setAllCaps(false);
+            grant.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    ask(act);
+                }
+            });
+            box.addView(grant);
+
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMargins(dp(act, 16), dp(act, 8), dp(act, 16), dp(act, 8));
+            root.addView(box, lp);
+            Log.i(TAG, "B");
+        } catch (Throwable t) {
+        }
+    }
+
+    private static int dp(Context c, int v) {
+        return (int) (v * c.getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    /* ---------- خريطة الحساب → الرقم، من المزامنة، على الجهاز بس ---------- */
+
+    /** بنمسك الأرقام اللي المزامنة بعتتها، ونربطها بالـuids اللي رجعت بنفس الترتيب. */
+    public static void holdPhones(JSONArray phones) {
+        try {
+            pendingPhones = phones == null ? "" : phones.toString();
+        } catch (Throwable t) {
+        }
+    }
+
+    public static void zipUids(java.util.Collection<?> uids) {
+        try {
+            if (app == null || uids == null || uids.isEmpty() || pendingPhones.length() == 0) {
+                return;
+            }
+            JSONArray ph = new JSONArray(pendingPhones);
+            Object[] ids = uids.toArray();
+            int n = Math.min(ph.length(), ids.length);
+            if (n == 0) {
+                return;
+            }
+            android.content.SharedPreferences.Editor e =
+                    app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
+            for (int i = 0; i < n; i++) {
+                String uid = String.valueOf(ids[i]);
+                String phone = ph.optString(i, "");
+                if (uid.length() > 0 && phone.length() > 0) {
+                    e.putString("p_" + uid, phone);
+                }
+            }
+            e.apply();
+            Log.i(TAG, "Z");
+        } catch (Throwable t) {
+        } finally {
+            pendingPhones = "";
+        }
+    }
+
+    /** ربط حساب برقم على الجهاز (بيستخدمه الاختبار والشاشة نفسها). */
+    public static void remember(String uid, String phone) {
+        try {
+            if (app == null || uid == null || uid.length() == 0 || phone == null || phone.length() == 0) {
+                return;
+            }
+            app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                    .putString("p_" + uid, phone).apply();
+        } catch (Throwable t) {
+        }
+    }
+
+    public static String phoneFor(Context c, String uid) {
+        try {
+            if (c == null || uid == null || uid.length() == 0) {
+                return "";
+            }
+            String v = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("p_" + uid, "");
+            return v == null ? "" : v;
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /* ---------- البحث في جهات اتصال الموبايل ---------- */
 
     private static String digits(String s) {
         StringBuilder b = new StringBuilder();
@@ -56,7 +195,6 @@ public final class LocalName {
         return a.substring(a.length() - n).equals(b.substring(b.length() - n));
     }
 
-    /** الاسم اللي في جهات اتصال الموبايل للرقم ده، أو "" لو مش موجود. */
     public static String nameOf(Context c, String phone) {
         String want = digits(phone);
         if (want.length() < 7) {
@@ -83,7 +221,6 @@ public final class LocalName {
                 }
             }
         }
-        /* لو الرقم متخزن بصيغة تانية، بنلف على الأرقام ونقارن آخر الأرقام */
         Cursor all = null;
         try {
             all = c.getContentResolver().query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
@@ -114,10 +251,10 @@ public final class LocalName {
         return "";
     }
 
-    /** السطر النهائي: الاسم، وبعده اسم جهة الاتصال بين قوسين لو الرقم موجود عندنا. */
+    /* ---------- السطر اللي بيتعرض ---------- */
+
     public static String line(Context c, String raw, String phone) {
         String base = raw == null ? "" : raw;
-        /* أي قوسين جايين من السيرفر بنشيلهم: مكان الاسم الحقيقي، مش placeholder */
         String t = base.trim();
         if (t.endsWith(")")) {
             int open = t.lastIndexOf('(');
@@ -128,18 +265,38 @@ public final class LocalName {
         if (base.length() == 0) {
             return "";
         }
-        if (phone == null || phone.length() == 0 || !granted(c)) {
+        if (!granted(c)) {
+            Log.i(TAG, "P");
+            return base;
+        }
+        if (phone == null || phone.length() == 0) {
+            Log.i(TAG, "N");
             return base;
         }
         String n = nameOf(c, phone);
         if (n.length() == 0) {
+            Log.i(TAG, "X");
             return base;
         }
+        Log.i(TAG, "M");
         return base + " (" + n + ")";
     }
 
-    /** الرقم ممكن ييجي بأي اسم حقل من السيرفر، بنجرب كل الاحتمالات. */
-    public static String phoneOf(org.json.JSONObject o) {
+    /** صف الحساب: الرقم من خريطة المزامنة الأول، وبعدين من مستند الحساب لو فيه. */
+    public static String row(Context c, String raw, JSONObject o) {
+        String uid = "";
+        try {
+            uid = o == null ? "" : o.optString("uid", "");
+        } catch (Throwable t) {
+        }
+        String phone = phoneFor(c, uid);
+        if (phone.length() == 0) {
+            phone = phoneOf(o);
+        }
+        return line(c, raw, phone);
+    }
+
+    public static String phoneOf(JSONObject o) {
         if (o == null) {
             return "";
         }
@@ -154,7 +311,7 @@ public final class LocalName {
             }
         }
         try {
-            org.json.JSONArray a = o.optJSONArray("phones");
+            JSONArray a = o.optJSONArray("phones");
             if (a != null) {
                 for (int i = 0; i < a.length(); i++) {
                     String v = a.optString(i, "");
@@ -166,10 +323,5 @@ public final class LocalName {
         } catch (Throwable t) {
         }
         return "";
-    }
-
-    /** السطر كامل من صف الحساب: الاسم + اسم جهة الاتصال لو الرقم عندنا. */
-    public static String row(Context c, String raw, org.json.JSONObject o) {
-        return line(c, raw, phoneOf(o));
     }
 }
