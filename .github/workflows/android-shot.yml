@@ -43,6 +43,9 @@ on:
       revoke_contacts:
         description: Set to 1 to revoke READ_CONTACTS before the screenshot
         required: false
+      allow_install:
+        description: Set to 1 to grant the install-unknown-apps allowance before the screenshot
+        required: false
         default: "0"
 
 jobs:
@@ -87,6 +90,7 @@ jobs:
             adb shell pm grant com.alamchat.app android.permission.WRITE_CONTACTS || true
             if [ "${{ inputs.revoke_contacts }}" = "1" ]; then adb shell pm revoke com.alamchat.app android.permission.READ_CONTACTS || true; fi
             adb shell appops set com.alamchat.app MANAGE_EXTERNAL_STORAGE allow || true
+            if [ "${{ inputs.allow_install }}" = "1" ]; then adb shell appops set com.alamchat.app REQUEST_INSTALL_PACKAGES allow || true; adb shell appops get com.alamchat.app REQUEST_INSTALL_PACKAGES || true; fi
             # put one photo in the gallery so the sheet is not in its empty state
             echo "iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAIAAAD/gAIDAAAAOklEQVR4nO3BAQ0AAADCoPdPbQ8HFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPBqYwAAAe0l1VQAAAAASUVORK5CYII=" | base64 -d > /tmp/test-photo.png
             adb push /tmp/test-photo.png /sdcard/Pictures/test-photo.png
