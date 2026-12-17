@@ -15,6 +15,14 @@ on:
         description: Emulator API level (google_apis image, has a camera app)
         required: true
         default: "30"
+      tap:
+        description: Optional tap before the screenshot, as "x y" in device pixels
+        required: false
+        default: ""
+      wait_after_tap:
+        description: Seconds to wait after the tap
+        required: false
+        default: "12"
 
 jobs:
   shot:
@@ -52,12 +60,20 @@ jobs:
           script: |
             set -x
             adb install -r app.apk
+            adb shell pm grant com.alamchat.app android.permission.READ_EXTERNAL_STORAGE || true
+            adb shell pm grant com.alamchat.app android.permission.READ_MEDIA_IMAGES || true
+            adb shell pm grant com.alamchat.app android.permission.POST_NOTIFICATIONS || true
+            adb shell appops set com.alamchat.app MANAGE_EXTERNAL_STORAGE allow || true
             adb shell wm size 1080x1920 || true
             adb shell wm density 420 || true
             adb shell wm dismiss-keyguard || true
             adb shell input keyevent 82 || true
             adb shell am start -n "${{ inputs.activity }}"
             sleep 15
+            if [ -n "${{ inputs.tap }}" ]; then
+              adb shell input tap ${{ inputs.tap }}
+              sleep ${{ inputs.wait_after_tap }}
+            fi
             adb shell dumpsys window | grep -m1 mCurrentFocus || true
             adb shell cmd package query-activities --brief -a android.media.action.IMAGE_CAPTURE > camera.txt 2>&1 || true
             adb shell pm list packages | grep -i camera >> camera.txt 2>&1 || true
