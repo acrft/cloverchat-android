@@ -46,12 +46,4 @@ public final class Logout {
         } catch (Throwable t) {
         }
     }
-
-    /* الخروج بيشيل حساب CloverChat من قائمة حسابات الموبايل */
-    static void dropAccount(android.content.Context c) {
-        try {
-            CloverAccount.sync(c);
-        } catch (Throwable t) {
-        }
-    }
 }

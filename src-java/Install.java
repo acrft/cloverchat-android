@@ -85,11 +85,56 @@ public final class Install {
             return "مفيش ملف تحديث جاهز على الجهاز، اضغط تحديث تاني";
         }
         try {
+            /* على أندرويد 8+ بنستخدم جلسة المثبّت نفسه: مفيش شوّس "افتح بواسطة" */
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                try {
+                    android.content.pm.PackageInstaller pi = a.getPackageManager().getPackageInstaller();
+                    android.content.pm.PackageInstaller.SessionParams sp =
+                            new android.content.pm.PackageInstaller.SessionParams(
+                                    android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+                    sp.setAppPackageName(a.getPackageName());
+                    int id = pi.createSession(sp);
+                    android.content.pm.PackageInstaller.Session session = pi.openSession(id);
+                    java.io.InputStream in = new java.io.FileInputStream(f);
+                    java.io.OutputStream out = session.openWrite("base.apk", 0, f.length());
+                    byte[] buf = new byte[65536];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                    }
+                    session.fsync(out);
+                    out.close();
+                    in.close();
+                    android.app.PendingIntent pi2 = android.app.PendingIntent.getBroadcast(a, id,
+                            new Intent("com.alamchat.app.INSTALL_RESULT")
+                                    .setPackage(a.getPackageName())
+                                    .putExtra("session", id),
+                            android.app.PendingIntent.FLAG_UPDATE_CURRENT
+                                    | android.app.PendingIntent.FLAG_MUTABLE);
+                    session.commit(pi2.getIntentSender());
+                    session.close();
+                    return null;
+                } catch (Throwable t) {
+                    /* لو الجلسة فشلت بنرجع لطريقة الـintent الصريحة */
+                }
+            }
             Uri uri = FileProvider.getUriForFile(a, "com.alamchat.app.fileprovider", f);
             Intent i = new Intent(Intent.ACTION_VIEW);
             i.setDataAndType(uri, "application/vnd.android.package-archive");
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            /* بنوجّه للسمة صريح لو موجودة: مفيش شوّس */
+            java.util.List<android.content.pm.ResolveInfo> ri = a.getPackageManager()
+                    .queryIntentActivities(i, 0);
+            for (int k = 0; k < ri.size(); k++) {
+                String pkg = ri.get(k).activityInfo.packageName;
+                if (pkg.equals("com.google.android.packageinstaller")
+                        || pkg.equals("com.android.packageinstaller")
+                        || pkg.equals("com.samsung.android.packageinstaller")) {
+                    i.setPackage(pkg);
+                    break;
+                }
+            }
             a.startActivity(i);
             return null;
         } catch (Throwable t) {
@@ -322,10 +367,11 @@ public final class Install {
 
     /** Bytes on disk so far, phrased for a human, when the server sends no length. */
     static String bytesText(long b) {
+        /* العزل جوه الدالة نفسها: أي حد بيستخدمها بياخد الرقم والوحدة في ران واحد */
         if (b >= 1024L * 1024L) {
-            return String.format(java.util.Locale.US, "%.1f م.ب", b / 1048576.0);
+            return iso(String.format(java.util.Locale.US, "%.1f م.ب", b / 1048576.0));
         }
-        return (b / 1024L) + " ك.ب";
+        return iso((b / 1024L) + " ك.ب");
     }
 
     public interface Progress {
@@ -354,7 +400,7 @@ public final class Install {
                                     bar.setProgress(v);
                                 }
                                 if (pct != null) {
-                                    pct.setText(iso(v + "%") + " · " + iso(bytesText(read)) + " من " + iso(bytesText(all)));
+                                    pct.setText(iso(v + "%") + " · " + bytesText(read) + " من " + bytesText(all));
                                 }
                                 DownNotif.progress(act, v, read, all);
                             } else {
