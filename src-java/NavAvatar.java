@@ -70,6 +70,28 @@ public final class NavAvatar {
             }
             return;
         }
+        /* نفس محمّل الصور اللي هيدر الملف الشخصي بيستخدمه، عشان التاب والصورة الكبيرة يبقوا نفس الحاجة */
+        try {
+            final android.widget.ImageView probe = new android.widget.ImageView(v.getContext());
+            probe.setTag(u);
+            Avatars.INSTANCE.load(probe, u, initial == null ? "" : initial);
+            for (final long delay : new long[]{250L, 700L, 1500L, 3000L}) {
+                v.postDelayed(new Runnable() {
+                    public void run() {
+                        try {
+                            android.graphics.drawable.Drawable d = probe.getDrawable();
+                            if (d == null || !u.equals(probe.getTag())) {
+                                return;
+                            }
+                            v.setText("");
+                            v.setBackgroundDrawable(d);
+                        } catch (Throwable t) {
+                        }
+                    }
+                }, delay);
+            }
+        } catch (Throwable t) {
+        }
         /* المسار ممكن يكون ملف على الجهاز (صورة لسه متغيرة) مش لينك */
         try {
             v.setTag(u);

@@ -173,12 +173,12 @@ public final class ProfileFace {
             }
             loadPhoto(a, photo, init, fallbackName);
 
-            ImageView cam = icon(a, "ic_camera", 0xFF0D1916, 34);
-            cam.setBackground(oval(0xFF55E99D));
-            FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(dp(screen, 34), dp(screen, 34),
+            /* شارة واتساب: دايرة خضرا مليانة، كاميرا بيضا في نصها، مقاسها تلت الصورة */
+            int badge = dp(screen, 40);
+            ImageView cam = icon(a, "ic_camera", 0xFFFFFFFF, 26);
+            cam.setBackground(oval(0xFF36E99E));
+            FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(badge, badge,
                     Gravity.BOTTOM | Gravity.END);
-            clp.bottomMargin = dp(screen, 2);
-            clp.rightMargin = dp(screen, 2);
             avatarBox.addView(cam, clp);
             cam.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
