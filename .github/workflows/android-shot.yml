@@ -64,6 +64,15 @@ jobs:
             adb shell pm grant com.alamchat.app android.permission.READ_MEDIA_IMAGES || true
             adb shell pm grant com.alamchat.app android.permission.POST_NOTIFICATIONS || true
             adb shell appops set com.alamchat.app MANAGE_EXTERNAL_STORAGE allow || true
+            # put one photo in the gallery so the sheet is not in its empty state
+            python3 - <<'PYPNG'
+            import base64
+            png = base64.b64decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAIAAAD/gAIDAAAAOklEQVR4nO3BAQ0AAADCoPdPbQ8HFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPBqYwAAAe0l1VQAAAAASUVORK5CYII=")
+            open('/tmp/test-photo.png','wb').write(png)
+            PYPNG
+            adb push /tmp/test-photo.png /sdcard/Pictures/test-photo.png
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/test-photo.png || true
             adb shell wm size 1080x1920 || true
             adb shell wm density 420 || true
             adb shell wm dismiss-keyguard || true
