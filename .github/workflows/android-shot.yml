@@ -73,6 +73,8 @@ jobs:
             adb shell input tap ${{ inputs.tap }} > /dev/null 2>&1 || true
             sleep ${{ inputs.wait_after_tap }}
             adb shell dumpsys window | grep -m1 mCurrentFocus || true
+            adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
+            adb shell cat /sdcard/ui.xml > ui.xml 2>/dev/null || true
             adb shell cmd package query-activities --brief -a android.media.action.IMAGE_CAPTURE > camera.txt 2>&1 || true
             adb shell pm list packages | grep -i camera >> camera.txt 2>&1 || true
             cat camera.txt
@@ -89,4 +91,5 @@ jobs:
             shot.png
             logcat.txt
             camera.txt
+            ui.xml
           if-no-files-found: warn
