@@ -54,7 +54,14 @@ public final class UpdateRow {
                         Install.cancel();
                         return;
                     }
-                    if (pending != null && Install.hasVerified(a, pendingMd5)) {
+                    if (Install.hasVerified(a, pendingMd5)
+                            || (pending == null && Install.hasFile(a))) {
+                        if (!Install.canInstall(a)) {
+                            status.setText("محتاج تسمح لـ\u2066CloverChat\u2069 إنه يثبّت التطبيقات من الشاشة اللي هتفتح، وبعدها اضغط تثبيت تاني.");
+                            Install.openInstallSettings(a);
+                            setInstallReady(a, btn);
+                            return;
+                        }
                         String why = Install.installNow(a);
                         setInstallReady(a, btn);
                         status.setText(why == null ? "افتح المثبّت واتبع الخطوات" : why);
@@ -203,7 +210,14 @@ public final class UpdateRow {
                         Install.cancel();
                         return;
                     }
-                    if (pending != null && Install.hasVerified(a, pendingMd5)) {
+                    if (Install.hasVerified(a, pendingMd5)
+                            || (pending == null && Install.hasFile(a))) {
+                        if (!Install.canInstall(a)) {
+                            status.setText("محتاج تسمح لـ\u2066CloverChat\u2069 إنه يثبّت التطبيقات من الشاشة اللي هتفتح، وبعدها اضغط تثبيت تاني.");
+                            Install.openInstallSettings(a);
+                            setInstallReady(a, btn);
+                            return;
+                        }
                         String why = Install.installNow(a);
                         setInstallReady(a, btn);
                         status.setText(why == null ? "افتح المثبّت واتبع الخطوات" : why);

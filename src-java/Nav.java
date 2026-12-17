@@ -227,10 +227,31 @@ public final class Nav {
                 return "";
             }
             org.json.JSONObject p = s.profile();
-            return p == null ? "" : p.optString("photo", "");
+            String v = p == null ? "" : p.optString("photo", "");
+            if (v != null && v.trim().length() > 0) {
+                return v.trim();
+            }
         } catch (Throwable t) {
-            return "";
         }
+        /* مفيش لينك في البروفايل: نستخدم أحدث صورة محفوظة على الجهاز، عشان التاب يتحدّث بعد التغيير */
+        try {
+            java.io.File best = null;
+            java.io.File[] fs = a.getCacheDir().listFiles();
+            if (fs != null) {
+                for (int i = 0; i < fs.length; i++) {
+                    java.io.File f = fs[i];
+                    if (f.getName().startsWith("avatar_") && f.length() > 0L
+                            && (best == null || f.lastModified() > best.lastModified())) {
+                        best = f;
+                    }
+                }
+            }
+            if (best != null) {
+                return best.getAbsolutePath();
+            }
+        } catch (Throwable t) {
+        }
+        return "";
     }
 
     private static boolean updNew(Activity a) {

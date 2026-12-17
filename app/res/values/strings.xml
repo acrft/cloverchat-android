@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_version">5.62</string>
+    <string name="app_version">5.63</string>
     <string name="app_name">CloverChat</string>
     <string name="cd_attach">إرفاق صورة</string>
     <string name="cd_back">رجوع</string>

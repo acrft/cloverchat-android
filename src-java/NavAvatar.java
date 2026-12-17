@@ -70,6 +70,19 @@ public final class NavAvatar {
             }
             return;
         }
+        /* المسار ممكن يكون ملف على الجهاز (صورة لسه متغيرة) مش لينك */
+        try {
+            v.setTag(u);
+        } catch (Throwable t) {
+        }
+        if (!u.startsWith("http")) {
+            Bitmap local = fromDisk(v.getContext(), u);
+            if (local != null) {
+                cache.put(u, local);
+                show(v, local, u);
+                return;
+            }
+        }
         Bitmap hit = cache.get(u);
         if (hit != null) {
             show(v, hit, u);
@@ -101,6 +114,25 @@ public final class NavAvatar {
                 }
             }
         }).start();
+    }
+
+    /** صورة محفوظة على الجهاز: مسار كامل أو اسم ملف جوه مجلدات التطبيق */
+    private static Bitmap fromDisk(android.content.Context c, String u) {
+        try {
+            java.io.File f = new java.io.File(u);
+            if (!f.isAbsolute()) {
+                f = new java.io.File(c.getFilesDir(), u);
+                if (!f.exists()) {
+                    f = new java.io.File(c.getCacheDir(), u);
+                }
+            }
+            if (!f.exists() || f.length() <= 0L) {
+                return null;
+            }
+            return android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath());
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     private static void show(TextView v, Bitmap b, String u) {

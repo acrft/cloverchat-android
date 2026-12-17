@@ -78,10 +78,23 @@ public final class Install {
         }
     }
 
+    /** الملف الجاهز على القرص كفاية للتثبيت حتى لو الصف ده اتcreation من غير pending */
+    public static boolean hasFile(Activity a) {
+        try {
+            File f = Prefetch.ready(a);
+            return f != null && f.exists() && f.length() > 0L;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     /** بيفتح مثبّت النظام على الملف اللي نزل. بيرجع سبب الفشل بالعربي، أو null لو اتفتح */
     public static String installNow(Activity a) {
         File f = Prefetch.ready(a);
+        android.util.Log.i("InstallTap", "tap path=" + f.getAbsolutePath() + " size=" + f.length()
+                + " canInstall=" + canInstall(a) + " sdk=" + android.os.Build.VERSION.SDK_INT);
         if (!f.exists() || f.length() <= 0L) {
+            android.util.Log.e("InstallTap", "no file at the tap: path=" + f.getAbsolutePath());
             return "مفيش ملف تحديث جاهز على الجهاز، اضغط تحديث تاني";
         }
         try {
@@ -111,11 +124,13 @@ public final class Install {
                                     .putExtra("session", id),
                             android.app.PendingIntent.FLAG_UPDATE_CURRENT
                                     | android.app.PendingIntent.FLAG_MUTABLE);
+                    android.util.Log.i("InstallTap", "session " + id + " committing " + f.length() + " bytes");
                     session.commit(pi2.getIntentSender());
                     session.close();
+                    android.util.Log.i("InstallTap", "session " + id + " committed");
                     return null;
                 } catch (Throwable t) {
-                    /* لو الجلسة فشلت بنرجع لطريقة الـintent الصريحة */
+                    android.util.Log.e("InstallTap", "session failed: " + t.getClass().getName() + ": " + t.getMessage(), t);
                 }
             }
             Uri uri = FileProvider.getUriForFile(a, "com.alamchat.app.fileprovider", f);
@@ -135,9 +150,11 @@ public final class Install {
                     break;
                 }
             }
+            android.util.Log.i("InstallTap", "intent fallback package=" + i.getPackage() + " uri=" + uri);
             a.startActivity(i);
             return null;
         } catch (Throwable t) {
+            android.util.Log.e("InstallTap", "intent failed: " + t.getClass().getName() + ": " + t.getMessage(), t);
             String n = t.getClass().getSimpleName();
             if (t.getMessage() != null && t.getMessage().length() > 0) {
                 n = n + ": " + t.getMessage();
@@ -184,7 +201,7 @@ public final class Install {
         }
         if (pct != null) {
             try {
-                pct.setText(iso("0%") + " · " + iso("0 ك.ب"));
+                pct.setText(progressLine(0, 0L, 0L));
                 pct.setVisibility(View.VISIBLE);
             } catch (Throwable t) {
             }
@@ -365,6 +382,14 @@ public final class Install {
         return "\u2066" + v + "\u2069";
     }
 
+    /** سطر التقدم كله من مكان واحد: النسبة وكل حجم في ران معزول لوحده، فمفيش قلب */
+    static String progressLine(int pct, long read, long all) {
+        if (all <= 0L) {
+            return iso(pct + "%") + " \u00b7 " + bytesText(read);
+        }
+        return iso(pct + "%") + " \u00b7 " + bytesText(read) + " من " + bytesText(all);
+    }
+
     /** Bytes on disk so far, phrased for a human, when the server sends no length. */
     static String bytesText(long b) {
         /* العزل جوه الدالة نفسها: أي حد بيستخدمها بياخد الرقم والوحدة في ران واحد */
@@ -400,7 +425,7 @@ public final class Install {
                                     bar.setProgress(v);
                                 }
                                 if (pct != null) {
-                                    pct.setText(iso(v + "%") + " · " + bytesText(read) + " من " + bytesText(all));
+                                    pct.setText(progressLine(v, read, all));
                                 }
                                 DownNotif.progress(act, v, read, all);
                             } else {

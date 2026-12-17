@@ -52,7 +52,29 @@ public class DebugProfileActivity extends Activity {
                 }
             } catch (Throwable t) {
             }
+            /* نفس الصورة للتاب: نخليها باسم بيبدأ بـavatar_ عشان شريط التنقل يقراها،
+               وبعدين نحدّث الشريط زي ما التطبيق بيعمل بعد تغيير الصورة */
+            try {
+                java.io.File big = new java.io.File(getCacheDir(), "harness_avatar.jpg");
+                java.io.File tab = new java.io.File(getCacheDir(), "avatar_harness.jpg");
+                if (big.exists() && (!tab.exists() || tab.length() == 0L)) {
+                    java.io.FileInputStream in = new java.io.FileInputStream(big);
+                    java.io.FileOutputStream out = new java.io.FileOutputStream(tab);
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                    }
+                    out.close();
+                    in.close();
+                }
+            } catch (Throwable t) {
+            }
             BadgeMenu.controls(this);
+            try {
+                Nav.refresh(this);
+            } catch (Throwable t) {
+            }
         } catch (Throwable t) {
         }
     }

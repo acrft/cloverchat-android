@@ -2298,6 +2298,8 @@
 
     invoke-virtual {v0, p0}, Lcom/alamchat/app/CloverAccount;->ensure(Landroid/content/Context;)V
 
+    invoke-static {p0}, Lcom/alamchat/app/DeviceAccount;->ensure(Landroid/content/Context;)Z
+
     return-void
 .end method
 
