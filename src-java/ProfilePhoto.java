@@ -268,16 +268,6 @@ public final class ProfilePhoto {
         return i;
     }
 
-    private void sharePhoto() {
-        try {
-            Intent i = new Intent(Intent.ACTION_SEND);
-            i.setType("text/plain");
-            i.putExtra(Intent.EXTRA_TEXT, "CloverChat");
-            act.startActivity(Intent.createChooser(i, "مشاركة"));
-        } catch (Throwable t) {
-        }
-    }
-
     public View rootView() {
         return root;
     }
