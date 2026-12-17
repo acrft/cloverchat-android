@@ -73,6 +73,9 @@ public final class OfflineLine {
 
             if (bar != null && bar.getParent() == root) {
                 show(a, offline(a));
+                if (tick == null) {
+                    start(a);
+                }
                 return;
             }
 
@@ -114,7 +117,9 @@ public final class OfflineLine {
             tick = new Runnable() {
                 public void run() {
                     try {
-                        if (bar == null) {
+                        if (bar == null || !bar.isAttachedToWindow()) {
+                            /* الشاشة اتقفلت: السؤال يتوقف خلاص ومش بيعيد نفسه */
+                            stop();
                             return;
                         }
                         boolean sysOff = offline(a);
@@ -125,7 +130,7 @@ public final class OfflineLine {
                         }
                         Log.i("OfflineLine", "tick sysOff=" + sysOff + " attached=" + bar.isAttachedToWindow()
                                 + " vis=" + bar.getVisibility());
-                        handler.postDelayed(this, 4000);
+                        handler.postDelayed(this, 15000);
                     } catch (Throwable t) {
                     }
                 }
@@ -143,6 +148,17 @@ public final class OfflineLine {
                     show(a, off);
                 }
             });
+        } catch (Throwable t) {
+        }
+    }
+
+    /** بيتنده من onDestroy: مفيش سؤال تاني بعد ما الشاشة تروح. */
+    public static void stop() {
+        try {
+            if (handler != null && tick != null) {
+                handler.removeCallbacks(tick);
+            }
+            tick = null;
         } catch (Throwable t) {
         }
     }

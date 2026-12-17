@@ -355,8 +355,8 @@ public final class Accounts {
         try {
             HttpURLConnection c = (HttpURLConnection) new URL(url + ".json?auth=" + idToken).openConnection();
             c.setRequestMethod("PUT");
-            c.setConnectTimeout(5000);
-            c.setReadTimeout(8000);
+            c.setConnectTimeout(10000);
+            c.setReadTimeout(20000);
             c.setDoOutput(true);
             c.setRequestProperty("content-type", "application/json");
             OutputStream os = c.getOutputStream();
@@ -436,8 +436,8 @@ public final class Accounts {
         try {
             HttpURLConnection c = (HttpURLConnection) new URL(url + ".json?auth=" + idToken).openConnection();
             c.setRequestMethod("PUT");
-            c.setConnectTimeout(5000);
-            c.setReadTimeout(8000);
+            c.setConnectTimeout(10000);
+            c.setReadTimeout(20000);
             c.setDoOutput(true);
             c.setRequestProperty("content-type", "application/json");
             OutputStream os = c.getOutputStream();
