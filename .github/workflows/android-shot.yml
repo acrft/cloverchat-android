@@ -70,10 +70,8 @@ jobs:
             adb shell input keyevent 82 || true
             adb shell am start -n "${{ inputs.activity }}"
             sleep 15
-            if [ -n "${{ inputs.tap }}" ]; then
-              adb shell input tap ${{ inputs.tap }}
-              sleep ${{ inputs.wait_after_tap }}
-            fi
+            adb shell input tap ${{ inputs.tap }} > /dev/null 2>&1 || true
+            sleep ${{ inputs.wait_after_tap }}
             adb shell dumpsys window | grep -m1 mCurrentFocus || true
             adb shell cmd package query-activities --brief -a android.media.action.IMAGE_CAPTURE > camera.txt 2>&1 || true
             adb shell pm list packages | grep -i camera >> camera.txt 2>&1 || true
