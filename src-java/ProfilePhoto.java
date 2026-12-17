@@ -87,30 +87,6 @@ public final class ProfilePhoto {
         bar.addView(title, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(56), Gravity.CENTER));
 
-        LinearLayout actions = new LinearLayout(act);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-        actions.setGravity(Gravity.CENTER_VERTICAL);
-        TextView share = glyph("↗", 22);
-        share.setGravity(Gravity.CENTER);
-        share.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                sharePhoto();
-            }
-        });
-        TextView pencil = glyph("✎", 22);
-        pencil.setGravity(Gravity.CENTER);
-        pencil.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                showSheet();
-            }
-        });
-        actions.addView(share, new LinearLayout.LayoutParams(dp(48), dp(48)));
-        actions.addView(pencil, new LinearLayout.LayoutParams(dp(48), dp(48)));
-        FrameLayout.LayoutParams alp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dp(48), Gravity.END | Gravity.CENTER_VERTICAL);
-        alp.rightMargin = dp(8);
-        bar.addView(actions, alp);
-
         /* الصورة: مربع بحواف مدوّرة، مش قص كامل */
         int side = Math.min(w - dp(48), dp(360));
         ImageView photo = new ImageView(act);
@@ -134,7 +110,7 @@ public final class ProfilePhoto {
                 }
             } catch (Throwable t) {
             }
-            AvatarFill.apply(photo, url, name);
+            FullPhoto.load(photo, url);
         } catch (Throwable t) {
         }
     }
