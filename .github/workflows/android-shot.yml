@@ -59,6 +59,9 @@ jobs:
             adb shell am start -n "${{ inputs.activity }}"
             sleep 15
             adb shell dumpsys window | grep -m1 mCurrentFocus || true
+            adb shell cmd package query-activities --brief -a android.media.action.IMAGE_CAPTURE > camera.txt 2>&1 || true
+            adb shell pm list packages | grep -i camera >> camera.txt 2>&1 || true
+            cat camera.txt
             adb exec-out screencap -p > shot.png
             adb logcat -d > logcat.txt
             ls -l shot.png
@@ -71,4 +74,5 @@ jobs:
           path: |
             shot.png
             logcat.txt
+            camera.txt
           if-no-files-found: warn
