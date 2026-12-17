@@ -23,6 +23,14 @@ on:
         description: Seconds to wait after the tap
         required: false
         default: "12"
+      tap2:
+        description: Optional second tap, as "x y"
+        required: false
+        default: ""
+      wait_after_tap2:
+        description: Seconds to wait after the second tap
+        required: false
+        default: "10"
 
 jobs:
   shot:
@@ -76,6 +84,8 @@ jobs:
             sleep 15
             adb shell input tap ${{ inputs.tap }} > /dev/null 2>&1 || true
             sleep ${{ inputs.wait_after_tap }}
+            adb shell input tap ${{ inputs.tap2 }} > /dev/null 2>&1 || true
+            sleep ${{ inputs.wait_after_tap2 }}
             adb shell dumpsys window | grep -m1 mCurrentFocus || true
             adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
             adb shell cat /sdcard/ui.xml > ui.xml 2>/dev/null || true
