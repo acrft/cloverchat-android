@@ -24,6 +24,11 @@ public final class FullPhoto {
         if (view == null) {
             return;
         }
+        /* نفس محمّل صورة الهيدر: بيجيب اللينك أو الملف اللي على الجهاز */
+        try {
+            Avatars.INSTANCE.load(view, urlOrPath, "");
+        } catch (Throwable t) {
+        }
         final Handler ui = new Handler(Looper.getMainLooper());
         new Thread(new Runnable() {
             public void run() {

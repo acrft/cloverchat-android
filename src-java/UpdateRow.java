@@ -54,6 +54,11 @@ public final class UpdateRow {
                         Install.cancel();
                         return;
                     }
+                    if (dropIfAlreadyInstalled(a)) {
+                        status.setText("أنت على أحدث إصدار (" + versionName(a) + ")");
+                        btn.setText("تحقق");
+                        return;
+                    }
                     if (Install.hasVerified(a, pendingMd5)
                             || (pending == null && Install.hasFile(a))) {
                         if (!Install.canInstall(a)) {
@@ -201,7 +206,12 @@ public final class UpdateRow {
                     final ProgressBar bar, final TextView pct) {
         try {
             pending = null;
-            status.setText("لسه ما اتحققناش من التحديث");
+            /* ملف قديم لنفس الإصدار المتثبت: يتشال قبل ما الصف يتعرض */
+            if (dropIfAlreadyInstalled(a)) {
+                status.setText("أنت على أحدث إصدار (" + versionName(a) + ")");
+            } else {
+                status.setText("لسه ما اتحققناش من التحديث");
+            }
             btn.setText("تحقق");
             btn.setEnabled(true);
             btn.setOnClickListener(new View.OnClickListener() {
@@ -234,6 +244,31 @@ public final class UpdateRow {
             });
         } catch (Throwable t) {
         }
+    }
+
+    /**
+     * لو الملف اللي على الجهاز بتاع نفس الإصدار اللي متثبت (أو أقدم)، يبقى مفيش تحديث:
+     * بنمسح الملف عشان الصف ميعرضش "تثبيت" لإصدار هو أصلاً شغال عليه.
+     */
+    static boolean dropIfAlreadyInstalled(Activity a) {
+        try {
+            java.io.File f = Prefetch.ready(a);
+            if (f == null || !f.exists() || f.length() <= 0L) {
+                return false;
+            }
+            android.content.pm.PackageInfo pi = a.getPackageManager()
+                    .getPackageArchiveInfo(f.getAbsolutePath(), 0);
+            if (pi == null) {
+                return false;
+            }
+            int have = versionCode(a);
+            if (have >= pi.versionCode) {
+                Install.wipe(f);
+                return true;
+            }
+        } catch (Throwable t) {
+        }
+        return false;
     }
 
     /** مرة واحدة في كل تشغيل: الشاشة بتترسم الأول، وبعدها الفحص في الخلفية لوحده */

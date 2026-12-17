@@ -31,12 +31,18 @@ public final class BadgeMenu {
             if (v == null) {
                 return;
             }
+            /* الشارة نفسها: دايرة خضرا مليانة، والرِبِل فوقها كـforeground.
+               قبل كده كنا بنستبدل الخلفية بالرِبِل، فالدايرة الخضرا كانت بتختفي. */
+            GradientDrawable fill = new GradientDrawable();
+            fill.setShape(GradientDrawable.OVAL);
+            fill.setColor(0xFF36E99E);
+            v.setBackground(fill);
             GradientDrawable mask = new GradientDrawable();
             mask.setColor(Color.WHITE);
             mask.setShape(GradientDrawable.OVAL);
-            RippleDrawable ripple = new RippleDrawable(
-                    ColorStateList.valueOf(0x55FFFFFF), null, mask);
-            v.setBackground(ripple);
+            if (android.os.Build.VERSION.SDK_INT >= 23) {
+                v.setForeground(new RippleDrawable(ColorStateList.valueOf(0x55FFFFFF), null, mask));
+            }
         } catch (Throwable t) {
         }
     }

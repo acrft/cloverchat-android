@@ -195,11 +195,47 @@ public final class LocalName {
         return a.substring(a.length() - n).equals(b.substring(b.length() - n));
     }
 
+    /** أشكال الرقم اللي بنجربها: زي ما هو، من غير الصفر، وبكود الدولة */
+    private static String[] forms(String phone) {
+        String d = digits(phone);
+        if (d.length() < 7) {
+            return new String[0];
+        }
+        String bare = d.startsWith("00") ? d.substring(2) : d;
+        String noZero = bare.startsWith("0") ? bare.substring(1) : bare;
+        java.util.LinkedHashSet<String> set = new java.util.LinkedHashSet<String>();
+        set.add(phone == null ? "" : phone.trim());
+        set.add(d);
+        set.add(bare);
+        set.add(noZero);
+        if (noZero.length() >= 9) {
+            set.add("+20" + noZero);
+            set.add("0020" + noZero);
+            set.add("20" + noZero);
+            set.add("0" + noZero);
+        }
+        set.remove("");
+        return set.toArray(new String[0]);
+    }
+
     public static String nameOf(Context c, String phone) {
         String want = digits(phone);
         if (want.length() < 7) {
             return "";
         }
+        String[] cand = forms(phone);
+        for (int i = 0; i < cand.length; i++) {
+            String n = lookup(c, cand[i]);
+            if (n.length() > 0) {
+                Log.i(TAG, "F" + i);
+                return n;
+            }
+        }
+        Log.i(TAG, "S");
+        return scanAll(c, want);
+    }
+
+    private static String lookup(Context c, String phone) {
         Cursor cur = null;
         try {
             Uri uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
@@ -221,6 +257,10 @@ public final class LocalName {
                 }
             }
         }
+        return "";
+    }
+
+    private static String scanAll(Context c, String want) {
         Cursor all = null;
         try {
             all = c.getContentResolver().query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
