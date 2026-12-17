@@ -480,9 +480,10 @@ public final class UpdateRow {
                                 pendingSize = f.size;
                                 /* الاسم كان بيتصفر ومحدش بيحطه، فالسطر كان بيطلع "إصدار جديد:  (v257)" */
                                 pendingName = f.versionName == null ? "" : f.versionName.trim();
-                                status.setText(pendingName.length() == 0
+                                String sizeBit = f.size > 0 ? " · " + Install.bytesText(f.size) : "";
+                                status.setText((pendingName.length() == 0
                                         ? "إصدار جديد (" + f.tag + ")"
-                                        : "إصدار جديد: " + pendingName + " (" + f.tag + ")");
+                                        : "إصدار جديد: " + pendingName + " (" + f.tag + ")") + sizeBit);
                                 Install.setExpect(f.md5, f.size);
                                 boolean hot = Install.hasVerified(a, f.md5);
                                 if (hot) {
