@@ -15,6 +15,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.LinearLayout;
+import android.widget.FrameLayout;
 import android.widget.TextView;
 
 /** شيت صغير من اختيارين بس: الكاميرا أو المعرض. */
@@ -38,6 +39,78 @@ public final class BadgeMenu {
             v.setBackground(ripple);
         } catch (Throwable t) {
         }
+    }
+
+
+    /** زرارين تحت الصورة: كاميرا وبعدها قلم، في صف واحد في النص — مش فوق الصورة */
+    public static void controls(final Activity act) {
+        try {
+            int idAv = act.getResources().getIdentifier("pAv", "id", act.getPackageName());
+            int idBadge = act.getResources().getIdentifier("changePhoto", "id", act.getPackageName());
+            View av = idAv == 0 ? null : act.findViewById(idAv);
+            View badge = idBadge == 0 ? null : act.findViewById(idBadge);
+            /* الشارة القديمة اللي فوق الصورة بتتشال من الشاشة خالص */
+            if (badge != null) {
+                badge.setVisibility(View.GONE);
+            }
+            if (av == null) {
+                return;
+            }
+            View frame = av.getParent() instanceof View ? (View) av.getParent() : null;
+            if (frame == null || !(frame.getParent() instanceof ViewGroup)) {
+                return;
+            }
+            ViewGroup column = (ViewGroup) frame.getParent();
+            if (column.findViewWithTag("photoButtons") != null) {
+                return;
+            }
+            LinearLayout row = new LinearLayout(act);
+            row.setTag("photoButtons");
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER);
+            row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+            View cam = button(act, "\uD83D\uDCF7", new View.OnClickListener() {
+                public void onClick(View v) {
+                    open(act);
+                }
+            });
+            View pen = button(act, "\u270E", new View.OnClickListener() {
+                public void onClick(View v) {
+                    open(act);
+                }
+            });
+            LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(dp(act, 48), dp(act, 48));
+            LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(dp(act, 48), dp(act, 48));
+            lp2.leftMargin = dp(act, 20);
+            row.addView(cam, lp1);
+            row.addView(pen, lp2);
+
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.topMargin = dp(act, 8);
+            int at = column.indexOfChild(frame);
+            column.addView(row, at + 1, rlp);
+        } catch (Throwable t) {
+        }
+    }
+
+    private static View button(final Activity act, String glyph, View.OnClickListener l) {
+        TextView tv = new TextView(act);
+        tv.setText(glyph);
+        tv.setTextSize(20f);
+        tv.setTextColor(0xFFFFFFFF);
+        tv.setGravity(Gravity.CENTER);
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(0xFF3DDC84);
+        GradientDrawable mask = new GradientDrawable();
+        mask.setShape(GradientDrawable.OVAL);
+        mask.setColor(Color.WHITE);
+        tv.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55FFFFFF), g, mask));
+        tv.setClickable(true);
+        tv.setOnClickListener(l);
+        return tv;
     }
 
     public static void open(final Activity act) {

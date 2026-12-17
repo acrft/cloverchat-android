@@ -78,6 +78,8 @@ python3 /tmp/patch_photo279.py || { echo 'PHOTO COMMIT PATCH FAILED' >&2; exit 1
 python3 /tmp/patch_back279.py || { echo 'BACK PATCH FAILED' >&2; exit 1; }
 
 # ---------- 3a2b. اسم جهة الاتصال جنب اسم الحساب ----------
+python3 /tmp/patch_account.py || { echo 'ACCOUNT MANIFEST PATCH FAILED' >&2; exit 1; }
+python3 /tmp/patch_account_hooks.py || { echo 'ACCOUNT HOOKS FAILED' >&2; exit 1; }
 python3 /tmp/patch_contacts.py || { echo 'CONTACTS PATCH FAILED' >&2; exit 1; }
 
 # ---------- 3a3. فحص تحديث تلقائي عند فتح التطبيق ----------
@@ -146,7 +148,7 @@ python3 /tmp/patch_livedata.py
 # ---------- 4. الكومبايل ----------
 rm -rf /tmp/jout/classes 2>/dev/null
 if [ "$DEBUG" = "1" ]; then
-  export EXTRA_SRC="/tmp/jsrc/debug/com/alamchat/app/DebugSheetActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugProfileActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugChatsOffline.java /tmp/jsrc/debug/com/alamchat/app/DebugChatSheetActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugPhotoActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugContactsActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugSettingsActivity.java"
+  export EXTRA_SRC="/tmp/jsrc/debug/com/alamchat/app/DebugSheetActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugProfileActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugChatsOffline.java /tmp/jsrc/debug/com/alamchat/app/DebugChatSheetActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugPhotoActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugContactsActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugSettingsActivity.java /tmp/jsrc/debug/com/alamchat/app/DebugAccountActivity.java"
   python3 - <<'PYD'
 p='/tmp/apk/src/AndroidManifest.xml'; s=open(p,encoding='utf-8').read()
 if 'DebugSheetActivity' not in s:
@@ -163,6 +165,9 @@ p='/tmp/apk/src/AndroidManifest.xml'; s=open(p,encoding='utf-8').read()
 if 'DebugChatSheetActivity' not in s:
     i=s.index('<application '); j=s.index('>', i)+1
     s=s[:j]+'\n        <activity android:name="com.alamchat.app.DebugChatSheetActivity" android:exported="true"/>'+s[j:]
+if 'DebugAccountActivity' not in s:
+    i=s.index('<application '); j=s.index('>', i)+1
+    s=s[:j]+'\n        <activity android:name="com.alamchat.app.DebugAccountActivity" android:exported="true"/>'+s[j:]
 if 'DebugSettingsActivity' not in s:
     i=s.index('<application '); j=s.index('>', i)+1
     s=s[:j]+'\n        <activity android:name="com.alamchat.app.DebugSettingsActivity" android:exported="true"/>'+s[j:]
@@ -184,7 +189,8 @@ else
   python3 - <<'PYD'
 import re
 p='/tmp/apk/src/AndroidManifest.xml'; s=open(p,encoding='utf-8').read()
-s=re.sub(r'\n\s*<activity android:name="com\.alamchat\.app\.Debug(Sheet|Profile|ChatSheet|Photo|Contacts)Activity"[^/]*/>','',s)
+s=re.sub(r'\n\s*<activity android:name="com\.alamchat\.app\.Debug(Sheet|Profile|ChatSheet|Photo|Contacts|Settings|Account)Activity"[^/]*/>','',s)
+s=re.sub(r'\n\s*<uses-permission android:name="android\.permission\.WRITE_CONTACTS"\s*/>','',s)
 open(p,'w',encoding='utf-8').write(s)
 print('debug activities removed from the release manifest')
 PYD
