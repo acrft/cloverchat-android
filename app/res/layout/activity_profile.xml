@@ -13,7 +13,8 @@
         </LinearLayout>
     </LinearLayout>
     <FrameLayout android:layout_width="fill_parent" android:layout_height="0.0dip" android:layout_weight="1.0">
-        <LinearLayout android:orientation="vertical" android:paddingTop="@dimen/profile_pad_top" android:paddingBottom="@dimen/profile_pad_bottom" android:layout_width="fill_parent" android:layout_height="match_parent" android:paddingStart="16.0dip" android:paddingEnd="16.0dip">
+        <ScrollView android:layout_width="fill_parent" android:layout_height="match_parent" android:fillViewport="true" android:clipToPadding="false" android:scrollbars="none">
+        <LinearLayout android:orientation="vertical" android:paddingTop="@dimen/profile_pad_top" android:paddingBottom="@dimen/profile_pad_bottom" android:layout_width="fill_parent" android:layout_height="wrap_content" android:paddingStart="16.0dip" android:paddingEnd="16.0dip">
 <FrameLayout android:layout_gravity="center_horizontal" android:background="@drawable/avatar_ring_me" android:layout_width="@dimen/profile_avatar" android:layout_height="@dimen/profile_avatar" android:layout_marginTop="@dimen/profile_avatar_mt" android:layout_marginBottom="@dimen/profile_avatar_mb">
                 <ImageView android:layout_gravity="center" android:id="@id/pAv" android:background="@drawable/avatar_border" android:padding="3.0dip" android:focusable="true" android:clickable="true" android:layout_width="@dimen/profile_avatar_inner" android:layout_height="@dimen/profile_avatar_inner" android:scaleType="centerCrop" android:contentDescription="الصورة الشخصية" />
                 <FrameLayout android:layout_gravity="bottom|center|right" android:id="@id/changePhoto" android:background="@drawable/photo_badge" android:focusable="true" android:clickable="true" android:layout_width="@dimen/profile_avatar_badge" android:layout_height="@dimen/profile_avatar_badge">
@@ -61,6 +62,7 @@
                 <TextView android:textSize="14.0sp" android:textStyle="bold" android:textColor="#ffff9999" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تسجيل الخروج" android:layout_marginStart="12.0dip" />
             </LinearLayout>
                     </LinearLayout>
+        </ScrollView>
         <ProgressBar android:layout_gravity="center" android:id="@id/progress" android:visibility="gone" android:layout_width="34.0dip" android:layout_height="34.0dip" android:indeterminateTint="@color/accent" />
     </FrameLayout>
     <LinearLayout android:layout_marginBottom="8.0dip" android:layout_marginEnd="10.0dip" android:layout_marginStart="10.0dip" android:orientation="horizontal" android:gravity="center_vertical" android:id="@id/bottomNav" android:background="@drawable/nav_shell" android:layout_width="fill_parent" android:layout_height="76.0dip" android:paddingStart="6.0dip" android:paddingEnd="6.0dip">
