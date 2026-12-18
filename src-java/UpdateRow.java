@@ -632,7 +632,8 @@ public final class UpdateRow {
         r.version = v;
         r.tag = "v" + v;
         r.versionName = o.optString("name", "");
-        r.note = o.optString("body", "");
+        /* ملاحظة الريليز على GitHub بالإنجليزي: بنسيبها فاضية والنص بييجي من ملاحظة الموقع العربي */
+        r.note = "";
         String url = "";
         org.json.JSONArray arr = o.optJSONArray("assets");
         if (arr != null) {
@@ -659,6 +660,9 @@ public final class UpdateRow {
         try {
             Result s = fromSite(installed);
             if (s != null && s.version == v) {
+                if (s.note != null && s.note.length() > 0) {
+                    r.note = s.note;
+                }
                 if (s.md5.length() > 0) {
                     r.md5 = s.md5;
                 }
