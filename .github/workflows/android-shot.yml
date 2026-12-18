@@ -40,6 +40,11 @@ on:
         required: false
         default: "12"
 
+      setup:
+        description: Optional adb shell commands before the screenshot, separated by ; (e.g. "wm size 1080x1920; wm density 420")
+        required: false
+        default: ""
+
       revoke_contacts:
         description: Set to 1 to revoke READ_CONTACTS before the screenshot
         required: false
@@ -102,10 +107,22 @@ jobs:
             adb shell run-as com.alamchat.app cp /data/local/tmp/seed-photo.png cache/harness_avatar.png || true
             adb shell run-as com.alamchat.app ls -l cache/harness_avatar.png || true
             if [ "${{ inputs.photos }}" != "0" ]; then adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/test-photo.png || true; fi
-            adb shell wm size 1080x1920 || true
-            adb shell wm density 420 || true
             adb shell wm dismiss-keyguard || true
             adb shell input keyevent 82 || true
+            # مقاس الشاشة لازم يتثبت بعد ما الجهاز يخلص الإقلاع: أول أمر قبل
+            # dismiss-keyguard بيرجع بنجاح من غير ما يتطبق، والنتيجة كانت صورة
+            # 640px بكثافة 420 (يعني 244dp) بدل 411dp — وده اللي خلّى كل مقارنة
+            # مع الموقع (411px) غلط. بنحاول تاني وبنطبع المقاس الفعلي في اللوج.
+            for i in 1 2 3; do
+              adb shell wm size 1080x1920 || true
+              adb shell wm density 420 || true
+              SZ=$(adb shell wm size | tr -d '\r')
+              echo "wm size now: $SZ"
+              echo "$SZ" | grep -q 1080x1920 && break
+              sleep 5
+            done
+            adb shell wm size
+            adb shell wm density
             adb shell am start -n "${{ inputs.activity }}" > /dev/null 2>&1 || adb shell monkey -p com.alamchat.app -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1 || true
             sleep 15
             adb shell input tap ${{ inputs.tap }} > /dev/null 2>&1 || true
