@@ -196,23 +196,39 @@ public final class LocalName {
     }
 
     /** أشكال الرقم اللي بنجربها: زي ما هو، من غير الصفر، وبكود الدولة */
+    /** أشكال الرقم اللي بنجربها: محلي بصفر، دولي بـ20، ودولي بعلامة + */
     private static String[] forms(String phone) {
         String d = digits(phone);
         if (d.length() < 7) {
             return new String[0];
         }
-        String bare = d.startsWith("00") ? d.substring(2) : d;
-        String noZero = bare.startsWith("0") ? bare.substring(1) : bare;
+        if (d.startsWith("00")) {
+            d = d.substring(2);
+        }
         java.util.LinkedHashSet<String> set = new java.util.LinkedHashSet<String>();
-        set.add(phone == null ? "" : phone.trim());
-        set.add(d);
-        set.add(bare);
-        set.add(noZero);
-        if (noZero.length() >= 9) {
-            set.add("+20" + noZero);
-            set.add("0020" + noZero);
-            set.add("20" + noZero);
-            set.add("0" + noZero);
+        if (phone != null && phone.trim().length() > 0) {
+            set.add(phone.trim());
+        }
+        if (d.startsWith("20") && d.length() >= 11) {
+            /* دولي أصلاً: من غير ما نضيف كود الدولة تاني */
+            String local = "0" + d.substring(2);
+            set.add(d);
+            set.add("+" + d);
+            set.add("00" + d);
+            set.add(local);
+        } else if (d.startsWith("0")) {
+            String bare = d.substring(1);
+            set.add(d);
+            set.add(bare);
+            set.add("+20" + bare);
+            set.add("0020" + bare);
+            set.add("20" + bare);
+        } else {
+            set.add(d);
+            set.add("0" + d);
+            set.add("+20" + d);
+            set.add("0020" + d);
+            set.add("20" + d);
         }
         set.remove("");
         return set.toArray(new String[0]);
@@ -313,6 +329,7 @@ public final class LocalName {
             Log.i(TAG, "N");
             return base;
         }
+        Log.i(TAG, "P:" + digits(phone));
         String n = nameOf(c, phone);
         if (n.length() == 0) {
             Log.i(TAG, "X");
@@ -333,7 +350,54 @@ public final class LocalName {
         if (phone.length() == 0) {
             phone = phoneOf(o);
         }
-        return line(c, raw, phone);
+        String out = line(c, raw, phone);
+        if (out.indexOf('(') < 0) {
+            /* مفيش مطابقة بالرقم: بنجرب اسم المستخدم نفسه لو هو اسم في جهات الاتصال */
+            try {
+                String user = o == null ? "" : o.optString("username", "");
+                if (user.startsWith("@")) {
+                    user = user.substring(1);
+                }
+                String hit = named(c, user);
+                if (hit.length() > 0) {
+                    Log.i(TAG, "U");
+                    return out + " (" + hit + ")";
+                }
+            } catch (Throwable t) {
+            }
+            Log.i(TAG, "R");
+        }
+        return out;
+    }
+
+    /** اسم جهة اتصال مطابق لاسم المستخدم، لما الرقم ميكونش موجود في المزامنة */
+    private static String named(Context c, String name) {
+        String want = name == null ? "" : name.trim();
+        if (want.length() < 2 || !granted(c)) {
+            return "";
+        }
+        Cursor cur = null;
+        try {
+            cur = c.getContentResolver().query(ContactsContract.Contacts.CONTENT_URI,
+                    new String[]{ContactsContract.Contacts.DISPLAY_NAME}, null, null, null);
+            if (cur != null) {
+                while (cur.moveToNext()) {
+                    String n = cur.getString(0);
+                    if (n != null && n.trim().equalsIgnoreCase(want)) {
+                        return n.trim();
+                    }
+                }
+            }
+        } catch (Throwable t) {
+        } finally {
+            if (cur != null) {
+                try {
+                    cur.close();
+                } catch (Throwable t) {
+                }
+            }
+        }
+        return "";
     }
 
     public static String phoneOf(JSONObject o) {

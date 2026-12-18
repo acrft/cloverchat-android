@@ -24,11 +24,6 @@ public final class FullPhoto {
         if (view == null) {
             return;
         }
-        /* نفس محمّل صورة الهيدر: بيجيب اللينك أو الملف اللي على الجهاز */
-        try {
-            Avatars.INSTANCE.load(view, urlOrPath, "");
-        } catch (Throwable t) {
-        }
         final Handler ui = new Handler(Looper.getMainLooper());
         new Thread(new Runnable() {
             public void run() {
@@ -59,7 +54,25 @@ public final class FullPhoto {
 
     private static Bitmap read(ImageView v, String src) throws Exception {
         if (src == null || src.length() == 0) {
-            return null;
+            /* مفيش لينك في البروفايل: أحدث صورة محفوظة على الجهاز */
+            java.io.File best = null;
+            try {
+                java.io.File[] fs = v.getContext().getCacheDir().listFiles();
+                if (fs != null) {
+                    for (int i = 0; i < fs.length; i++) {
+                        java.io.File f = fs[i];
+                        if (f.getName().startsWith("avatar_") && f.length() > 0L
+                                && (best == null || f.lastModified() > best.lastModified())) {
+                            best = f;
+                        }
+                    }
+                }
+            } catch (Throwable t) {
+            }
+            if (best == null) {
+                return null;
+            }
+            src = best.getAbsolutePath();
         }
         File f = null;
         if (src.startsWith("http://") || src.startsWith("https://")) {

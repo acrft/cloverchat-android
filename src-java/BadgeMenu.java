@@ -161,19 +161,28 @@ public final class BadgeMenu {
         }
     }
 
+    /** المعرض: منتقي صور النظام (زي واتساب)، مش تطبيق الملفات */
     private static void gallery(Activity act) {
+        Intent i = null;
         try {
-            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-            i.addCategory(Intent.CATEGORY_OPENABLE);
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                i = new Intent(android.provider.MediaStore.ACTION_PICK_IMAGES);
+                i.setType("image/*");
+                if (act.getPackageManager().resolveActivity(i, 0) == null) {
+                    i = null;
+                }
+            }
+        } catch (Throwable t) {
+            i = null;
+        }
+        if (i == null) {
+            i = new Intent(Intent.ACTION_GET_CONTENT);
             i.setType("image/*");
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+        }
+        try {
             act.startActivityForResult(i, REQ_PHOTO);
         } catch (Throwable t) {
-            try {
-                Intent g = new Intent(Intent.ACTION_GET_CONTENT);
-                g.setType("image/*");
-                act.startActivityForResult(g, REQ_PHOTO);
-            } catch (Throwable t2) {
-            }
         }
     }
 

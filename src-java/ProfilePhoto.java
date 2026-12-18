@@ -107,9 +107,9 @@ public final class ProfilePhoto {
         /* الصورة: مربع بحواف مدوّرة، مش قص كامل */
         int side = Math.min(w - dp(48), dp(360));
         ImageView photo = new ImageView(act);
-        photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        /* الصورة كاملة جوه المربع، من غير قص دايرة */
+        photo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         photo.setBackground(round(0xFF16241F, dp(18)));
-        photo.setClipToOutline(true);
         GradientDrawable frame = round(0xFF16241F, dp(18));
         photo.setBackground(frame);
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(side, side, Gravity.CENTER);
