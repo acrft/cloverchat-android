@@ -38,16 +38,18 @@ public final class ServiceToggle {
     /** السويتش بيتظبط من غير ما يشغّل المستمع، عشان مايحصلش تشغيل/إيقاف من نفسه */
     private static void paint(Activity a, Switch sw, TextView state) {
         try {
-            boolean on = Background.running(a);
-            if (sw.isChecked() != on) {
-                CompoundButton.OnCheckedChangeListener l = null;
+            /* السويتش بيعرض اختياره المحفوظ، والسطر تحته بيقول الخدمة شغالة ولا لأ */
+            boolean allowed = Background.allowed(a);
+            boolean running = Background.running(a);
+            if (sw.isChecked() != allowed) {
                 sw.setOnCheckedChangeListener(null);
-                sw.setChecked(on);
+                sw.setChecked(allowed);
                 sw.setOnCheckedChangeListener(listener(a, sw, state));
             }
             if (state != null) {
-                state.setText(on ? "شغالة – بتستقبل الرسائل وهي مقفولة"
-                        : "متوقفة – مش هتستقبل حاجة لحد ما تفتح التطبيق");
+                state.setText(!allowed ? "متوقفة – مش هتستقبل حاجة لحد ما تفتح التطبيق"
+                        : running ? "شغالة – بتستقبل الرسائل وهي مقفولة"
+                        : "مفروض شغالة، بس مش شغالة دلوقتي");
             }
         } catch (Throwable t) {
         }

@@ -58,7 +58,8 @@
             </intent-filter>
         </activity>
         <service android:exported="false" android:foregroundServiceType="dataSync" android:name="com.alamchat.app.KeepAliveService"/>
-        <receiver android:exported="false" android:name="com.alamchat.app.Background$StopReceiver"><intent-filter><action android:name="com.alamchat.app.STOP_BACKGROUND" /></intent-filter></receiver>
+                <receiver android:exported="false" android:name="com.alamchat.app.WakeOnUpdate"><intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter></receiver>
+<receiver android:exported="false" android:name="com.alamchat.app.Background$StopReceiver"><intent-filter><action android:name="com.alamchat.app.STOP_BACKGROUND" /></intent-filter></receiver>
         <receiver android:exported="true" android:name="com.alamchat.app.KeepAliveReceiver">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>

@@ -5483,9 +5483,7 @@
 
     .line 53
     .line 54
-    sget-object p1, Lcom/alamchat/app/Notifier;->INSTANCE:Lcom/alamchat/app/Notifier;
-
-    invoke-virtual {p1, v1}, Lcom/alamchat/app/Notifier;->enabled(Landroid/content/Context;)Z
+    invoke-static {v1}, Lcom/alamchat/app/Background;->allowed(Landroid/content/Context;)Z
 
     move-result p1
 
