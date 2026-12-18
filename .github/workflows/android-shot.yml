@@ -97,6 +97,8 @@ jobs:
             adb shell pm grant com.alamchat.app android.permission.READ_MEDIA_IMAGES || true
             adb shell pm grant com.alamchat.app android.permission.POST_NOTIFICATIONS || true
             adb shell pm grant com.alamchat.app android.permission.WRITE_CONTACTS || true
+            adb shell pm grant com.alamchat.app android.permission.READ_CONTACTS || true
+            adb shell pm grant com.alamchat.app android.permission.ACCESS_FINE_LOCATION || true
             if [ "${{ inputs.revoke_contacts }}" = "1" ]; then adb shell pm revoke com.alamchat.app android.permission.READ_CONTACTS || true; fi
             adb shell appops set com.alamchat.app MANAGE_EXTERNAL_STORAGE allow || true
             if [ "${{ inputs.allow_install }}" = "1" ]; then adb shell appops set com.alamchat.app REQUEST_INSTALL_PACKAGES allow || true; adb shell appops get com.alamchat.app REQUEST_INSTALL_PACKAGES || true; fi
