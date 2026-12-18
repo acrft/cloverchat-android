@@ -2157,8 +2157,6 @@
 
     if-eq p2, p1, :cond_0
 
-    invoke-static {p0}, Lcom/alamchat/app/AvatarFlow;->galleryAfterCancel(Landroid/app/Activity;)V
-
     goto :goto_1
 
     :cond_0

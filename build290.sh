@@ -86,9 +86,11 @@ PYM
 strings /tmp/jout/classes2.dex | grep -q 'AttachSheet' || { echo 'DEX GUARD FAILED: AttachSheet missing' >&2; exit 1; }
 strings /tmp/jout/classes2.dex | grep -q 'EmbeddedPhotoPickerView' || { echo 'DEX GUARD FAILED: the embedded picker is not in the dex' >&2; exit 1; }
 strings /tmp/jout/classes2.dex | grep -q 'photopicker.core.embedded.EmbeddedService.BIND' || { echo 'DEX GUARD FAILED: no service probe' >&2; exit 1; }
-strings /tmp/jout/classes2.dex | grep -q 'READ_MEDIA_IMAGES' && { echo 'DEX GUARD FAILED: the sheet still asks for the media permission' >&2; exit 1; }
+strings /tmp/jout/classes2.dex | grep -q 'READ_MEDIA_IMAGES' || { echo 'DEX GUARD FAILED: the sheet does not ask for the media permission' >&2; exit 1; }
+strings /tmp/jout/classes2.dex | grep -q 'androidx/camera/view/PreviewView' || { echo 'DEX GUARD FAILED: CameraX PreviewView missing' >&2; exit 1; }
 strings /tmp/jout/classes2.dex | grep -q 'android.media.action.IMAGE_CAPTURE' || { echo 'DEX GUARD FAILED: the system camera intent is not in the dex' >&2; exit 1; }
 strings /tmp/jout/classes2.dex | grep -q 'output' || { echo 'DEX GUARD FAILED: EXTRA_OUTPUT is not used for the capture' >&2; exit 1; }
+grep -q 'android.hardware.camera2' /tmp/jsrc/AttachSheet.java && { echo 'DEX GUARD FAILED: hand-rolled camera2 is back' >&2; exit 1; }
 python3 - <<'PY'
 d=open('/tmp/jout/classes2.dex','rb').read()
 assert d.count(b'\xef\xbf\xbd')==0, 'ENCODING GUARD FAILED: replacement characters in the dex'
@@ -112,9 +114,7 @@ echo "$BADGE"
 echo "$BADGE" | grep -q "versionCode='290'" || { echo "VERSION GUARD FAILED -> $BADGE" >&2; exit 1; }
 echo "$BADGE" | grep -q "versionName='5.70'" || { echo "VERSION GUARD FAILED -> $BADGE" >&2; exit 1; }
 $bt/aapt2 dump badging /tmp/apk/CloverChat-v290$SUFFIX.apk 2>/dev/null | grep -q "android.permission.CAMERA" && { echo "MANIFEST GUARD FAILED: CAMERA must not be declared any more" >&2; exit 1; }
-$bt/aapt2 dump badging /tmp/apk/CloverChat-v290$SUFFIX.apk 2>/dev/null | grep -q "READ_MEDIA_IMAGES" && { echo "MANIFEST GUARD FAILED: READ_MEDIA_IMAGES must not be in the apk" >&2; exit 1; }
-$bt/aapt2 dump badging /tmp/apk/CloverChat-v290$SUFFIX.apk 2>/dev/null | grep -q "READ_EXTERNAL_STORAGE" && { echo "MANIFEST GUARD FAILED: READ_EXTERNAL_STORAGE must not be in the apk" >&2; exit 1; }
-$bt/aapt2 dump badging /tmp/apk/CloverChat-v290$SUFFIX.apk 2>/dev/null | grep -q "permission.CAMERA" && { echo "MANIFEST GUARD FAILED: CAMERA must not be declared" >&2; exit 1; }
+$bt/aapt2 dump badging /tmp/apk/CloverChat-v290$SUFFIX.apk 2>/dev/null | grep -q "READ_MEDIA_IMAGES" || { echo "MANIFEST GUARD FAILED: READ_MEDIA_IMAGES not in the apk" >&2; exit 1; }
 $bt/aapt2 dump badging /tmp/apk/CloverChat-v290$SUFFIX.apk 2>/dev/null | grep -q "android.permission.CAMERA" && { echo "MANIFEST GUARD FAILED: CAMERA must not be declared any more" >&2; exit 1; }
 rm -rf /tmp/v290chk && mkdir -p /tmp/v290chk && cd /tmp/v290chk && unzip -o -q /tmp/apk/CloverChat-v290$SUFFIX.apk classes2.dex
 strings classes2.dex | grep -q 'AttachSheet' || { echo 'APK GUARD FAILED: sheet missing from the apk dex' >&2; exit 1; }

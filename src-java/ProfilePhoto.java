@@ -255,27 +255,6 @@ public final class ProfilePhoto {
         }
     }
 
-    /** كاميرا النظام من غير أي إذن: ACTION_IMAGE_CAPTURE وملف في الكاش */
-    public static boolean capture(Activity a) {
-        try {
-            Intent i = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
-            if (a == null || i.resolveActivity(a.getPackageManager()) == null) {
-                return false;
-            }
-            File f = new File(a.getCacheDir(), "avatar_" + System.currentTimeMillis() + ".jpg");
-            Uri out = androidx.core.content.FileProvider.getUriForFile(a, AUTHORITY, f);
-            i.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, out);
-            i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            pendingCapture = out;
-            AvatarFlow.cameraStarted();
-            a.startActivityForResult(i, REQ_AVATAR);
-            return true;
-        } catch (Throwable t) {
-            pendingCapture = null;
-            return false;
-        }
-    }
-
     /** كاميرا التلفون نفسها، ونفس رجوع الصورة لمسار البروفايل. */
     private void takePhoto() {
         try {
