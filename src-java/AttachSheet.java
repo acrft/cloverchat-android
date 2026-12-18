@@ -90,6 +90,8 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     private View flashButton;
     private boolean torch;
     private static volatile Uri pendingCapture;
+    /* نفس رقم الطلب اللي الشيت اتفتح بيه، عشان صورة الكاميرا ترجع لمكانها الصح */
+    private static volatile int pendingReq = REQ_CHAT;
     private static volatile boolean delivering;
     private FrameLayout band;
     private boolean camOk;
@@ -413,6 +415,7 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
             i.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, out);
             i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
             pendingCapture = out;
+            pendingReq = req;
             watchCapture(act);
             dismiss();
             act.startActivityForResult(i, req);
@@ -487,6 +490,10 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
                                     Uri local = copyToCache(a, u);
                                     android.util.Log.i("AttachSheet", "capture copied: " + local);
                                     deliverTo(a, local == null ? u : local);
+                                } else {
+                                    /* الكاميرا رجعت من غير صورة (إلغاء): منتقي الصور بدل زرار ميت */
+                                    android.util.Log.i("AttachSheet", "capture cancelled, opening the picker");
+                                    pickerFallback(a);
                                 }
                             } catch (Throwable t) {
                             }
@@ -539,8 +546,16 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
                     + " to=" + a.getClass().getSimpleName() + " uri=" + uri);
             if (m != null) {
                 m.setAccessible(true);
-                m.invoke(a, Integer.valueOf(REQ_CHAT), Integer.valueOf(Activity.RESULT_OK), data);
+                m.invoke(a, Integer.valueOf(pendingReq), Integer.valueOf(Activity.RESULT_OK), data);
             }
+        } catch (Throwable t) {
+        }
+    }
+
+    /** الكاميرا اتلغت أو رجعت فاضية: نفتح منتقي النظام بنفس رقم الطلب. */
+    private static void pickerFallback(Activity a) {
+        try {
+            a.startActivityForResult(classicPicker(a), pendingReq);
         } catch (Throwable t) {
         }
     }
