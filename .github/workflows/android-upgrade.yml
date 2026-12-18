@@ -49,39 +49,26 @@ jobs:
           emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim
           script: |
             set -x
-            adb root || true
-            sleep 2
             adb wait-for-device
+            adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+            adb logcat -c || true
             # 1. fresh install of the older build
             adb install -r old.apk
-            adb shell dumpsys package com.alamchat.app | grep -E "versionCode|firstInstallTime" > step1.txt
-            # 2. seed the background-service preference before the upgrade
-            adb shell "mkdir -p /data/data/com.alamchat.app/shared_prefs"
-            VAL=${{ inputs.bg }}
-            if [ "$VAL" = "1" ]; then BOOL=true; else BOOL=false; fi
-            adb shell "cat > /data/data/com.alamchat.app/shared_prefs/cloverchat_ui.xml" <<XML
-            <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-            <map>
-                <boolean name="svc_allowed" value="$BOOL" />
-                <int name="seen_ver" value="297" />
-            </map>
-            XML
-            adb shell chown -R $(adb shell stat -c %u:%g /data/data/com.alamchat.app | tr -d '\r') /data/data/com.alamchat.app/shared_prefs || true
-            adb shell "cat /data/data/com.alamchat.app/shared_prefs/cloverchat_ui.xml" > seeded.txt || true
-            adb logcat -c || true
-            # 3. install the newer build over it, no uninstall
+            adb shell dumpsys package com.alamchat.app | grep -E "versionCode|firstInstallTime|lastUpdateTime" > step1.txt
+            cat step1.txt
+            # 2. install the newer build over it, no uninstall in between
             adb install -r new.apk
             adb shell dumpsys package com.alamchat.app | grep -E "versionCode|firstInstallTime|lastUpdateTime" > step2.txt
-            # 4. open the app so anything bound to app start can run
+            cat step2.txt
+            # 3. open the app so anything bound to app start can run
             adb shell am start -n com.alamchat.app/.LoginActivity > /dev/null 2>&1 || true
-            sleep 20
-            adb shell "cat /data/data/com.alamchat.app/shared_prefs/cloverchat_ui.xml" > after.txt || true
+            sleep 25
             adb shell dumpsys activity services com.alamchat.app > services.txt 2>&1 || true
             adb shell dumpsys activity services | grep -i keepalive > keepalive.txt 2>&1 || true
             adb logcat -d > logcat.txt
-            grep -E "update wake|versionCode|firstInstallTime|lastUpdateTime" logcat.txt step1.txt step2.txt || true
-            grep -c "update wake" logcat.txt || true
-            cat step1.txt step2.txt seeded.txt after.txt keepalive.txt
+            echo "=== wake lines"; grep -c "update wake" logcat.txt || true; grep "update wake" logcat.txt || true
+            echo "=== version codes"; grep -E "versionCode|firstInstallTime|lastUpdateTime" step1.txt step2.txt || true
+            cat keepalive.txt || true
 
       - uses: actions/upload-artifact@v4
         if: always()
