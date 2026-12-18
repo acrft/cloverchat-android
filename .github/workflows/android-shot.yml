@@ -109,24 +109,19 @@ jobs:
             if [ "${{ inputs.photos }}" != "0" ]; then adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/test-photo.png || true; fi
             adb shell wm dismiss-keyguard || true
             adb shell input keyevent 82 || true
-            # مقاس الشاشة لازم يتثبت بعد ما الجهاز يخلص الإقلاع: أول أمر قبل
-            # dismiss-keyguard بيرجع بنجاح من غير ما يتطبق، والنتيجة كانت صورة
-            # 640px بكثافة 420 (يعني 244dp) بدل 411dp — وده اللي خلّى كل مقارنة
-            # مع الموقع (411px) غلط. بنحاول تاني وبنطبع المقاس الفعلي في اللوج.
-            for i in 1 2 3; do
-              adb shell wm size 1080x1920 || true
-              adb shell wm density 420 || true
-              SZ=$(adb shell wm size | tr -d '\r')
-              echo "wm size now: $SZ"
-              echo "$SZ" | grep -q 1080x1920 && break
-              sleep 5
-            done
+            # مقاس الشاشة: أول أمر كان بيضيع قبل ما الجهاز يخلص الإقلاع، فالصور
+            # كانت 640px بكثافة 420 (244dp) وكل مقارنة مع الموقع (411px) غلط.
+            adb shell wm size 1080x1920 || true
+            adb shell wm density 420 || true
             adb shell wm size
             adb shell wm density
+            adb shell wm size 1080x1920 || true
+            adb shell wm density 420 || true
+            adb shell wm size
             adb shell am start -n "${{ inputs.activity }}" > /dev/null 2>&1 || adb shell monkey -p com.alamchat.app -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1 || true
             sleep 15
-            # أوامر إضافية بعد ما التطبيق يفتح (زي قفل ديالوج الترحيب)
-            echo "${{ inputs.setup }}" | tr ';' '\n' | while read -r c; do [ -n "$c" ] && adb shell "$c" || true; done
+            # أوامر إضافية بعد ما التطبيق يفتح (زي "input keyevent 4")
+            if [ -n "${{ inputs.setup }}" ]; then adb shell ${{ inputs.setup }} || true; sleep 3; fi
             adb shell input tap ${{ inputs.tap }} > /dev/null 2>&1 || true
             sleep ${{ inputs.wait_after_tap }}
             adb shell input tap ${{ inputs.tap2 }} > /dev/null 2>&1 || true
