@@ -21,7 +21,7 @@ public final class WakeOnUpdate extends BroadcastReceiver {
             Store s = Store.Companion.get(c);
             boolean in = s != null && s.signedIn();
             boolean allowed = Background.allowed(c);
-            SessionGuard.log(null, "update wake: action=" + action + " signedIn=" + in + " allowed=" + allowed);
+            android.util.Log.i("CloverChat", "update wake: action=" + action + " signedIn=" + in + " allowed=" + allowed);
             if (!in || !allowed) {
                 return;
             }
