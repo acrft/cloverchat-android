@@ -491,9 +491,8 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
                                     android.util.Log.i("AttachSheet", "capture copied: " + local);
                                     deliverTo(a, local == null ? u : local);
                                 } else {
-                                    /* الكاميرا رجعت من غير صورة (إلغاء): منتقي الصور بدل زرار ميت */
-                                    android.util.Log.i("AttachSheet", "capture cancelled, opening the picker");
-                                    pickerFallback(a);
+                                    /* إلغاء: رجوع مكانه زي ما هو، مفيش منتقي ومفيش رسالة */
+                                    android.util.Log.i("AttachSheet", "capture cancelled, nothing opened");
                                 }
                             } catch (Throwable t) {
                             }
@@ -583,13 +582,6 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         }
     }
 
-    /** الكاميرا اتلغت أو رجعت فاضية: نفتح منتقي النظام بنفس رقم الطلب. */
-    private static void pickerFallback(Activity a) {
-        try {
-            a.startActivityForResult(classicPicker(a), pendingReq);
-        } catch (Throwable t) {
-        }
-    }
 
     private void closeCamera() {
         band.setVisibility(View.GONE);
