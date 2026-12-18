@@ -1,0 +1,73 @@
+{
+  "ai_row_radius": [
+    14.0,
+    "#ff285b43"
+  ],
+  "chat_row_avatar": 41,
+  "chat_row_last": 11,
+  "chat_row_last_color": "#ff8fa9a7",
+  "chat_row_name": 13,
+  "chat_row_pad": [
+    10,
+    10,
+    10
+  ],
+  "chat_row_time": 10,
+  "contact_card_radius": 15.0,
+  "contact_row_avatar": 43,
+  "contact_row_gap": 11,
+  "contact_row_name": 14,
+  "contact_row_pad": 13,
+  "contact_row_user": 12,
+  "contacts_sync": 46,
+  "contacts_title": 23,
+  "conv_attach": 45,
+  "conv_header": [
+    72,
+    44,
+    42
+  ],
+  "conv_input": [
+    50,
+    17.0
+  ],
+  "conv_send": 49,
+  "field_radius": 14.0,
+  "header_height": 88,
+  "list_pad": [
+    4,
+    10
+  ],
+  "logout": [
+    15.0,
+    "#14ff7272"
+  ],
+  "nav_label": 9.5,
+  "profile_avatar": [
+    118,
+    104
+  ],
+  "profile_bio": 88,
+  "profile_label_margin": [
+    8,
+    3
+  ],
+  "search_field": [
+    45,
+    13.0
+  ],
+  "switch_size": [
+    56.0,
+    32.0
+  ],
+  "tabbar": [
+    76,
+    64,
+    30.0
+  ],
+  "unread_badge": [
+    20,
+    10.0,
+    "#ff37e39c"
+  ]
+}
