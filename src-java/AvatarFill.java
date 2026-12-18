@@ -20,6 +20,9 @@ public final class AvatarFill {
     };
 
     private static final LruCache<String, Bitmap> letters = new LruCache<String, Bitmap>(64);
+    /** مين صاحب الصورة اللي على الـImageView دلوقتي، عشان الصفوف المعاد استخدامها */
+    private static final java.util.WeakHashMap<ImageView, String> owner =
+            new java.util.WeakHashMap<ImageView, String>();
 
     private AvatarFill() {
     }
@@ -29,6 +32,16 @@ public final class AvatarFill {
             return;
         }
         /* الأول نفس اللي كان بيحصل بالحرف: مفيش أي تغيير في شكل أي صورة بتتحمل */
+        final String key = (url == null ? "" : url) + "|" + (name == null ? "" : name);
+        try {
+            String prev = owner.get(v);
+            if (prev == null || !prev.equals(key)) {
+                /* الصورة اللي على الصف مش بتاعة الصف ده: تتشال قبل التحميل */
+                v.setImageDrawable(null);
+                owner.put(v, key);
+            }
+        } catch (Throwable t) {
+        }
         try {
             Avatars.INSTANCE.load(v, url, name);
         } catch (Throwable t) {
@@ -40,6 +53,11 @@ public final class AvatarFill {
             v.postDelayed(new Runnable() {
                 public void run() {
                     try {
+                        String now = owner.get(v);
+                        if (now == null || !now.equals(key)) {
+                            /* الصف اتعاد ربطه: مفيش حرف بالاسم القديم على حد تاني */
+                            return;
+                        }
                         if (v.getDrawable() == null) {
                             v.setImageBitmap(letter(name));
                         }

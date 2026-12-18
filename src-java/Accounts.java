@@ -473,8 +473,8 @@ public final class Accounts {
             if (row == null) {
                 return;
             }
-            row.setVisibility(View.VISIBLE);
-            setLabel(act, row);
+            /* الصف ده بقى في شاشة الإعدادات، فمش بنعرضه تاني في الملف الشخصي */
+            row.setVisibility(View.GONE);
             row.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     choose(act);

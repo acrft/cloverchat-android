@@ -1269,6 +1269,8 @@
 
         invoke-static {p0}, Lcom/alamchat/app/LocalName;->attach(Landroid/content/Context;)V
 
+        invoke-static {p0}, Lcom/alamchat/app/LocalName;->warm(Landroid/content/Context;)V
+
     invoke-static {p0}, Lcom/alamchat/app/LocalName;->banner(Landroid/app/Activity;)V
 
     return-void

@@ -165,8 +165,11 @@ public class SettingsActivity extends Activity {
                 allowed = Notifier.INSTANCE.permitted(this);
             } catch (Throwable t) {
             }
-            sw.setChecked(on);
+            /* المفتاح يعكس اللي فعلاً هيوصل: لو إذن النظام ناقص يبقى مقفول */
             final boolean perm = allowed;
+            suppressSwitch = true;
+            sw.setChecked(on && allowed);
+            suppressSwitch = false;
             if (notifyState != null) {
                 // الصف نفسه فيه السطر الثابت، فبنكتب الحالة هنا بس لما تكون مختلفة عنه
                 notifyState.setText(on ? (perm ? "" : "الإشعارات مقفولة من إعدادات النظام")

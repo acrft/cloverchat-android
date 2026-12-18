@@ -27,6 +27,13 @@ public final class LocalName {
     private static final int REQ = 4711;
     private static final String TAG = "ContactsNames";
     private static final String PREFS = "local_names";
+    /** نتيجة كل رقم اتسأل عنه قبل كده، عشان الصفوف ماتعملش نفس الاستعلام تاني */
+    private static final java.util.concurrent.ConcurrentHashMap<String, String> memo =
+            new java.util.concurrent.ConcurrentHashMap<String, String>();
+    /** دفتر جهات الاتصال كله مرة واحدة في الخلفية: آخر 9 أرقام → الاسم */
+    private static volatile java.util.concurrent.ConcurrentHashMap<String, String> book = null;
+    private static volatile java.util.concurrent.ConcurrentHashMap<String, String> names = null;
+    private static volatile boolean building = false;
     private static Context app;
     private static String pendingPhones = "";
 
@@ -61,6 +68,16 @@ public final class LocalName {
     }
 
     /** سطر عربي مرة واحدة + زرار يطلب الإذن، بدل ما الشاشة تسكت. */
+    /** تسخين دفتر الأسماء مرة واحدة لما شاشة جهات الاتصال تفتح */
+    public static void warm(Context c) {
+        try {
+            if (granted(c)) {
+                buildBook(c);
+            }
+        } catch (Throwable t) {
+        }
+    }
+
     public static void banner(final Activity act) {
         try {
             if (act == null || granted(act)) {
@@ -196,6 +213,59 @@ public final class LocalName {
     }
 
     /** أشكال الرقم اللي بنجربها: زي ما هو، من غير الصفر، وبكود الدولة */
+    /** قراءة جهات الاتصال مرة واحدة على ثريد في الخلفية، مش مع كل صف */
+    private static void buildBook(final Context c) {
+        if (building || book != null || c == null) {
+            return;
+        }
+        building = true;
+        final Context appCtx = c.getApplicationContext();
+        new Thread(new Runnable() {
+            public void run() {
+                java.util.concurrent.ConcurrentHashMap<String, String> m =
+                        new java.util.concurrent.ConcurrentHashMap<String, String>();
+                java.util.concurrent.ConcurrentHashMap<String, String> nm =
+                        new java.util.concurrent.ConcurrentHashMap<String, String>();
+                Cursor cur = null;
+                try {
+                    cur = appCtx.getContentResolver().query(
+                            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                            new String[]{ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                                    ContactsContract.CommonDataKinds.Phone.NUMBER},
+                            null, null, null);
+                    while (cur != null && cur.moveToNext()) {
+                        String n = cur.getString(0);
+                        String num = cur.getString(1);
+                        if (n == null || num == null) {
+                            continue;
+                        }
+                        String d = digits(num);
+                        if (d.length() < 7) {
+                            continue;
+                        }
+                        String key = d.substring(d.length() - 9);
+                        if (!m.containsKey(key)) {
+                            m.put(key, n.trim());
+                        }
+                        nm.put(n.trim().toLowerCase(java.util.Locale.US), n.trim());
+                    }
+                } catch (Throwable t) {
+                } finally {
+                    if (cur != null) {
+                        try {
+                            cur.close();
+                        } catch (Throwable t) {
+                        }
+                    }
+                }
+                book = m;
+                names = nm;
+                building = false;
+                Log.i(TAG, "book=" + m.size());
+            }
+        }, "contacts-book").start();
+    }
+
     /** أشكال الرقم اللي بنجربها: محلي بصفر، دولي بـ20، ودولي بعلامة + */
     private static String[] forms(String phone) {
         String d = digits(phone);
@@ -239,16 +309,34 @@ public final class LocalName {
         if (want.length() < 7) {
             return "";
         }
+        String key = want.length() > 9 ? want.substring(want.length() - 9) : want;
+        String hit = memo.get(key);
+        if (hit != null) {
+            return hit;
+        }
         String[] cand = forms(phone);
         for (int i = 0; i < cand.length; i++) {
             String n = lookup(c, cand[i]);
             if (n.length() > 0) {
+                memo.put(key, n);
                 Log.i(TAG, "F" + i);
                 return n;
             }
         }
+        java.util.concurrent.ConcurrentHashMap<String, String> b = book;
+        if (b == null) {
+            buildBook(c);
+            Log.i(TAG, "B");
+            return "";
+        }
+        String n = b.get(key);
+        if (n != null) {
+            memo.put(key, n);
+            Log.i(TAG, "M");
+            return n;
+        }
         Log.i(TAG, "S");
-        return scanAll(c, want);
+        return "";
     }
 
     private static String lookup(Context c, String phone) {
@@ -376,28 +464,13 @@ public final class LocalName {
         if (want.length() < 2 || !granted(c)) {
             return "";
         }
-        Cursor cur = null;
-        try {
-            cur = c.getContentResolver().query(ContactsContract.Contacts.CONTENT_URI,
-                    new String[]{ContactsContract.Contacts.DISPLAY_NAME}, null, null, null);
-            if (cur != null) {
-                while (cur.moveToNext()) {
-                    String n = cur.getString(0);
-                    if (n != null && n.trim().equalsIgnoreCase(want)) {
-                        return n.trim();
-                    }
-                }
-            }
-        } catch (Throwable t) {
-        } finally {
-            if (cur != null) {
-                try {
-                    cur.close();
-                } catch (Throwable t) {
-                }
-            }
+        java.util.concurrent.ConcurrentHashMap<String, String> nm = names;
+        if (nm == null) {
+            buildBook(c);
+            return "";
         }
-        return "";
+        String hit = nm.get(want.toLowerCase(java.util.Locale.US));
+        return hit == null ? "" : hit;
     }
 
     public static String phoneOf(JSONObject o) {

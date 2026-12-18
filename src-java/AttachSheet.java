@@ -246,9 +246,9 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
                 showCamera();
             }
         });
-        if (!camOk || !hasCameraApp()) {
-            camTile.setVisibility(View.GONE);
-        }
+        /* التايل ظاهر دايمًا: الحارس القديم كان بيخفيه على أي جهاز أقل من 29 */
+        camTile.setContentDescription("الكاميرا");
+        camTile.setVisibility(View.VISIBLE);
 
         if (camOk) {
             /* شاشة الكاميرا الكاملة، زي camera_fragment.xml بالأرقام */
@@ -402,6 +402,8 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     private void showCamera() {
         try {
             if (!hasCameraApp()) {
+                /* مفيش كاميرا على الجهاز: منتقي الصور بدل زرار ميت */
+                openPicker();
                 return;
             }
             File dir = act.getCacheDir();
@@ -1161,7 +1163,7 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         }
         setPanelHeight(panelHpx);
         if (camTile != null) {
-            camTile.setVisibility(camOk ? View.VISIBLE : View.GONE);
+            camTile.setVisibility(View.VISIBLE);
         }
         if (grid != null) {
             grid.setVisibility(View.GONE);
