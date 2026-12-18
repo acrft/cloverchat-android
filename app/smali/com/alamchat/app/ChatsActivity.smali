@@ -5068,74 +5068,9 @@
 .end method
 
 .method private final showWhatsNew()V
-    .locals 6
+    .locals 0
 
-    const/16 v0, 0x102
-
-    :try_start_0
-    const-string v1, "cloverchat_ui"
-
-    const/4 v2, 0x0
-
-    invoke-virtual {p0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
-
-    move-result-object v1
-
-    const-string v3, "seen_ver"
-
-    invoke-interface {v1, v3, v2}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
-
-    move-result v3
-
-    if-lt v3, v0, :cond_0
-
-    return-void
-
-    :cond_0
-    invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v1
-
-    const-string v3, "seen_ver"
-
-    invoke-interface {v1, v3, v0}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v1
-
-    invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->apply()V
-
-    new-instance v1, Landroid/app/AlertDialog$Builder;
-
-    invoke-direct {v1, p0}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;)V
-
-    const-string v3, "\u0627\u0644\u062c\u062f\u064a\u062f \u0641\u064a \u0647\u0630\u0627 \u0627\u0644\u062a\u062d\u062f\u064a\u062b"
-
-    invoke-virtual {v1, v3}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
-
-    move-result-object v1
-
-    const-string v3, "\u2022 \u0632\u0631\u0627\u0631 \u0627\u0644\u062a\u062d\u062f\u064a\u062b \u0628\u0642\u0649 \u062a\u062b\u0628\u064a\u062a \u0628\u0639\u062f \u0645\u0627 \u0627\u0644\u0645\u0644\u0641 \u064a\u0646\u0632\u0644 \u0648\u064a\u062a\u0623\u0643\u062f\u060c \u0648\u0628\u064a\u0641\u062a\u062d \u0627\u0644\u0645\u062b\u0628\u0651\u062a \u0639\u0644\u0649 \u0637\u0648\u0644\u060c \u0648\u0645\u0634 \u0628\u064a\u0646\u0632\u0651\u0644 \u062a\u0627\u0646\u064a"
-
-    invoke-virtual {v1, v3}, Landroid/app/AlertDialog$Builder;->setMessage(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
-
-    move-result-object v1
-
-    const-string v3, "\u062a\u0645\u0627\u0645"
-
-    const/4 v4, 0x0
-
-    invoke-virtual {v1, v3, v4}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
-
-    move-result-object v1
-
-    invoke-static {v1}, Lcom/alamchat/app/Dlg;->show(Landroid/app/AlertDialog$Builder;)Landroid/app/AlertDialog;
-    :try_end_0
-    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
-
-    return-void
-
-    :catch_0
-    move-exception v0
+    invoke-static {p0}, Lcom/alamchat/app/WhatsNew;->show(Landroid/app/Activity;)V
 
     return-void
 .end method
