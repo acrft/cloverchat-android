@@ -387,48 +387,9 @@
 
     invoke-static {p2, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
 
-    const/16 v0, 0x190
-
-    if-eq p0, v0, :cond_0
-
-    const/16 v0, 0x191
-
-    if-eq p0, v0, :cond_0
-
-    const/16 v0, 0x193
-
-    if-eq p0, v0, :cond_0
-
-    .line 126
-    new-instance p0, Landroid/content/Intent;
-
-    move-object p1, p2
-
-    check-cast p1, Landroid/content/Context;
-
-    const-class v0, Lcom/alamchat/app/ChatsActivity;
-
-    invoke-direct {p0, p1, v0}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
-
-    invoke-virtual {p2, p0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
-
-    .line 127
-    invoke-virtual {p2}, Landroid/app/Activity;->finish()V
-
-    goto :goto_0
-
     .line 121
-    :cond_0
-    invoke-virtual {p1}, Lcom/alamchat/app/Store;->clear()V
+    invoke-static {p0, p1, p2}, Lcom/alamchat/app/SignOut;->afterRoute(ILcom/alamchat/app/Store;Landroid/app/Activity;)V
 
-    invoke-static {}, Lcom/alamchat/app/Rows;->clearMem()V
-
-    .line 122
-    sget-object p0, Lcom/alamchat/app/Flow;->INSTANCE:Lcom/alamchat/app/Flow;
-
-    invoke-virtual {p0, p2}, Lcom/alamchat/app/Flow;->toLogin(Landroid/app/Activity;)V
-
-    :goto_0
     return-void
 .end method
 
