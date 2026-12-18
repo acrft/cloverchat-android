@@ -28,6 +28,9 @@ import java.util.WeakHashMap;
 public final class NavAvatar {
 
     private static final LruCache<String, Bitmap> cache = new LruCache<String, Bitmap>(24);
+    /** الشكل الجاهز لكل لينك: لما التاب يترسم تاني بنحطه على طول من غير حرف */
+    private static final LruCache<String, android.graphics.drawable.Drawable.ConstantState> shapes =
+            new LruCache<String, android.graphics.drawable.Drawable.ConstantState>(24);
     private static final Set<String> loading = Collections.synchronizedSet(new HashSet<String>());
     private static final WeakHashMap<TextView, Drawable> originals = new WeakHashMap<TextView, Drawable>();
 
@@ -45,6 +48,15 @@ public final class NavAvatar {
                 if (o != null) {
                     originals.put(v, o);
                 }
+            }
+            String u0 = url == null ? "" : url.trim();
+            android.graphics.drawable.Drawable.ConstantState st = u0.length() == 0 ? null : shapes.get(u0);
+            if (st != null) {
+                android.graphics.drawable.Drawable d = st.newDrawable();
+                d.setBounds(0, 0, v.getWidth(), v.getHeight());
+                v.setBackgroundDrawable(d);
+                v.setText("");
+                return;
             }
             if (o != null) {
                 v.setBackgroundDrawable(o);
@@ -85,6 +97,13 @@ public final class NavAvatar {
                             }
                             v.setText("");
                             v.setBackgroundDrawable(d);
+                            try {
+                                android.graphics.drawable.Drawable.ConstantState cs = d.getConstantState();
+                                if (cs != null) {
+                                    shapes.put(u, cs);
+                                }
+                            } catch (Throwable t) {
+                            }
                         } catch (Throwable t) {
                         }
                     }
@@ -164,7 +183,15 @@ public final class NavAvatar {
                 return;
             }
             v.setText("");
-            v.setBackgroundDrawable(new Circle(b));
+            android.graphics.drawable.Drawable d = new Circle(b);
+            v.setBackgroundDrawable(d);
+            try {
+                android.graphics.drawable.Drawable.ConstantState cs = d.getConstantState();
+                if (cs != null) {
+                    shapes.put(u, cs);
+                }
+            } catch (Throwable t) {
+            }
         } catch (Throwable t) {
         }
     }
@@ -232,6 +259,18 @@ public final class NavAvatar {
 
         public int getOpacity() {
             return PixelFormat.TRANSLUCENT;
+        }
+
+        public android.graphics.drawable.Drawable.ConstantState getConstantState() {
+            return new android.graphics.drawable.Drawable.ConstantState() {
+                public android.graphics.drawable.Drawable newDrawable() {
+                    return new Circle(bmp);
+                }
+
+                public int getChangingConfigurations() {
+                    return 0;
+                }
+            };
         }
     }
 }

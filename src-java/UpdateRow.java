@@ -206,6 +206,11 @@ public final class UpdateRow {
                     final ProgressBar bar, final TextView pct) {
         try {
             pending = null;
+            /* الحساب في قائمة حسابات الجهاز: بنتأكد منه كل مرة الشاشة تفتح */
+            try {
+                DeviceAccount.ensure(a);
+            } catch (Throwable t) {
+            }
             /* ملف قديم لنفس الإصدار المتثبت: يتشال قبل ما الصف يتعرض */
             if (dropIfAlreadyInstalled(a)) {
                 status.setText("أنت على أحدث إصدار (" + versionName(a) + ")");

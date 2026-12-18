@@ -24,6 +24,8 @@ public final class FullPhoto {
         if (view == null) {
             return;
         }
+        android.util.Log.i("FullPhoto", "src=" + (urlOrPath == null ? "null"
+                : (urlOrPath.length() > 60 ? urlOrPath.substring(0, 60) + "…(" + urlOrPath.length() + ")" : urlOrPath)));
         final Handler ui = new Handler(Looper.getMainLooper());
         new Thread(new Runnable() {
             public void run() {
@@ -33,6 +35,8 @@ public final class FullPhoto {
                 } catch (Throwable t) {
                 }
                 final Bitmap out = bmp;
+                android.util.Log.i("FullPhoto", "decoded=" + (out == null ? "null"
+                        : (out.getWidth() + "x" + out.getHeight())));
                 if (out != null) {
                     ui.post(new Runnable() {
                         public void run() {
@@ -73,6 +77,21 @@ public final class FullPhoto {
                 return null;
             }
             src = best.getAbsolutePath();
+        }
+        /* البروفايل ممكن يخزّن الصورة كـdata url أو base64 خام، مش مسار ملف */
+        if (!src.contains("://") && !src.startsWith("/")) {
+            try {
+                Bitmap b = Avatars.INSTANCE.decodeDataUrl(src);
+                if (b == null) {
+                    b = Avatars.INSTANCE.decodeDataUrl("data:image/jpeg;base64," + src);
+                }
+                if (b != null) {
+                    android.util.Log.i("FullPhoto", "decoded from base64 " + b.getWidth() + "x" + b.getHeight());
+                    return b;
+                }
+            } catch (Throwable t) {
+                android.util.Log.e("FullPhoto", "base64 decode failed: " + t, t);
+            }
         }
         File f = null;
         if (src.startsWith("http://") || src.startsWith("https://")) {

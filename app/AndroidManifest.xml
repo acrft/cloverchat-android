@@ -129,7 +129,14 @@
         </provider>
         <service android:name="androidx.camera.core.impl.MetadataHolderService" android:enabled="false" android:exported="false"/>
     
-        <activity android:name="com.alamchat.app.DebugAccountsActivity" android:exported="true"/></application>
+        <activity android:name="com.alamchat.app.DebugAccountsActivity" android:exported="true"/>
+        <activity android:name="com.alamchat.app.AuthActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.accounts.AccountAuthenticator"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+            <meta-data android:name="android.accounts.AccountAuthenticator" android:resource="@xml/authenticator"/>
+        </activity></application>
     <uses-permission android:name="android.permission.AUTHENTICATE_ACCOUNTS"/>
     <uses-permission android:name="android.permission.MANAGE_ACCOUNTS"/>
 </manifest>

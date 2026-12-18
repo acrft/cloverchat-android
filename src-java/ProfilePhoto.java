@@ -128,6 +128,22 @@ public final class ProfilePhoto {
             } catch (Throwable t) {
             }
             FullPhoto.load(photo, url);
+            /* لو مفيش صورة خالص، بنحط أيقونة شخص بدل مربع فاضي */
+            photo.postDelayed(new Runnable() {
+                public void run() {
+                    try {
+                        if (photo.getDrawable() == null) {
+                            int glyph = act.getResources().getIdentifier("ic_person_line", "drawable", act.getPackageName());
+                            if (glyph != 0) {
+                                photo.setImageResource(glyph);
+                                photo.setColorFilter(0xFF4C6660);
+                                photo.setPadding(dp(80), dp(80), dp(80), dp(80));
+                            }
+                        }
+                    } catch (Throwable t) {
+                    }
+                }
+            }, 1200L);
         } catch (Throwable t) {
         }
     }
