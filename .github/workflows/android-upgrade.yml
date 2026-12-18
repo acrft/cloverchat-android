@@ -56,6 +56,13 @@ jobs:
             adb install -r old.apk
             adb shell dumpsys package com.alamchat.app | grep -E "versionCode|firstInstallTime|lastUpdateTime" > step1.txt
             cat step1.txt
+            # open the older build once, otherwise the package is still in the stopped state
+            # and Android skips its package-replaced broadcast
+            adb shell am start -n com.alamchat.app/.LoginActivity > /dev/null 2>&1 || true
+            sleep 10
+            adb shell am force-stop com.alamchat.app || true
+            sleep 2
+            adb logcat -c || true
             # 2. install the newer build over it, no uninstall in between
             adb install -r new.apk
             adb shell dumpsys package com.alamchat.app | grep -E "versionCode|firstInstallTime|lastUpdateTime" > step2.txt
