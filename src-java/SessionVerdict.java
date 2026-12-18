@@ -11,9 +11,9 @@ import android.net.NetworkInfo;
  * الخروج مسموح بس لما السيرفر يرد رد قاطع إن الجلسة ميتة (401 أو 403) والجهاز أونلاين.
  * أي فشل شبكة أو مفيش شبكة: التطبيق بيفضل مفتوح على المحادثات زي ما هو.
  */
-public final class SignOut {
+public final class SessionVerdict {
 
-    private SignOut() {
+    private SessionVerdict() {
     }
 
     /** true لو الجهاز شايف شبكة. لو مش عارفين، بنفترض إن فيه شبكة (مش بنخرج من غير دليل). */

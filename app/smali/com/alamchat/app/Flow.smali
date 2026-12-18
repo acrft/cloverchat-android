@@ -388,7 +388,7 @@
     invoke-static {p2, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
 
     .line 121
-    invoke-static {p0, p1, p2}, Lcom/alamchat/app/SignOut;->afterRoute(ILcom/alamchat/app/Store;Landroid/app/Activity;)V
+    invoke-static {p0, p1, p2}, Lcom/alamchat/app/SessionVerdict;->afterRoute(ILcom/alamchat/app/Store;Landroid/app/Activity;)V
 
     return-void
 .end method
