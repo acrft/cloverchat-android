@@ -125,6 +125,12 @@ jobs:
             adb shell wm density
             adb shell am start -n "${{ inputs.activity }}" > /dev/null 2>&1 || adb shell monkey -p com.alamchat.app -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1 || true
             sleep 15
+            # أوامر إضافية بعد ما التطبيق يفتح (زي قفل ديالوج الترحيب أو تصوير شاشة تانية)
+            if [ -n "${{ inputs.setup }}" ]; then
+              echo "${{ inputs.setup }}" | tr ';' '\n' | while read -r c; do
+                [ -n "$c" ] && { echo "setup: $c"; adb shell "$c" || true; sleep 2; }
+              done
+            fi
             adb shell input tap ${{ inputs.tap }} > /dev/null 2>&1 || true
             sleep ${{ inputs.wait_after_tap }}
             adb shell input tap ${{ inputs.tap2 }} > /dev/null 2>&1 || true
