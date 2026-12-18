@@ -107,6 +107,16 @@ jobs:
             adb shell run-as com.alamchat.app cp /data/local/tmp/seed-photo.png cache/harness_avatar.png || true
             adb shell run-as com.alamchat.app ls -l cache/harness_avatar.png || true
             if [ "${{ inputs.photos }}" != "0" ]; then adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/test-photo.png || true; fi
+            # اللغة والاتجاه: الإيميوليتر بيقلع en-US (LTR) فالتطبيق العربي كان بيتصور
+            # معكوس. بنحط ar-EG ونعيد تشغيل الـzygote، وبنثبت مقياس الخط 1.0 كمرجع.
+            adb root || true
+            adb shell "setprop persist.sys.locale ar-EG; setprop persist.sys.language ar; setprop persist.sys.country EG" || true
+            adb shell settings put system font_scale 1.0 || true
+            adb shell "setprop ctl.restart zygote" || true
+            sleep 20
+            adb wait-for-device || true
+            echo "locale: $(adb shell getprop persist.sys.locale | tr -d '\r')"
+            echo "font_scale: $(adb shell settings get system font_scale | tr -d '\r')"
             adb shell wm dismiss-keyguard || true
             adb shell input keyevent 82 || true
             # مقاس الشاشة: أول أمر كان بيضيع قبل ما الجهاز يخلص الإقلاع، فالصور
