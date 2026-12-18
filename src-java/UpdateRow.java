@@ -209,7 +209,6 @@ public final class UpdateRow {
             /* الحساب في قائمة حسابات الجهاز: بنتأكد منه كل مرة الشاشة تفتح */
             try {
                 DeviceAccount.ensure(a);
-                DeviceAccount.panel(a);
             } catch (Throwable t) {
             }
             /* ملف قديم لنفس الإصدار المتثبت: يتشال قبل ما الصف يتعرض */

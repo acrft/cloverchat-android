@@ -795,9 +795,11 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
             loadStrip();
             return;
         }
+        /* مفيش طلب إذن صور خالص: الشريط بيظهر بس لو الإذن موجود أصلاً،
+           والمعرض بيشتغل من منتقي النظام اللي مش محتاج إذن */
         try {
             if (!hasMedia()) {
-                act.requestPermissions(mediaPermissions(), REQ_CAM);
+                return;
             }
         } catch (Throwable t) {
             return;
@@ -811,12 +813,6 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         }, 700);
     }
 
-    private String[] mediaPermissions() {
-        if (Build.VERSION.SDK_INT >= 33) {
-            return new String[]{"android.permission.READ_MEDIA_IMAGES"};
-        }
-        return new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE};
-    }
 
     private void startCameraFlow() {
         try {
@@ -842,32 +838,11 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     }
 
     private void askPermissions() {
-        if (Build.VERSION.SDK_INT < 23) {
-            bindCamera();
-            return;
-        }
-        try {
-            act.requestPermissions(wantedPermissions(), REQ_CAM);
-        } catch (Throwable t) {
-            camFail("perm");
-            return;
-        }
-        permTries = 0;
-        waitPermission();
+        showCamera();
     }
 
     private void requestCamera() {
-        try {
-            if (Build.VERSION.SDK_INT < 23) {
-                bindCamera();
-                return;
-            }
-            act.requestPermissions(wantedPermissions(), REQ_CAM);
-        } catch (Throwable t) {
-            return;
-        }
-        permTries = 0;
-        waitPermission();
+        showCamera();
     }
 
     private void waitPermission() {
@@ -1016,24 +991,10 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
         relayout();
     }
 
-    private String[] wantedPermissions() {
-        if (Build.VERSION.SDK_INT >= 33) {
-            return new String[]{"android.permission.READ_MEDIA_IMAGES"};
-        }
-        return new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE};
-    }
-
+    /** مفيش إذن صور في التطبيق خالص: الشريط مش بيتعرض، والمعرض من منتقي النظام */
     private boolean hasMedia() {
-        try {
-            if (Build.VERSION.SDK_INT >= 33) {
-                return act.checkSelfPermission("android.permission.READ_MEDIA_IMAGES") == PackageManager.PERMISSION_GRANTED;
-            }
-            return act.checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
-        } catch (Throwable t) {
-            return false;
-        }
+        return false;
     }
-
     /** شريط آخر الصور من مكتبته، الأحدث الأول، مربعات صغيرة بحواف مدوّرة والمختار بإطار. */
     private void loadStrip() {
         strip.removeAllViews();

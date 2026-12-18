@@ -112,11 +112,9 @@ public final class BadgeMenu {
     }
 
     public static void open(final Activity act) {
-        /* زرار الكاميرا بيفتح الكاميرا على طول. الشيت مش بيتعرض منه. */
-        try {
-            AttachSheet.openAvatar(act);
+        /* زرار الكاميرا بيفتح كاميرا النظام على طول: مفيش شيت ومفيش إذن */
+        if (ProfilePhoto.capture(act)) {
             return;
-        } catch (Throwable t) {
         }
         sheet(act);
     }
