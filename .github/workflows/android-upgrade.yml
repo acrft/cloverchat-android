@@ -1,0 +1,98 @@
+name: android-upgrade
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url_old:
+        description: APK installed first
+        required: true
+      apk_url_new:
+        description: APK installed over it
+        required: true
+      bg:
+        description: "1 to seed svc_allowed=true, 0 to seed false"
+        required: true
+        default: "1"
+      api_level:
+        description: Emulator API level
+        required: true
+        default: "30"
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Fetch both APKs
+        run: |
+          curl -sSL -o old.apk "${{ inputs.apk_url_old }}"
+          curl -sSL -o new.apk "${{ inputs.apk_url_new }}"
+          ls -l old.apk new.apk
+          md5sum old.apk new.apk
+
+      - name: In-place upgrade on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ inputs.api_level }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim
+          script: |
+            set -x
+            adb root || true
+            sleep 2
+            adb wait-for-device
+            # 1. fresh install of the older build
+            adb install -r old.apk
+            adb shell dumpsys package com.alamchat.app | grep -E "versionCode|firstInstallTime" > step1.txt
+            # 2. seed the background-service preference before the upgrade
+            adb shell "mkdir -p /data/data/com.alamchat.app/shared_prefs"
+            VAL=${{ inputs.bg }}
+            if [ "$VAL" = "1" ]; then BOOL=true; else BOOL=false; fi
+            adb shell "cat > /data/data/com.alamchat.app/shared_prefs/cloverchat_ui.xml" <<XML
+            <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+            <map>
+                <boolean name="svc_allowed" value="$BOOL" />
+                <int name="seen_ver" value="297" />
+            </map>
+            XML
+            adb shell chown -R $(adb shell stat -c %u:%g /data/data/com.alamchat.app | tr -d '\r') /data/data/com.alamchat.app/shared_prefs || true
+            adb shell "cat /data/data/com.alamchat.app/shared_prefs/cloverchat_ui.xml" > seeded.txt || true
+            adb logcat -c || true
+            # 3. install the newer build over it, no uninstall
+            adb install -r new.apk
+            adb shell dumpsys package com.alamchat.app | grep -E "versionCode|firstInstallTime|lastUpdateTime" > step2.txt
+            # 4. open the app so anything bound to app start can run
+            adb shell am start -n com.alamchat.app/.LoginActivity > /dev/null 2>&1 || true
+            sleep 20
+            adb shell "cat /data/data/com.alamchat.app/shared_prefs/cloverchat_ui.xml" > after.txt || true
+            adb shell dumpsys activity services com.alamchat.app > services.txt 2>&1 || true
+            adb shell dumpsys activity services | grep -i keepalive > keepalive.txt 2>&1 || true
+            adb logcat -d > logcat.txt
+            grep -E "update wake|versionCode|firstInstallTime|lastUpdateTime" logcat.txt step1.txt step2.txt || true
+            grep -c "update wake" logcat.txt || true
+            cat step1.txt step2.txt seeded.txt after.txt keepalive.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upgrade
+          path: |
+            logcat.txt
+            step1.txt
+            step2.txt
+            seeded.txt
+            after.txt
+            services.txt
+            keepalive.txt
+          if-no-files-found: warn
