@@ -112,6 +112,21 @@ public final class BadgeMenu {
     }
 
     public static void open(final Activity act) {
+        /* زرار الكاميرا بيفتح الكاميرا على طول. الشيت مش بيتعرض منه. */
+        try {
+            AttachSheet.openAvatar(act);
+            return;
+        } catch (Throwable t) {
+        }
+        sheet(act);
+    }
+
+    /** المعرض من صورة البروفايل نفسها */
+    public static void openGallery(final Activity act) {
+        gallery(act);
+    }
+
+    private static void sheet(final Activity act) {
         try {
             final Dialog d = new Dialog(act);
             d.requestWindowFeature(Window.FEATURE_NO_TITLE);

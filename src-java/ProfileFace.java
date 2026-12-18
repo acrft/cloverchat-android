@@ -172,6 +172,15 @@ public final class ProfileFace {
             } catch (Throwable t) {
             }
             loadPhoto(a, photo, init, fallbackName);
+            /* الضغط على الصورة نفسها بيفتح المعرض */
+            photo.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    try {
+                        BadgeMenu.openGallery(a);
+                    } catch (Throwable t) {
+                    }
+                }
+            });
 
             /* شارة واتساب: دايرة خضرا مليانة، كاميرا بيضا في نصها، مقاسها تلت الصورة */
             int badge = dp(screen, 40);

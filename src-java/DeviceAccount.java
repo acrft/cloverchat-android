@@ -122,7 +122,16 @@ public final class DeviceAccount {
                 for (int i = 0; i < ts.length; i++) {
                     if (TYPE.equals(ts[i].type)) {
                         has = true;
-                        b.append("desc label=").append(ts[i].type).append(" pkg=").append(ts[i].packageName).append('\n');
+                        String label = "";
+                        try {
+                            label = c.getPackageManager().getResourcesForApplication(ts[i].packageName)
+                                    .getString(ts[i].labelId);
+                        } catch (Throwable t) {
+                            label = "(unresolved)";
+                        }
+                        b.append("desc labelId=").append(ts[i].labelId)
+                                .append(" label=").append(label)
+                                .append(" pkg=").append(ts[i].packageName).append('\n');
                     }
                 }
             } catch (Throwable t) {
