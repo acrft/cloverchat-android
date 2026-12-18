@@ -49,6 +49,33 @@ public class DebugSettingsActivity extends Activity {
             if (svc != null) {
                 svc.setText("شغالة – بتستقبل الرسائل وهي مقفولة");
             }
+            /* المفتاحين مفتوحين: ده اللي التطبيق بيبقى عليه بعد ما المستخدم يشغّلهم */
+            try {
+                android.widget.Switch n = (android.widget.Switch) byId("swNotify");
+                if (n != null) {
+                    n.setChecked(true);
+                }
+            } catch (Throwable t) {
+            }
+            try {
+                android.widget.Switch bg = (android.widget.Switch) byId("swBackground");
+                if (bg != null) {
+                    bg.setChecked(true);
+                }
+            } catch (Throwable t) {
+            }
+        } catch (Throwable t) {
+        }
+        try {
+            Nav.install(this);
+        } catch (Throwable t) {
+        }
+        /* التطبيق بيعمل كده في SettingsActivity نفسها: تاب الإعدادات هو النشط */
+        try {
+            java.lang.reflect.Method m = Nav.class.getDeclaredMethod("style", Activity.class,
+                    boolean.class, boolean.class, boolean.class, boolean.class);
+            m.setAccessible(true);
+            m.invoke(null, this, false, false, true, false);
         } catch (Throwable t) {
         }
     }
