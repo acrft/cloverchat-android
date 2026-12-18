@@ -18,15 +18,20 @@ public class DebugSettingsActivity extends Activity {
             return;
         }
         try {
+            /* حالة مستقرة: مفيش تنزيل شغال. السطور دي هي نفس اللي UpdateRow بيكتبها
+               لما الفحص يخلص ويبقى مفيش نسخة أحدث. */
+            String ver = "";
+            try {
+                ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Throwable t) {
+            }
             ProgressBar bar = (ProgressBar) byId("updBar");
             if (bar != null) {
-                bar.setIndeterminate(false);
-                bar.setProgress(42);
-                bar.setVisibility(android.view.View.VISIBLE);
+                bar.setVisibility(android.view.View.GONE);
             }
             TextView status = (TextView) byId("updStatus");
             if (status != null) {
-                status.setText("جارٍ تنزيل التحديث…");
+                status.setText("أنت على أحدث إصدار (" + ver + ")");
             }
             TextView last = (TextView) byId("updLast");
             if (last != null) {
@@ -34,11 +39,11 @@ public class DebugSettingsActivity extends Activity {
             }
             TextView pct = (TextView) byId("updPct");
             if (pct != null) {
-                long read = 3565158L;
-                long all = 10485760L;
-                pct.setText(Install.iso("34%") + " · " + Install.bytesText(read)
-                        + " من " + Install.bytesText(all));
-                pct.setVisibility(android.view.View.VISIBLE);
+                pct.setVisibility(android.view.View.GONE);
+            }
+            TextView check = (TextView) byId("updCheck");
+            if (check != null) {
+                check.setText("تحقق");
             }
             TextView svc = (TextView) byId("svcState");
             if (svc != null) {

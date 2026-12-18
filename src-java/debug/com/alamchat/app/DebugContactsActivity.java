@@ -30,7 +30,6 @@ public class DebugContactsActivity extends Activity {
         } catch (Throwable t) {
         }
         try {
-            LocalName.remember("u1", SEEDED);
             LocalName.remember("u2", UNKNOWN);
         } catch (Throwable t) {
         }
@@ -41,9 +40,13 @@ public class DebugContactsActivity extends Activity {
         box.setBackgroundColor(0xFF0D1916);
         setContentView(box);
 
-        row(box, "u1", "Alam eldin2", "@3lm2");
-        row(box, "u2", "Mona", "@mona");
-        row(box, "u3", "No Number", "@nonum");
+        /* اسم مستعار مخترع: صورة المتجر عامة، فمينفعش يظهر فيها اسم/يوزرنيم حقيقي */
+        row(box, "u1", "Salma Adel", "@salma_d");
+        row(box, "u2", "Mona Khalil", "@mona_k");
+        row(box, "u3", "Youssef Hany", "@yousef_h");
+        row(box, "u4", "Nour Hassan", "@nour.h");
+        row(box, "u5", "Karim Fathy", "@karim_f");
+        row(box, "u6", "Layla Mostafa", "@layla_m");
 
         LocalName.banner(this);
     }
@@ -85,7 +88,7 @@ public class DebugContactsActivity extends Activity {
                     .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
                     .withValue(ContactsContract.Data.MIMETYPE,
                             ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE)
-                    .withValue(ContactsContract.CommonDataKinds.StructuredName.DISPLAY_NAME, "أحمد")
+                    .withValue(ContactsContract.CommonDataKinds.StructuredName.DISPLAY_NAME, "Hala Samir")
                     .build());
             ops.add(ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
                     .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
