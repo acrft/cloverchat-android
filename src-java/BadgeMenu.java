@@ -112,12 +112,7 @@ public final class BadgeMenu {
     }
 
     public static void open(final Activity act) {
-        /* زرار الكاميرا بيفتح الكاميرا على طول. الشيت مش بيتعرض منه. */
-        try {
-            AttachSheet.openAvatar(act);
-            return;
-        } catch (Throwable t) {
-        }
+        /* شارة الكاميرا والقلم بيفتحوا اختيارين: الكاميرا أو المعرض. */
         sheet(act);
     }
 
@@ -152,7 +147,7 @@ public final class BadgeMenu {
                 public void onClick(View v) {
                     d.dismiss();
                     try {
-                        AttachSheet.openAvatar(act);
+                        AttachSheet.shoot(act, REQ_PHOTO);
                     } catch (Throwable t) {
                     }
                 }

@@ -454,7 +454,7 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
     }
 
     /** أول ما التطبيق يرجع للمقدمة بعد الكاميرا: الصورة تتسلّم زي ما المعرض بيسلّم. */
-    private void watchCapture(final Activity a) {
+    private static void watchCapture(final Activity a) {
         try {
             a.getApplication().registerActivityLifecycleCallbacks(new android.app.Application.ActivityLifecycleCallbacks() {
                 public void onActivityCreated(Activity x, android.os.Bundle b) { }
@@ -549,6 +549,37 @@ public final class AttachSheet implements GridSink, LifecycleOwner {
                 m.invoke(a, Integer.valueOf(pendingReq), Integer.valueOf(Activity.RESULT_OK), data);
             }
         } catch (Throwable t) {
+        }
+    }
+
+    /** كاميرا النظام من غير الشيت: نفس المسار، ولو مفيش كاميرا بيفتح منتقي الصور. */
+    public static void shoot(final Activity a, int request) {
+        try {
+            Intent probe = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+            boolean cameraApp = probe.resolveActivity(a.getPackageManager()) != null;
+            if (!cameraApp) {
+                try {
+                    java.util.List<android.content.pm.ResolveInfo> list =
+                            a.getPackageManager().queryIntentActivities(probe, 0);
+                    cameraApp = list != null && list.size() > 0;
+                } catch (Throwable t) {
+                }
+            }
+            if (!cameraApp) {
+                a.startActivityForResult(classicPicker(a), request);
+                return;
+            }
+            File f = new File(a.getCacheDir(), "capture_" + System.currentTimeMillis() + ".jpg");
+            Uri out = androidx.core.content.FileProvider.getUriForFile(a, AUTHORITY, f);
+            Intent i = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+            i.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, out);
+            i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            pendingCapture = out;
+            pendingReq = request;
+            watchCapture(a);
+            a.startActivityForResult(i, request);
+        } catch (Throwable t) {
+            pendingCapture = null;
         }
     }
 
