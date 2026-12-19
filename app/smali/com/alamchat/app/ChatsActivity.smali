@@ -2023,6 +2023,8 @@
 .method private final hydrate()V
     .locals 8
 
+    invoke-static {}, Lcom/alamchat/app/Perf;->hydrateBegin()V
+
     const/4 v0, 0x1
 
     .line 351
@@ -2101,6 +2103,8 @@
     invoke-virtual {v2, v3, v1}, Lcom/alamchat/app/Cache;->loadChats(Landroid/content/Context;Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object v1
+
+    invoke-static {}, Lcom/alamchat/app/Perf;->hydrateRead()V
 
     if-nez v1, :cond_2
 
@@ -5355,6 +5359,8 @@
 .method protected onCreate(Landroid/os/Bundle;)V
     .locals 4
 
+    invoke-static {}, Lcom/alamchat/app/Perf;->coldBegin()V
+
     .line 44
     invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
 
@@ -5371,6 +5377,8 @@
     check-cast v0, Landroid/app/Activity;
 
     invoke-virtual {p1, v0}, Lcom/alamchat/app/Fonts;->apply(Landroid/app/Activity;)V
+
+    invoke-static {}, Lcom/alamchat/app/Perf;->coldFonts()V
 
     .line 47
     sget-object p1, Lcom/alamchat/app/Store;->Companion:Lcom/alamchat/app/Store$Companion;
@@ -5583,6 +5591,8 @@
     .line 83
     invoke-direct {p0}, Lcom/alamchat/app/ChatsActivity;->renderList()V
 
+    invoke-static {}, Lcom/alamchat/app/Perf;->coldList()V
+
     .line 84
     new-instance p1, Ljava/lang/Thread;
 
@@ -5693,6 +5703,8 @@
 
 .method protected onResume()V
     .locals 4
+
+    invoke-static {}, Lcom/alamchat/app/Perf;->resumeBegin()V
 
     invoke-static {p0}, Lcom/alamchat/app/OfflineLine;->install(Landroid/app/Activity;)V
 
@@ -5873,6 +5885,8 @@
 
     .line 120
     invoke-direct {p0}, Lcom/alamchat/app/ChatsActivity;->renderList()V
+
+    invoke-static {}, Lcom/alamchat/app/Perf;->resumeList()V
 
     .line 122
     :cond_7

@@ -7434,6 +7434,8 @@
 .method protected onCreate(Landroid/os/Bundle;)V
     .locals 11
 
+    invoke-static {}, Lcom/alamchat/app/Perf;->chatBegin()V
+
     # نبذة صاحب المحادثة تحت اسمه في الهيدر
     invoke-static {p0}, Lcom/alamchat/app/BioLine;->fill(Landroid/app/Activity;)V
 
@@ -8291,6 +8293,8 @@
 
     .line 160
     :cond_1e
+
+    invoke-static {}, Lcom/alamchat/app/Perf;->chatSync()V
     invoke-direct {p0}, Lcom/alamchat/app/ChatActivity;->hydrateThread()V
 
     .line 161
