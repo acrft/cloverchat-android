@@ -5593,6 +5593,8 @@
 
     invoke-static {}, Lcom/alamchat/app/Perf;->coldList()V
 
+    invoke-static {p0}, Lcom/alamchat/app/ProfileWarm;->warmOutboxFrom(Landroid/app/Activity;)V
+
     .line 84
     new-instance p1, Ljava/lang/Thread;
 
@@ -5880,8 +5882,8 @@
 
     const-string v0, ""
 
-    .line 119
-    iput-object v0, p0, Lcom/alamchat/app/ChatsActivity;->lastSignature:Ljava/lang/String;
+    # مبنمسحش التوقيع هنا: renderList بيقارن ويخرج لو القايمة زي ما هي،
+    # فالرجوع للقايمة مش بيعيد بناء كل صف من غير داعي
 
     .line 120
     invoke-direct {p0}, Lcom/alamchat/app/ChatsActivity;->renderList()V
