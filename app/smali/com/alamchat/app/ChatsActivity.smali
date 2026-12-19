@@ -5708,6 +5708,8 @@
 
     invoke-static {}, Lcom/alamchat/app/Perf;->resumeBegin()V
 
+    invoke-static {p0}, Lcom/alamchat/app/UpdateAuto;->maybeCheck(Landroid/app/Activity;)V
+
     invoke-static {p0}, Lcom/alamchat/app/OfflineLine;->install(Landroid/app/Activity;)V
 
     .line 99

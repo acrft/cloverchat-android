@@ -54,7 +54,8 @@ public final class DownNotif {
     }
 
     private static PendingIntent installPi(Context c) {
-        Intent i = new Intent(c, SettingsActivity.class);
+        /* الإشعار بيكمّل التثبيت بنفسه بدل ما يفتح التطبيق ويسيبه يدور على زر */
+        Intent i = new Intent(c, UpdateTapActivity.class);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         int flags = Build.VERSION.SDK_INT >= 23
                 ? PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
@@ -116,6 +117,8 @@ public final class DownNotif {
             b.setOngoing(false);
             b.setAutoCancel(true);
             b.setProgress(0, 0, false);
+            b.addAction(new Notification.Action.Builder(
+                    android.R.drawable.ic_menu_save, "تثبيت", installPi(c)).build());
             b.setContentIntent(installPi(c));
             m.notify(ID, b.build());
         } catch (Throwable t) {
