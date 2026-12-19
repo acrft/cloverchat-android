@@ -449,11 +449,9 @@
     invoke-virtual {p1, p2}, Lcom/alamchat/app/KeepAliveService$Companion;->stop(Landroid/content/Context;)V
 
     .line 378
-    sget-object p1, Lcom/alamchat/app/Flow;->INSTANCE:Lcom/alamchat/app/Flow;
-
     check-cast p0, Landroid/app/Activity;
 
-    invoke-virtual {p1, p0}, Lcom/alamchat/app/Flow;->toLogin(Landroid/app/Activity;)V
+    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->goLogin(Landroid/app/Activity;)V
 
     return-void
 .end method

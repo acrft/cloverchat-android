@@ -881,7 +881,7 @@ public final class Accounts {
         /* ذاكرة القايمة الساكنة بتتمسح هنا كمان: الحساب الجديد ما يبذرش صفوف القديم */
         Rows.clearMem();
         toast(act, "الحساب اتحفظ. سجّل دخول الحساب التاني");
-        Flow.INSTANCE.toLogin(act);
+        SessionGuard.goLogin(act);
     }
 
     /* الحساب اللي داخل بيه لازم يكون له سلوت. من غيره التبديل بيكتب فوق سلوت

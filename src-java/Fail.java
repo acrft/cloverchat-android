@@ -285,6 +285,11 @@ public final class Fail {
             if (a == null || p == null) {
                 return;
             }
+            /* بعد تسجيل الخروج مفيش رسائل: الشاشة اللي بعدها هي شاشة الدخول */
+            if (!SessionGuard.ok(a)) {
+                pending = null;
+                return;
+            }
             long now = System.currentTimeMillis();
             if (now - pendingAt > 20000L) {
                 pending = null;

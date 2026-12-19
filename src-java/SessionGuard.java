@@ -2,6 +2,7 @@ package com.alamchat.app;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 
 import java.io.File;
@@ -120,6 +121,30 @@ public final class SessionGuard {
             return true;
         } catch (Throwable t) {
             return true;
+        }
+    }
+
+    /**
+     * تسجيل الخروج: تنظيف ومسار واحد لشاشة الدخول، من غير بوّابة ومن غير أي طريق
+     * ممكن يرجّع المستخدم للمحادثات. المهمة بتتقفل، فالباك مش بيرجع للشاتس.
+     */
+    public static void goLogin(Activity a) {
+        if (a == null) {
+            return;
+        }
+        try {
+            signedOut(a);
+        } catch (Throwable t) {
+        }
+        try {
+            Intent i = new Intent(a, LoginActivity.class);
+            i.addFlags(0x10008000);
+            a.startActivity(i);
+        } catch (Throwable t) {
+        }
+        try {
+            a.finish();
+        } catch (Throwable t) {
         }
     }
 
