@@ -192,7 +192,14 @@
 .end method
 
 .method private final setExpiresAt(J)V
-    .locals 2
+    .locals 3
+
+    # تاريخ انتهاء صفر أو أقل معناه مفيش توكن جديد، فمبلطّش تاريخ صالح بتاع جلسة شغالة
+    const-wide/16 v0, 0x0
+
+    cmp-long v2, p1, v0
+
+    if-gtz v2, :exp_done
 
     .line 36
     iget-object v0, p0, Lcom/alamchat/app/Store;->prefs:Landroid/content/SharedPreferences;
@@ -209,11 +216,22 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
+    :exp_done
     return-void
 .end method
 
 .method private final setIdToken(Ljava/lang/String;)V
     .locals 2
+
+    # جلسة محفوظة مبتتمسحش بقيمة فاضية: رد تحديث فاشل أو من غير نت ميمسحش التوكن
+    if-eqz p1, :tok_done
+
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    if-eqz v1, :tok_done
+
 
     .line 18
     iget-object v0, p0, Lcom/alamchat/app/Store;->prefs:Landroid/content/SharedPreferences;
@@ -230,11 +248,22 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
+    :tok_done
     return-void
 .end method
 
 .method private final setRefreshToken(Ljava/lang/String;)V
     .locals 2
+
+    # نفس القاعدة: refresh token فاضي ميمسحش اللي محفوظ
+    if-eqz p1, :ref_done
+
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    if-eqz v1, :ref_done
+
 
     .line 24
     iget-object v0, p0, Lcom/alamchat/app/Store;->prefs:Landroid/content/SharedPreferences;
@@ -251,11 +280,22 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
+    :ref_done
     return-void
 .end method
 
 .method private final setUid(Ljava/lang/String;)V
     .locals 2
+
+    # والـuid كمان: مفيش كتابة فاضية فوق حساب شغال
+    if-eqz p1, :uid_done
+
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    if-eqz v1, :uid_done
+
 
     .line 30
     iget-object v0, p0, Lcom/alamchat/app/Store;->prefs:Landroid/content/SharedPreferences;
@@ -272,6 +312,7 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
+    :uid_done
     return-void
 .end method
 
@@ -611,64 +652,49 @@
 .end method
 
 .method public final signedIn()Z
-    .locals 3
+    .locals 2
 
-    .line 55
+    # الجلسة المحفوظة = uid + توكن (حالي أو refresh)، مش لازم توكن صالح في اللحظة دي:
+    # من غير نت التوكن بيبقى منتهي، وده مش سبب لشاشة دخول ولا لمسح الجلسة.
     invoke-virtual {p0}, Lcom/alamchat/app/Store;->getUid()Ljava/lang/String;
 
     move-result-object v0
 
-    check-cast v0, Ljava/lang/CharSequence;
-
-    invoke-interface {v0}, Ljava/lang/CharSequence;->length()I
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v0
 
-    const/4 v1, 0x1
-
-    const/4 v2, 0x0
-
-    if-lez v0, :cond_0
-
-    const/4 v0, 0x1
-
-    goto :goto_0
-
-    :cond_0
-    const/4 v0, 0x0
-
-    :goto_0
-    if-eqz v0, :cond_2
+    if-gtz v0, :not_signed
 
     invoke-virtual {p0}, Lcom/alamchat/app/Store;->getIdToken()Ljava/lang/String;
 
     move-result-object v0
 
-    check-cast v0, Ljava/lang/CharSequence;
-
-    invoke-interface {v0}, Ljava/lang/CharSequence;->length()I
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v0
 
-    if-lez v0, :cond_1
+    if-lez v0, :signed
 
-    const/4 v0, 0x1
+    invoke-virtual {p0}, Lcom/alamchat/app/Store;->getRefreshToken()Ljava/lang/String;
 
-    goto :goto_1
+    move-result-object v0
 
-    :cond_1
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    if-lez v0, :signed
+
+    :not_signed
     const/4 v0, 0x0
 
-    :goto_1
-    if-eqz v0, :cond_2
+    return v0
 
-    goto :goto_2
+    :signed
+    const/4 v0, 0x1
 
-    :cond_2
-    const/4 v1, 0x0
-
-    :goto_2
-    return v1
+    return v0
 .end method
 
 .method public final declared-synchronized token()Ljava/lang/String;
