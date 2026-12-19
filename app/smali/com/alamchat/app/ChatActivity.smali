@@ -6811,6 +6811,14 @@
     :goto_0
     if-eqz v0, :cond_1
 
+    move-object v0, p0
+
+    check-cast v0, Landroid/app/Activity;
+
+    iget-object v1, p0, Lcom/alamchat/app/ChatActivity;->mode:Ljava/lang/String;
+
+    invoke-static {v0, v1}, Lcom/alamchat/app/RoomCard;->openFor(Landroid/app/Activity;Ljava/lang/String;)Z
+
     return-void
 
     .line 998
@@ -8066,6 +8074,28 @@
 
     .line 136
     invoke-static {v1}, Lcom/alamchat/app/Marks;->applyHeader(Landroid/widget/ImageView;)V
+
+    .line 139
+    new-instance v3, Lcom/alamchat/app/ChatActivity$$ExternalSyntheticLambda16;
+
+    invoke-direct {v3, p0}, Lcom/alamchat/app/ChatActivity$$ExternalSyntheticLambda16;-><init>(Lcom/alamchat/app/ChatActivity;)V
+
+    invoke-virtual {v1, v3}, Landroid/widget/ImageView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    .line 140
+    sget v1, Lcom/alamchat/app/R$id;->peerName:I
+
+    invoke-virtual {p0, v1}, Lcom/alamchat/app/ChatActivity;->findViewById(I)Landroid/view/View;
+
+    move-result-object v1
+
+    check-cast v1, Landroid/widget/TextView;
+
+    new-instance v3, Lcom/alamchat/app/ChatActivity$$ExternalSyntheticLambda17;
+
+    invoke-direct {v3, p0}, Lcom/alamchat/app/ChatActivity$$ExternalSyntheticLambda17;-><init>(Lcom/alamchat/app/ChatActivity;)V
+
+    invoke-virtual {v1, v3}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
     .line 143
     :goto_7
