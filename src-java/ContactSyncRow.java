@@ -148,12 +148,22 @@ public final class ContactSyncRow {
                 if (!checked) {
                     return;
                 }
-                /* التشغيل بيعمل مزامنة فعلًا: شاشة جهات الاتصال هي اللي بتنفّذها،
-                   وأول ما يرجع السطر بيتحدّث من refresh في onResume */
+                /* من غير إذن جهات الاتصال مفيش قراءة: بنطلبه، وبعد الموافقة يشغّل المفتاح تاني */
                 try {
-                    a.startActivity(new Intent(a, ContactsActivity.class));
+                    if (!LocalName.granted(a)) {
+                        LocalName.ask(a);
+                        return;
+                    }
                 } catch (Throwable t) {
                 }
+                /* مزامنة صامتة: مفيش شاشة بتتفتح، المفتاح بيشغّل نفس خطوات المزامنة
+                   في الخلفية والسطر بيتحدّث أول ما تخلص */
+                ContactSync.runNow(a);
+                a.getWindow().getDecorView().postDelayed(new Runnable() {
+                    public void run() {
+                        refresh(a);
+                    }
+                }, 2500L);
             }
         });
         line.addView(sw);
