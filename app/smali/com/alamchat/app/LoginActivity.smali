@@ -724,6 +724,11 @@
 
     invoke-virtual {p1, v0}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
+    # صف التحديث: بيشتغل من غير تسجيل دخول، فلو الدخول باظ يقدر يحدّث من هنا
+    invoke-static {p0}, Lcom/alamchat/app/UpdateRow;->bind(Landroid/app/Activity;)V
+
+    invoke-static {p0}, Lcom/alamchat/app/UpdateRow;->autoCheck(Landroid/app/Activity;)V
+
     return-void
 .end method
 
