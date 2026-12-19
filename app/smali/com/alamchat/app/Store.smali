@@ -199,7 +199,7 @@
 
     cmp-long v2, p1, v0
 
-    if-gtz v2, :exp_done
+    if-lez v2, :exp_done
 
     .line 36
     iget-object v0, p0, Lcom/alamchat/app/Store;->prefs:Landroid/content/SharedPreferences;
@@ -580,6 +580,66 @@
     return-void
 .end method
 
+# جلسة جديدة (رابط دخول أو تبديل حساب): بنكتب اللي معاها بالظبط حتى لو حقل فاضي.
+# حماية القيم الفاضية في save() للـrefresh على جلسة شغالة بس.
+.method public final saveFresh(Lcom/alamchat/app/Fb$Sess;)V
+    .locals 4
+
+    const-string v0, "session"
+
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    iget-object v0, p0, Lcom/alamchat/app/Store;->prefs:Landroid/content/SharedPreferences;
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v1, "idToken"
+
+    invoke-virtual {p1}, Lcom/alamchat/app/Fb$Sess;->getIdToken()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v1, "refreshToken"
+
+    invoke-virtual {p1}, Lcom/alamchat/app/Fb$Sess;->getRefreshToken()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v1, "uid"
+
+    invoke-virtual {p1}, Lcom/alamchat/app/Fb$Sess;->getUid()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v1, "expiresAt"
+
+    invoke-virtual {p1}, Lcom/alamchat/app/Fb$Sess;->getExpiresAt()J
+
+    move-result-wide v2
+
+    invoke-interface {v0, v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    return-void
+.end method
+
 .method public final savePhone(Ljava/lang/String;)V
     .locals 2
 
@@ -664,7 +724,7 @@
 
     move-result v0
 
-    if-gtz v0, :not_signed
+    if-lez v0, :not_signed
 
     invoke-virtual {p0}, Lcom/alamchat/app/Store;->getIdToken()Ljava/lang/String;
 

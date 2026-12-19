@@ -87,7 +87,8 @@ public final class Handoff {
                 fail(act, "تعذر حفظ الجلسة على الجهاز — جرّب تاني");
                 return;
             }
-            store.save(sess);
+            /* جلسة جديدة: بتتكتب كلها زي ما هي، مش بتخضع لحماية القيم الفاضية */
+            store.saveFresh(sess);
             if (!store.signedIn()) {
                 /* الحفظ مشي على طول: بنقول للمستخدم بدل ما الشاشة تفضل على السبينر */
                 SessionGuard.log(act, "handoff: save did not stick");
