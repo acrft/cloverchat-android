@@ -26,12 +26,18 @@ public final class Handoff {
     private static final Set<String> TRIED = Collections.synchronizedSet(new HashSet<String>());
 
     public static void start(final Activity act, final String nonce) {
-        if (act == null || nonce == null || nonce.length() != 36) {
-            if (act != null) {
-                Flow.INSTANCE.toLogin(act);
-            }
+        if (act == null) {
             return;
         }
+        /* الطول مش شرط من عندنا: السيرفر هو اللي يقرر الكود صالح ولا لأ.
+           الشرط القديم (36 بالحرف) كان بيرمي أي كود بطول تاني على شاشة الدخول
+           من غير أي رسالة، فمكانش يبان سبب الفشل. */
+        if (nonce == null || nonce.trim().length() == 0) {
+            SessionGuard.log(act, "handoff: empty nonce");
+            Flow.INSTANCE.toLogin(act);
+            return;
+        }
+        SessionGuard.log(act, "handoff: nonce len=" + nonce.length());
         if (!TRIED.add(nonce)) {
             /* جرّبناه قبل كده: مفيش فايدة نحرقه تاني، بنقول له ياخد رابط جديد */
             fail(act, "الرابط ده استعملناه قبل كده — اضغط الدخول عبر الموقع وهات رابط جديد");
@@ -50,6 +56,7 @@ public final class Handoff {
         try {
             String custom = redeem(nonce);
             if (custom == null || custom.length() == 0) {
+                SessionGuard.log(act, "handoff: redeem returned no custom token");
                 /* رابط جديد كل محاولة: مش بنعيد نفس الرابط، وبنطلب واحد طازة من الموقع */
                 fail(act, "الرابط ده مش صالح خلاص — اضغط الدخول عبر الموقع وهات رابط جديد");
                 return;

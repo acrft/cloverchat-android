@@ -407,7 +407,9 @@
 
     .line 22
     :cond_1
-    invoke-direct {p0, p1}, Lcom/alamchat/app/AuthLinkActivity;->paramsOf(Landroid/net/Uri;)Ljava/util/Map;
+    # بنقرا الـquery والـfragment مع بعض: رابط الـintent بيحط spec في الـfragment،
+    # وقراءة الـfragment لوحده كانت بتضيّع n وترمي المستخدم على شاشة الدخول
+    invoke-static {p1}, Lcom/alamchat/app/AuthParams;->of(Landroid/net/Uri;)Ljava/util/Map;
 
     move-result-object p1
 

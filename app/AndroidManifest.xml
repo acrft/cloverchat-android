@@ -47,6 +47,14 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:host="auth" android:scheme="alamchat"/>
             </intent-filter>
+            <!-- App Links: الموقع بيحوّل على https://cloverchat.github.io/auth?n=... بعد الدخول،
+                 وأندرويد بيفتح التطبيق على طول من غير أي ضغطة لو النطاق متحقق (assetlinks.json) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:host="cloverchat.github.io" android:pathPrefix="/auth" android:scheme="https"/>
+            </intent-filter>
         </activity>
         <activity android:launchMode="singleTop" android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.alamchat.app.ChatsActivity" android:windowSoftInputMode="adjustResize"/>
         <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.alamchat.app.ChatActivity" android:windowSoftInputMode="adjustResize"/>

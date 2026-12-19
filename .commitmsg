@@ -1,0 +1,21 @@
+handoff: read the code from the query, not the intent spec, and stop failing silently
+
+Cause of the login screen after a site sign-in: the site now hands back with an
+intent:// URL, alamchat://auth?n=<code>#Intent;scheme=alamchat;package=...;end, and
+AuthLinkActivity read its parameters with paramsOf, which parses the fragment first and
+returns only that when a fragment exists. The fragment there is the intent spec, which
+carries no n, so the code was dropped, the id_token branch found nothing, and the app
+went to Flow.toLogin: the login screen with no message.
+
+AuthParams.of replaces paramsOf for the incoming link. It parses the query first (where
+n lives) and the fragment as well, so old links that put id_token in the fragment still
+work, and the query wins when both exist.
+
+Second, silent failure: Handoff.start refused any nonce whose length was not exactly 36
+and called toLogin with no message, so a code of any other length would also look like
+nothing happened. The length is no longer a condition; the server decides whether the
+code is valid. Both the nonce length and a failed redeem are written to session.log, so
+the next attempt says which branch fired instead of showing a bare login screen.
+
+Also adds the App Links filter for https://cloverchat.github.io/auth so the site can
+return to the app without a tap once assetlinks.json carries the release fingerprint.
