@@ -44,7 +44,18 @@ public final class SessionGuard {
     public static boolean ok(Context c) {
         try {
             Store s = Store.Companion.get(c);
-            return s != null && s.signedIn();
+            if (s == null) {
+                return false;
+            }
+            /* الشرط بيتحسب هنا من الحقول نفسها، مش من Store.signedIn()،
+               عشان أي غلطة في التعبير هناك ما تقلبش قرار الدخول */
+            String uid = s.getUid();
+            String idTok = s.getIdToken();
+            String refTok = s.getRefreshToken();
+            boolean hasUid = uid != null && uid.trim().length() > 0;
+            boolean hasTok = (idTok != null && idTok.trim().length() > 0)
+                    || (refTok != null && refTok.trim().length() > 0);
+            return hasUid && hasTok;
         } catch (Throwable t) {
             return false;
         }
