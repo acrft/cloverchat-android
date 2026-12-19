@@ -995,6 +995,27 @@
 
     .line 100
     :cond_2
+    # من غير نت مفيش لازمة لنداء السيرفر: بندخل على المحادثات المحفوظة زي واتساب،
+    # والتحديث بيحصل لوحده أول ما الشبكة ترجع.
+    invoke-static {v1}, Lcom/alamchat/app/SessionVerdict;->hasNetwork(Landroid/content/Context;)Z
+
+    move-result v2
+
+    if-eqz v2, :net_ok
+
+    new-instance v0, Landroid/content/Intent;
+
+    const-class v2, Lcom/alamchat/app/ChatsActivity;
+
+    invoke-direct {v0, v1, v2}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+
+    invoke-virtual {p1, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+
+    invoke-virtual {p1}, Landroid/app/Activity;->finish()V
+
+    return-void
+
+    :net_ok
     new-instance v1, Ljava/lang/Thread;
 
     .line 131
