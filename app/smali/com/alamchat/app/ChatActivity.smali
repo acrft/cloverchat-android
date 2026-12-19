@@ -7506,7 +7506,8 @@
 
     move-result-object v7
 
-    invoke-virtual {v5, v6, v7}, Lcom/alamchat/app/Cache;->loadProfiles(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Map;
+    # الكاش ده قراءة من القرص: بيتبني في الخلفية، وأول رسم مش مستنيه
+    invoke-static {v6, v7}, Lcom/alamchat/app/ProfileWarm;->load(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Map;
 
     move-result-object v5
 
