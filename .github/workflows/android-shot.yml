@@ -55,6 +55,14 @@ on:
         description: Seconds to wait after the fifth tap
         required: false
         default: "12"
+      tap6:
+        description: Optional sixth tap, as "x y"
+        required: false
+        default: ""
+      wait_after_tap6:
+        description: Seconds to wait after the sixth tap
+        required: false
+        default: "12"
 
       setup:
         description: Optional adb shell commands before the screenshot, separated by ; (e.g. "wm size 1080x1920; wm density 420")
@@ -161,6 +169,8 @@ jobs:
             sleep ${{ inputs.wait_after_tap4 }}
             adb shell input tap ${{ inputs.tap5 }} > /dev/null 2>&1 || true
             sleep ${{ inputs.wait_after_tap5 }}
+            adb shell input tap ${{ inputs.tap6 }} > /dev/null 2>&1 || true
+            sleep ${{ inputs.wait_after_tap6 }}
             adb shell dumpsys window | grep -m1 mCurrentFocus || true
             adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
             adb shell cat /sdcard/ui.xml > ui.xml 2>/dev/null || true
