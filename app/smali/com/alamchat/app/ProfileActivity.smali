@@ -2221,6 +2221,8 @@
     :goto_0
     invoke-static {p0}, Lcom/alamchat/app/NotifRow;->bind(Landroid/app/Activity;)V
 
+    invoke-static {p0}, Lcom/alamchat/app/ContactSyncRow;->bind(Landroid/app/Activity;)V
+
     sget-object p1, Lcom/alamchat/app/Fonts;->INSTANCE:Lcom/alamchat/app/Fonts;
 
     move-object v0, p0
@@ -2664,6 +2666,8 @@
     invoke-static {p0}, Lcom/alamchat/app/Nav;->install(Landroid/app/Activity;)V
 
     invoke-static {p0}, Lcom/alamchat/app/NotifRow;->refresh(Landroid/app/Activity;)V
+
+    invoke-static {p0}, Lcom/alamchat/app/ContactSyncRow;->refresh(Landroid/app/Activity;)V
 
     .line 51
     sget v0, Lcom/alamchat/app/R$id;->swNotify:I

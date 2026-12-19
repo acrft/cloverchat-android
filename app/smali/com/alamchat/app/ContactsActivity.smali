@@ -213,12 +213,28 @@
     .line 18
     iput-boolean p1, p0, Lcom/alamchat/app/ContactsActivity;->syncing:Z
 
+    # انتهت المزامنة: بنسجّل الوقت اللي الصف بيعرضه
+    if-eqz p1, :cs_done
+
+    invoke-static {p0}, Lcom/alamchat/app/ContactSync;->markSynced(Landroid/content/Context;)V
+
+    :cs_done
     return-void
 .end method
 
 .method private final ensurePermissionAndSync()V
     .locals 2
 
+    # المفتاح في شاشة الحساب بيقفل المزامنة كلها: مفيش قراءة جهات اتصال ولا رفع
+    invoke-static {p0}, Lcom/alamchat/app/ContactSync;->enabledFrom(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-nez v0, :cs_on
+
+    return-void
+
+    :cs_on
     .line 88
     iget-boolean v0, p0, Lcom/alamchat/app/ContactsActivity;->syncing:Z
 

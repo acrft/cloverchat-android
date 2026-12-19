@@ -43,9 +43,10 @@ public final class DeviceAccount {
                         return n.trim();
                     }
                 }
-                String uid = s.getUid();
-                if (uid != null && uid.trim().length() > 0) {
-                    return uid.trim();
+                /* ممنوع الـuid يبقى اسم الحساب: ده اللي عمل صف اسمه py8zTWvR... في إدارة الحسابات */
+                String phone = s.cachedPhone();
+                if (phone != null && phone.trim().length() > 0) {
+                    return phone.trim();
                 }
             }
         } catch (Throwable t) {
@@ -67,6 +68,7 @@ public final class DeviceAccount {
             Log.w(TAG, "no context");
             return false;
         }
+        repair(c);
         String n = name == null ? "" : name.trim();
         if (n.length() == 0) {
             Log.w(TAG, "skip: no account name");
@@ -96,6 +98,81 @@ public final class DeviceAccount {
             Log.e(TAG, "ensure failed " + t.getClass().getName() + ": " + t.getMessage(), t);
             return false;
         }
+    }
+
+    /** اسم الحساب في النظام لو لسه الـuid أو اسم قديم: بيتظبط لاسم البروفايل/اليوزر */
+    public static void repair(Context c) {
+        try {
+            AccountManager am = AccountManager.get(c);
+            Account[] all = am.getAccountsByType(TYPE);
+            if (all == null || all.length == 0) {
+                return;
+            }
+            Store s = Store.Companion.get(c);
+            String meUid = s == null ? "" : s.getUid();
+            String meName = nameOf(c);
+            for (int i = 0; i < all.length; i++) {
+                Account a = all[i];
+                String target = "";
+                if (a.name.equals(meUid) && meName.length() > 0) {
+                    target = meName;
+                } else if (looksLikeUid(a.name)) {
+                    target = nameFromSlot(c, a.name);
+                }
+                if (target.length() == 0 || target.equals(a.name)) {
+                    continue;
+                }
+                boolean taken = false;
+                for (int j = 0; j < all.length; j++) {
+                    if (j != i && target.equals(all[j].name)) {
+                        taken = true;
+                    }
+                }
+                if (taken) {
+                    continue;
+                }
+                try {
+                    am.renameAccount(a, target, null, null);
+                    Log.i(TAG, "renamed " + a.name + " -> " + target);
+                } catch (Throwable t) {
+                    Log.e(TAG, "renameAccount failed " + t.getClass().getName() + ": " + t.getMessage(), t);
+                }
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "repair failed " + t.getClass().getName() + ": " + t.getMessage(), t);
+        }
+    }
+
+    /** uid فايربيز: حروف وأرقام بس، من غير مسافات ولا @ */
+    private static boolean looksLikeUid(String n) {
+        try {
+            return n != null && n.matches("[A-Za-z0-9]{18,}");
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** اسم الحساب المحفوظ في سلوت التبديل، لو الاسم اللي في النظام طلع uid */
+    private static String nameFromSlot(Context c, String uid) {
+        try {
+            for (int i = 0; i < 2; i++) {
+                org.json.JSONObject o = Accounts.slot(c, i);
+                if (o == null || uid == null || !uid.equals(o.optString("uid", ""))) {
+                    continue;
+                }
+                org.json.JSONObject p = o.optJSONObject("profile");
+                if (p == null) {
+                    return "";
+                }
+                String n = p.optString("name", "").trim();
+                if (n.length() == 0) {
+                    n = p.optString("username", "").trim();
+                }
+                return n;
+            }
+        } catch (Throwable t) {
+        }
+        return "";
     }
 
     /** شاشة حسابات النظام نفسها، مش شاشة التطبيق */
