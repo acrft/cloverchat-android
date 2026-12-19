@@ -46,28 +46,26 @@ public final class RoomCard {
             return false;
         }
         if ("ai".equals(mode)) {
-            open(act, "Clover AI", "مساعدك الذكي",
+            return open(act, "Clover AI", "مساعدك الذكي",
                     "مساعدك الذكي جوه CloverChat. بيرد على أسئلتك ويكمّل معاك على نفس السياق، "
                             + "وبيشتغل على طول ما في نت.",
                     "اسأل Clover AI", true);
-            return true;
         }
         if ("global".equals(mode)) {
-            open(act, "الشات العام", "مجموعة عامة",
+            return open(act, "الشات العام", "مجموعة عامة",
                     "روم عام لكل اللي على CloverChat. أي حد يقدر يقرا ويكتب فيه، "
                             + "والرسايل بتوصل لكل اللي فاتحينه في اللحظة دي.",
                     "شارك الشات العام", false);
-            return true;
         }
         return false;
     }
 
-    private static void open(final Activity act, final String name, final String handle,
-                             final String bio, final String button, final boolean ask) {
+    private static boolean open(final Activity act, final String name, final String handle,
+                                final String bio, final String button, final boolean ask) {
         try {
             int layout = id(act, "dialog_user", "layout");
             if (layout == 0) {
-                return;
+                return false;
             }
             final Dialog d = new Dialog(act, 0x1030010);
             View v = LayoutInflater.from(act).inflate(layout, null);
@@ -99,7 +97,7 @@ public final class RoomCard {
             if (p != null) {
                 /* نفس علامة الهيدر بالظبط (القمر للـAI والفقاعة للعام)، بس متوسّطة جوه الدايرة */
                 p.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                p.setPadding(dp(act, 22), dp(act, 22), dp(act, 22), dp(act, 22));
+                p.setPadding(0, 0, 0, 0);
                 try {
                     Marks.applyHeader(p);
                 } catch (Throwable t) {
@@ -133,7 +131,10 @@ public final class RoomCard {
             }
             d.show();
             Dlg.fix(d);
+            return true;
         } catch (Throwable t) {
+            /* لو البطاقة ما اتبنتش، بنرجّع false عشان المسار العادي يشتغل بدل ما يبقى مفيش حاجة */
+            return false;
         }
     }
 
