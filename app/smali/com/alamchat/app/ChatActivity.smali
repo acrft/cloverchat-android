@@ -6790,6 +6790,23 @@
 .method private final showPeerCard()V
     .locals 7
 
+    # الشات العام و Clover AI: ليهم بطاقتهم، والـpeerUid بتاعهم ("__global"/"__ai") مش مستخدم حقيقي،
+    # فالقرار بالوضع الأول قبل أي كلام عن peerUid.
+    move-object v0, p0
+
+    check-cast v0, Landroid/app/Activity;
+
+    iget-object v1, p0, Lcom/alamchat/app/ChatActivity;->mode:Ljava/lang/String;
+
+    invoke-static {v0, v1}, Lcom/alamchat/app/RoomCard;->openFor(Landroid/app/Activity;Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_roomcard
+
+    return-void
+
+    :cond_roomcard
     .line 997
     iget-object v0, p0, Lcom/alamchat/app/ChatActivity;->peerUid:Ljava/lang/String;
 
@@ -6810,14 +6827,6 @@
 
     :goto_0
     if-eqz v0, :cond_1
-
-    move-object v0, p0
-
-    check-cast v0, Landroid/app/Activity;
-
-    iget-object v1, p0, Lcom/alamchat/app/ChatActivity;->mode:Ljava/lang/String;
-
-    invoke-static {v0, v1}, Lcom/alamchat/app/RoomCard;->openFor(Landroid/app/Activity;Ljava/lang/String;)Z
 
     return-void
 
