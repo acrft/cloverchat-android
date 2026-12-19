@@ -19,6 +19,8 @@ public final class ContactSync {
     private static final String KEY_ON = "enabled";
     private static final String KEY_LAST = "lastAt";
 
+    public static final String AUTHORITY = "com.android.contacts";
+
     private ContactSync() {
     }
 
@@ -59,6 +61,29 @@ public final class ContactSync {
     public static void markSynced(Context c) {
         try {
             p(c).edit().putLong(KEY_LAST, System.currentTimeMillis()).apply();
+        } catch (Throwable t) {
+        }
+    }
+
+    /**
+     * اللي أندرويد بينادي عليه من السينك أدابتر. مفتاح جهات الاتصال في إعدادات حساب
+     * CloverChat (إعدادات أندرويد) هو اللي بيحدد: لو مقفول مفيش قراءة ولا رفع.
+     */
+    public static void perform(Context c, android.accounts.Account account) {
+        try {
+            if (c == null) {
+                return;
+            }
+            if (account != null) {
+                int syncable = android.content.ContentResolver.getIsSyncable(account, AUTHORITY);
+                if (syncable <= 0) {
+                    return;
+                }
+            }
+            if (!enabled(c)) {
+                return;
+            }
+            runNow(c);
         } catch (Throwable t) {
         }
     }

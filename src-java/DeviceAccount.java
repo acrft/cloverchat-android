@@ -81,6 +81,7 @@ public final class DeviceAccount {
             for (int i = 0; i < before.length; i++) {
                 if (n.equals(before[i].name)) {
                     Log.i(TAG, "already present");
+                    syncable(before[i]);
                     return true;
                 }
             }
@@ -93,10 +94,30 @@ public final class DeviceAccount {
             }
             Account[] after = am.getAccountsByType(TYPE);
             Log.i(TAG, "after=" + after.length);
+            if (after.length > 0) {
+                syncable(after[after.length - 1]);
+            }
             return ok || after.length > 0;
         } catch (Throwable t) {
             Log.e(TAG, "ensure failed " + t.getClass().getName() + ": " + t.getMessage(), t);
             return false;
+        }
+    }
+
+    /**
+     * مزامنة جهات الاتصال تحت الحساب: بنفعّلها مرة واحدة بس لما أندرويد لسه مش عارف
+     * حالتها، عشان بعد كده مفتاح جهات الاتصال في إعدادات أندرويد هو اللي يحكم،
+     * وما نرجعش نفتحه غصب عن المستخدم كل مرة.
+     */
+    private static void syncable(Account a) {
+        try {
+            if (android.content.ContentResolver.getIsSyncable(a, ContactSync.AUTHORITY) < 0) {
+                android.content.ContentResolver.setIsSyncable(a, ContactSync.AUTHORITY, 1);
+                android.content.ContentResolver.setSyncAutomatically(a, ContactSync.AUTHORITY, true);
+                Log.i(TAG, "contacts sync enabled for " + a.name);
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "syncable failed " + t.getClass().getName() + ": " + t.getMessage(), t);
         }
     }
 
