@@ -213,12 +213,6 @@
     .line 18
     iput-boolean p1, p0, Lcom/alamchat/app/ContactsActivity;->syncing:Z
 
-    # انتهت المزامنة: بنسجّل الوقت اللي الصف بيعرضه
-    if-eqz p1, :cs_done
-
-    invoke-static {p0}, Lcom/alamchat/app/ContactSync;->markSynced(Landroid/content/Context;)V
-
-    :cs_done
     return-void
 .end method
 
