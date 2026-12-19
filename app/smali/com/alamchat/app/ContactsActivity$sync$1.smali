@@ -331,6 +331,11 @@
 
     invoke-static {v4}, Lcom/alamchat/app/LocalName;->zipUids(Ljava/util/Collection;)V
 
+    # المطابقة نجحت فعلًا: هنا بس بنسجّل وقت آخر مزامنة
+    iget-object v0, p0, Lcom/alamchat/app/ContactsActivity$sync$1;->this$0:Lcom/alamchat/app/ContactsActivity;
+
+    invoke-static {v0}, Lcom/alamchat/app/ContactSync;->markSynced(Landroid/content/Context;)V
+
     .line 134
     :cond_8
     new-instance v0, Ljava/util/ArrayList;

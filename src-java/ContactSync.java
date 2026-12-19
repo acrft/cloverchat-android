@@ -87,6 +87,7 @@ public final class ContactSync {
                         return;
                     }
                     java.util.LinkedHashSet<String> uids = new java.util.LinkedHashSet<String>();
+                    boolean matched = false;
                     int total = phones.size();
                     for (int i = 0; i < total && i < 1000; i += 100) {
                         java.util.List<String> chunk = phones.subList(i, Math.min(i + 100, total));
@@ -99,6 +100,9 @@ public final class ContactSync {
                         body.put("idToken", token);
                         body.put("phones", arr);
                         org.json.JSONObject res = Worker.INSTANCE.post("/contacts/match", body);
+                        if (res != null) {
+                            matched = true;
+                        }
                         org.json.JSONArray got = res == null ? null : res.optJSONArray("uids");
                         if (got == null) {
                             continue;
@@ -125,7 +129,11 @@ public final class ContactSync {
                     }
                 } catch (Throwable t2) {
                 } finally {
-                    markSynced(app);
+                    /* الوقت بيتسجل بس لو المطابقة نجحت: مزامنة فاشلة ماينفعش تتحسب
+                       كأنها اتعملت، والسطر القديم يفضل زي ما هو */
+                    if (matched) {
+                        markSynced(app);
+                    }
                 }
             }
         });
