@@ -300,10 +300,17 @@ public final class Install {
         File out = Prefetch.ready(a);
         File part = Prefetch.part(a);
         String last = null;
+        /* النص اللي نزل قبل كده بيتحفظ: مسحه في أول كل محاولة كان بيرجّع التنزيل للصفر،
+           فالتنزيل اللي بيتقطع بيرجع من الأول والملف اللي حمّله البروفيتش بيتشال.
+           بنمسح بس لو الملف بتاع إصدار تاني (البصمة مختلفة). */
+        boolean foreign = !Prefetch.partMatches(a, md5);
         for (int attempt = 1; attempt <= 2; attempt++) {
-            wipe(part);
+            if (foreign) {
+                wipe(part);
+                Prefetch.writeMeta(a, md5);
+                foreign = false;
+            }
             wipe(out);
-            Prefetch.writeMeta(a, md5);
             if (bar != null) {
                 try {
                     bar.setProgress(0);
@@ -313,10 +320,10 @@ public final class Install {
             int code = 0;
             try {
                 code = download(url, part, a, bar, pct);
-                if (code != 200 && !cancelled) {
+                if (code != 200 && code != 416 && !cancelled) {
                     String b = alt;
                     if (b != null && b.length() > 0 && !b.equals(url)) {
-                        wipe(part);
+                        /* مش بنمسح: الـdownload بيكمّل من اللي موجود بطلب Range */
                         code = download(b, part, a, bar, pct);
                     }
                 }
@@ -332,7 +339,11 @@ public final class Install {
                 last = code == -3 ? "التنزيل وقف في النص"
                         : code == -2 ? "الاتصال قطع والملف ناقص"
                         : "الموقع رد " + code;
-                wipe(part);
+                /* قطع شبكة أو رد مش 200: بنسيب النص ينكمّل منه في المحاولة الجاية.
+                   الملف الغلط بس هو اللي بيتشال. */
+                if (code == 416) {
+                    wipe(part);
+                }
                 continue;
             }
             long got = part.length();
