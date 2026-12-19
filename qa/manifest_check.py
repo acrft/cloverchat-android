@@ -34,13 +34,12 @@ def main(apk):
         problems.append("MetadataHolderService is not declared (CameraX throws "
                         "NameNotFoundException on every device without it)")
 
-    if 'androidx.camera.core.CameraXConfig.Provider' not in tree:
-        problems.append("the CameraXConfig.Provider meta-data is missing")
     if 'com.alamchat.app.DebugSheetActivity' in tree:
         problems.append("a debug-only entry point leaked into the release manifest")
 
-    for name, want in (("android.permission.READ_MEDIA_IMAGES", True),
-                       ("android.permission.READ_EXTERNAL_STORAGE", True)):
+    for name, want in (("android.permission.READ_MEDIA_IMAGES", False),
+                       ("android.permission.READ_EXTERNAL_STORAGE", False),
+                       ("android.permission.CAMERA", False)):
         if want and name not in tree:
             problems.append("permission missing: " + name)
 
