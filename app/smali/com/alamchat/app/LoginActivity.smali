@@ -635,13 +635,19 @@
     iput-boolean p1, p0, Lcom/alamchat/app/LoginActivity;->routed:Z
 
     .line 33
-    sget-object p1, Lcom/alamchat/app/Flow;->INSTANCE:Lcom/alamchat/app/Flow;
+    # الجلسة سليمة: على المحادثات مباشرة. مفيش طريق فرعي (بروفايل/شبكة)
+    # يقدر يعلّق الشاشة على السبينر بعد دخول ناجح.
+    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->pastLogin(Landroid/content/Context;)V
 
-    move-object v0, p0
+    new-instance p1, Landroid/content/Intent;
 
-    check-cast v0, Landroid/app/Activity;
+    const-class v0, Lcom/alamchat/app/ChatsActivity;
 
-    invoke-virtual {p1, v0}, Lcom/alamchat/app/Flow;->route(Landroid/app/Activity;)V
+    invoke-direct {p1, p0, v0}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+
+    invoke-virtual {p0, p1}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+
+    invoke-virtual {p0}, Landroid/app/Activity;->finish()V
 
     return-void
 
@@ -778,13 +784,18 @@
     invoke-direct {p0, v0}, Lcom/alamchat/app/LoginActivity;->showBusy(Z)V
 
     .line 56
-    sget-object v0, Lcom/alamchat/app/Flow;->INSTANCE:Lcom/alamchat/app/Flow;
+    # نفس الحاجة من onResume: الرابط وصل والشاشة مفتوحة، بنروح للمحادثات على طول
+    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->pastLogin(Landroid/content/Context;)V
 
-    move-object v1, p0
+    new-instance v0, Landroid/content/Intent;
 
-    check-cast v1, Landroid/app/Activity;
+    const-class v1, Lcom/alamchat/app/ChatsActivity;
 
-    invoke-virtual {v0, v1}, Lcom/alamchat/app/Flow;->route(Landroid/app/Activity;)V
+    invoke-direct {v0, p0, v1}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+
+    invoke-virtual {p0, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+
+    invoke-virtual {p0}, Landroid/app/Activity;->finish()V
 
     return-void
 

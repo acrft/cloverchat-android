@@ -83,7 +83,18 @@ public final class Handoff {
                 return;
             }
             final Store store = Store.Companion.get(act);
+            if (store == null) {
+                fail(act, "تعذر حفظ الجلسة على الجهاز — جرّب تاني");
+                return;
+            }
             store.save(sess);
+            if (!store.signedIn()) {
+                /* الحفظ مشي على طول: بنقول للمستخدم بدل ما الشاشة تفضل على السبينر */
+                SessionGuard.log(act, "handoff: save did not stick");
+                fail(act, "الدخول اتأكد بس الجلسة ماتحفظتش على الجهاز — جرّب تاني");
+                return;
+            }
+            SessionGuard.pastLogin(act);
             try {
                 SessionGuard.log(act, "saved uid=[" + (store.getUid() == null ? "" : store.getUid())
                         + "] tokenLen=" + (store.token() == null ? 0 : store.token().length()));
@@ -115,6 +126,18 @@ public final class Handoff {
         act.runOnUiThread(new Runnable() {
             public void run() {
                 UiKt.toast(act, message);
+                /* لو الجلسة سليمة (رابط تاني وانا داخل مثلًا) مفيش معنى لشاشة الدخول */
+                if (SessionGuard.ok(act)) {
+                    try {
+                        SessionGuard.pastLogin(act);
+                        Intent i = new Intent(act, ChatsActivity.class);
+                        i.addFlags(0x10008000);
+                        act.startActivity(i);
+                    } catch (Throwable ignored) {
+                    }
+                    act.finish();
+                    return;
+                }
                 Flow.INSTANCE.toLogin(act);
             }
         });

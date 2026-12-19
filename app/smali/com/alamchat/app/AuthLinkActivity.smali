@@ -428,9 +428,8 @@
 
     move-result v1
 
-    const/16 v2, 0x24
-
-    if-ne v1, v2, :cond_no_nonce
+    # الطول مش شرط من عندنا: السيرفر هو اللي بيقول الكود صالح ولا لأ
+    if-lez v1, :cond_no_nonce
 
     move-object v1, p0
 
