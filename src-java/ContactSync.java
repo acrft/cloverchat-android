@@ -75,6 +75,8 @@ public final class ContactSync {
         final Context app = c.getApplicationContext();
         Thread t = new Thread(new Runnable() {
             public void run() {
+                /* matched لازم يكون برّه الـtry عشان الـfinally يقدر يقراه */
+                boolean matched = false;
                 try {
                     Store s = Store.Companion.get(app);
                     if (s == null || !s.signedIn()) {
@@ -87,7 +89,6 @@ public final class ContactSync {
                         return;
                     }
                     java.util.LinkedHashSet<String> uids = new java.util.LinkedHashSet<String>();
-                    boolean matched = false;
                     int total = phones.size();
                     for (int i = 0; i < total && i < 1000; i += 100) {
                         java.util.List<String> chunk = phones.subList(i, Math.min(i + 100, total));
