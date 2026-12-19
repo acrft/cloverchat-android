@@ -187,6 +187,8 @@ jobs:
             adb shell cmd package query-activities --brief -a android.media.action.IMAGE_CAPTURE > camera.txt 2>&1 || true
             adb shell pm list packages | grep -i camera >> camera.txt 2>&1 || true
             cat camera.txt
+            adb shell run-as com.alamchat.app cat files/session.log > session.log 2>&1 || true
+            adb shell run-as com.alamchat.app ls -l files/ > files.txt 2>&1 || true
             adb exec-out screencap -p > shot.png
             adb logcat -d > logcat.txt
             ls -l shot.png
@@ -201,4 +203,6 @@ jobs:
             logcat.txt
             camera.txt
             ui.xml
+            session.log
+            files.txt
           if-no-files-found: warn
