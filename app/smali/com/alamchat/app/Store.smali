@@ -734,7 +734,7 @@
 
     move-result v0
 
-    if-lez v0, :signed
+    if-gtz v0, :signed
 
     invoke-virtual {p0}, Lcom/alamchat/app/Store;->getRefreshToken()Ljava/lang/String;
 
@@ -744,7 +744,7 @@
 
     move-result v0
 
-    if-lez v0, :signed
+    if-gtz v0, :signed
 
     :not_signed
     const/4 v0, 0x0
