@@ -5405,11 +5405,19 @@
     move-object p1, v3
 
     :cond_0
-    invoke-virtual {p1}, Lcom/alamchat/app/Store;->signedIn()Z
+    # شرط واحد للجلسة، ونفس اللي شاشة الدخول بتستخدمه بالحرف
+    invoke-static {v1}, Lcom/alamchat/app/SessionGuard;->ok(Landroid/content/Context;)Z
 
     move-result p1
 
     if-nez p1, :cond_1
+
+    # مستخدم عدّى شاشة الدخول قبل كده: مابنرميهوش عليها تاني، بنكمّل بالكاش
+    invoke-static {v1}, Lcom/alamchat/app/SessionGuard;->past(Landroid/content/Context;)Z
+
+    move-result p1
+
+    if-eqz p1, :gate_stay
 
     .line 49
     sget-object p1, Lcom/alamchat/app/Flow;->INSTANCE:Lcom/alamchat/app/Flow;
@@ -5417,6 +5425,10 @@
     invoke-virtual {p1, v0}, Lcom/alamchat/app/Flow;->toLogin(Landroid/app/Activity;)V
 
     return-void
+
+    :gate_stay
+
+    invoke-static {v1}, Lcom/alamchat/app/SessionGuard;->stay(Landroid/content/Context;)V
 
     .line 52
     :cond_1
@@ -5719,15 +5731,8 @@
     invoke-static {p0}, Lcom/alamchat/app/SearchFocus;->quiet(Landroid/app/Activity;)V
 
     # جلسة ناقصة (uid فاضي) مالهاش تفتح التطبيق على حساب فاضي
-    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->check(Landroid/app/Activity;)Z
-
-    move-result v0
-
-    if-nez v0, :cond_sg
-
-    return-void
-
-    :cond_sg
+    # مفيش مسح جلسة ومفيش toLogin من onResume: ده كان نص اللوب
+    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->pastLoginIfOk(Landroid/app/Activity;)V
 
     invoke-static {p0}, Lcom/alamchat/app/Nav;->install(Landroid/app/Activity;)V
 
@@ -5745,22 +5750,16 @@
     move-object v0, v1
 
     :cond_0
-    invoke-virtual {v0}, Lcom/alamchat/app/Store;->signedIn()Z
+    # مفيش toLogin من onResume خالص: لو الجلسة ناقصة بنفضل في الشاشة
+    # ونبيّن الحالة، والرجوع للدخول بيحصل بتسجيل خروج بس
+    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->ok(Landroid/content/Context;)Z
 
     move-result v0
 
     if-nez v0, :cond_1
 
     .line 101
-    sget-object v0, Lcom/alamchat/app/Flow;->INSTANCE:Lcom/alamchat/app/Flow;
-
-    move-object v1, p0
-
-    check-cast v1, Landroid/app/Activity;
-
-    invoke-virtual {v0, v1}, Lcom/alamchat/app/Flow;->toLogin(Landroid/app/Activity;)V
-
-    return-void
+    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->stay(Landroid/content/Context;)V
 
     .line 104
     :cond_1

@@ -926,10 +926,14 @@
 
     move-result v2
 
-    if-nez v2, :cond_0
+    if-nez v2, :route_ret
 
-    .line 89
-    invoke-virtual {p0, p1}, Lcom/alamchat/app/Flow;->toLogin(Landroid/app/Activity;)V
+    # عدّى شاشة الدخول: من هنا مفيش رجوع ليها غير بتسجيل خروج صريح
+    invoke-static {v1}, Lcom/alamchat/app/SessionGuard;->pastLogin(Landroid/content/Context;)V
+
+    goto :cond_0
+
+    :route_ret
 
     return-void
 
@@ -1078,6 +1082,18 @@
     const-string v0, "activity"
 
     invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    # قاعدة واحدة: مفيش رجوع لشاشة الدخول بعد ما المستخدم عدّاها إلا بتسجيل خروج صريح،
+    # ومفيش toLogin مرتين ورا بعض (ده كان بيعمل لوب بين الدخول والمحادثات)
+    invoke-static {p1}, Lcom/alamchat/app/SessionGuard;->allowLogin(Landroid/app/Activity;)Z
+
+    move-result v0
+
+    if-eqz v0, :go
+
+    return-void
+
+    :go
 
     .line 11
     new-instance v0, Landroid/content/Intent;

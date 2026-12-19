@@ -50,6 +50,12 @@ public final class SessionVerdict {
             } catch (Throwable t) {
             }
             try {
+                /* الجلسة خلصت فعلًا: دي الحالة الوحيدة اللي بترجّع شاشة الدخول
+                   من غير ما المستخدم يسجّل خروج بنفسه */
+                SessionGuard.signedOut(act);
+            } catch (Throwable t) {
+            }
+            try {
                 Flow.INSTANCE.toLogin(act);
             } catch (Throwable t) {
             }

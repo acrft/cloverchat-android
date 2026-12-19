@@ -311,6 +311,8 @@ public class SettingsActivity extends Activity {
                 s.clear();
             }
             Rows.clearMem();
+            /* تسجيل خروج صريح: ده اللي بيفتح شاشة الدخول تاني */
+            SessionGuard.signedOut(this);
             Flow.INSTANCE.toLogin(this);
             finish();
         } catch (Throwable t) {

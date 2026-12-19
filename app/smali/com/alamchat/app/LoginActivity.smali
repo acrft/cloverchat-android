@@ -622,7 +622,8 @@
     const/4 p1, 0x0
 
     :cond_0
-    invoke-virtual {p1}, Lcom/alamchat/app/Store;->signedIn()Z
+    # نفس شرط المحادثات بالحرف: دالة واحدة، مكان واحد
+    invoke-static {v0}, Lcom/alamchat/app/SessionGuard;->ok(Landroid/content/Context;)Z
 
     move-result p1
 
@@ -762,7 +763,7 @@
     const/4 v0, 0x0
 
     :cond_1
-    invoke-virtual {v0}, Lcom/alamchat/app/Store;->signedIn()Z
+    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->ok(Landroid/content/Context;)Z
 
     move-result v0
 

@@ -1,64 +1,141 @@
 package com.alamchat.app;
 
 import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
 
 import java.io.File;
 import java.io.FileOutputStream;
 
 /**
- * حارس الجلسة: مفيش دخول بحساب من غير uid أو من غير توكن.
- * لو الجلسة المحفوظة ناقصة، بنمسحها ونرجع لشاشة الدخول بدل ما التطبيق يفتح فاضي.
+ * قاعدة الجلسة الواحدة، ومكانها واحد بس.
+ *
+ *
+ * اللي كان بيحصل: شاشة الدخول بتشوف الجلسة "سليمة" وتوجّه على المحادثات،
+ * والمحادثات بترجّعه على شاشة الدخول بـ NEW_TASK|CLEAR_TASK، فالاتنين بيلفّوا
+ * على بعض في لوب مابيقفش. الحل: شرط واحد (ok) بيتنادى من كل مكان، ومفيش
+ * toLogin بعد ما المستخدم يعدّي شاشة الدخول إلا بتسجيل خروج صريح.
  */
 public final class SessionGuard {
 
     private static final String FILE = "session.log";
     private static final long MAX = 64L * 1024L;
 
+    /* علامة "عدّى شاشة الدخول": بتتحط أول ما الجلسة تبقى سليمة،
+       وبتتشال بس لما المستخدم يسجّل خروج بنفسه. */
+    private static final String GATE = "session_gate";
+    private static final String PAST = "past_login";
+
+    /* toLogin مرتين ورا بعض في أقل من ثانيتين = لوب، بنكسره */
+    private static final long LOOP_MS = 2000L;
+    private static long lastToLoginAt = 0L;
+
     private SessionGuard() {
     }
 
-    /** true يعني الجلسة سليمة أو مفيش جلسة أصلًا (شاشة الدخول هي اللي هتتصرف) */
+    private static SharedPreferences gate(Context c) {
+        return c.getSharedPreferences(GATE, Context.MODE_PRIVATE);
+    }
+
+    /**
+     * الشرط الوحيد للجلسة. شاشة الدخول والمحادثات وFlow كلهم بينادوا الدالة دي،
+     * فمستحيل يحصل إن واحدة تقبل والتانية ترفض.
+     */
+    public static boolean ok(Context c) {
+        try {
+            Store s = Store.Companion.get(c);
+            return s != null && s.signedIn();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    public static void pastLogin(Context c) {
+        try {
+            gate(c).edit().putBoolean(PAST, true).apply();
+        } catch (Throwable t) {
+        }
+    }
+
+    public static boolean past(Context c) {
+        try {
+            return gate(c).getBoolean(PAST, false);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** تسجيل الخروج الصريح بس هو اللي بيفتح شاشة الدخول تاني */
+    public static void signedOut(Context c) {
+        try {
+            gate(c).edit().putBoolean(PAST, false).apply();
+        } catch (Throwable t) {
+        }
+        lastToLoginAt = 0L;
+    }
+
+    /** عدّى شاشة الدخول بجلسة سليمة */
+    public static void pastLoginIfOk(Activity a) {
+        if (a != null && ok(a)) {
+            pastLogin(a);
+        }
+    }
+
+    /**
+     * بوّابة Flow.toLogin. بترجع false يعني مانروحش لشاشة الدخول:
+     * إما إحنا واقفين عليها أصلًا، أو ده تاني toLogin في أقل من ثانيتين (لوب).
+     */
+    public static boolean allowLogin(Activity a) {
+        if (a == null) {
+            return false;
+        }
+        try {
+            if (a instanceof LoginActivity) {
+                log(a, "toLogin: already on login");
+                return false;
+            }
+            /* الجلسة لسه سليمة والمستخدم عدّى الدخول: مفيش رجوع للدخول
+               غير لما الجلسة تبقى خلصت فعلًا أو يسجّل خروج بنفسه */
+            if (past(a) && ok(a)) {
+                log(a, "toLogin: refused, session still good");
+                return false;
+            }
+            long now = System.currentTimeMillis();
+            if (lastToLoginAt != 0L && now - lastToLoginAt < LOOP_MS) {
+                log(a, "toLogin: loop-break from " + a.getClass().getSimpleName());
+                return false;
+            }
+            lastToLoginAt = now;
+            return true;
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    /** مفيش جلسة والمستخدم عدّى الدخول قبل كده: بنفضل في المحادثات، مش بنرميه بره */
+    public static void stay(Context c) {
+        try {
+            log(c instanceof Activity ? (Activity) c : null, "stay: session incomplete");
+        } catch (Throwable t) {
+        }
+    }
+
+    /**
+     * بقى فحص تشخيصي بس. زمان كان بيمسح الجلسة ويطير على شاشة الدخول من onResume،
+     * وده اللي كان بيعمل اللوب. دلوقتي: بيسجّل وبس، ومابيلمسش الجلسة
+     * (ولا بينادي token() عشان مايعملش refresh على الشبكة مع كل resume).
+     */
     public static boolean check(final Activity a) {
         if (a == null) {
             return true;
         }
         try {
-            Store s = Store.Companion.get(a);
-            if (s == null) {
-                return true;
+            if (ok(a)) {
+                pastLogin(a);
             }
-            if (!s.signedIn()) {
-                return true;
-            }
-            String uid = "";
-            String tok = "";
-            try {
-                uid = s.getUid();
-            } catch (Throwable t) {
-            }
-            try {
-                tok = s.token();
-            } catch (Throwable t) {
-            }
-            boolean badUid = uid == null || uid.trim().length() == 0;
-            boolean badTok = tok == null || tok.trim().length() == 0;
-            if (!badUid && !badTok) {
-                return true;
-            }
-            log(a, "empty session uid=[" + (uid == null ? "" : uid) + "] tokenLen="
-                    + (tok == null ? 0 : tok.length()));
-            try {
-                s.clear();
-            } catch (Throwable t) {
-            }
-            try {
-                Flow.INSTANCE.toLogin(a);
-            } catch (Throwable t) {
-            }
-            return false;
         } catch (Throwable t) {
-            return true;
         }
+        return true;
     }
 
     /** سطر واحد في ملف صغير، بيتقص من الأول لما يكبر */
