@@ -5173,7 +5173,9 @@
 
     check-cast v0, Landroid/app/Activity;
 
-    invoke-static {v0}, Lcom/alamchat/app/AttachSheet;->openChat(Landroid/app/Activity;)Lcom/alamchat/app/AttachSheet;
+    const/16 v1, 0x3e9
+
+    invoke-static {v0, v1}, Lcom/alamchat/app/BadgeMenu;->open(Landroid/app/Activity;I)V
 
     return-void
 .end method

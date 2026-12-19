@@ -113,15 +113,20 @@ public final class BadgeMenu {
 
     public static void open(final Activity act) {
         /* شارة الكاميرا والقلم بيفتحوا اختيارين: الكاميرا أو المعرض. */
-        sheet(act);
+        sheet(act, REQ_PHOTO);
+    }
+
+    /** نفس الشيت من المحادثة: كود الطلب بيوصّل النتيجة لصاحب الشاشة الصح. */
+    public static void open(final Activity act, final int request) {
+        sheet(act, request);
     }
 
     /** المعرض من صورة البروفايل نفسها */
     public static void openGallery(final Activity act) {
-        gallery(act);
+        gallery(act, REQ_PHOTO);
     }
 
-    private static void sheet(final Activity act) {
+    private static void sheet(final Activity act, final int request) {
         try {
             final Dialog d = new Dialog(act);
             d.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -147,7 +152,7 @@ public final class BadgeMenu {
                 public void onClick(View v) {
                     d.dismiss();
                     try {
-                        AttachSheet.shoot(act, REQ_PHOTO);
+                        AttachSheet.shoot(act, request);
                     } catch (Throwable t) {
                     }
                 }
@@ -155,7 +160,7 @@ public final class BadgeMenu {
             box.addView(row(act, "المعرض", new View.OnClickListener() {
                 public void onClick(View v) {
                     d.dismiss();
-                    gallery(act);
+                    gallery(act, request);
                 }
             }));
 
@@ -172,7 +177,7 @@ public final class BadgeMenu {
     }
 
     /** المعرض: منتقي صور النظام (زي واتساب)، مش تطبيق الملفات */
-    private static void gallery(Activity act) {
+    private static void gallery(Activity act, final int request) {
         Intent i = null;
         try {
             if (android.os.Build.VERSION.SDK_INT >= 33) {
@@ -191,7 +196,7 @@ public final class BadgeMenu {
             i.addCategory(Intent.CATEGORY_OPENABLE);
         }
         try {
-            act.startActivityForResult(i, REQ_PHOTO);
+            act.startActivityForResult(i, request);
         } catch (Throwable t) {
         }
     }
