@@ -1,0 +1,109 @@
+name: harness-build
+# Builds the QA harness APK from the current release: the released APK's code,
+# plus the debug-only activities (Debug*.smali) carried over from the previous
+# harness APK. Published over the ci-debug release so android-shot.yml always
+# captures the version users actually run.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag whose APK becomes the harness base
+        required: true
+        default: v314
+      seed_name:
+        description: Display name seeded into the fake session
+        required: false
+        default: Alam eldin
+      seed_user:
+        description: Username seeded into the fake session
+        required: false
+        default: "3lm"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Tools
+        run: |
+          set -e
+          curl -sSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.9.3/apktool_2.9.3.jar
+          BT=$(ls -d /usr/local/lib/android/sdk/build-tools/* | sort -V | tail -1)
+          echo "BT=$BT" >> $GITHUB_ENV
+          echo "$BT" >> $GITHUB_PATH
+      - name: Fetch APKs
+        run: |
+          set -e
+          curl -sSL -o base.apk "https://github.com/acrft/cloverchat-android/releases/download/${{ inputs.release_tag }}/CloverChat-${{ inputs.release_tag }}.apk"
+          curl -sSL -o harness.apk "https://github.com/acrft/cloverchat-android/releases/download/ci-debug/CloverChat-debug.apk"
+          ls -l base.apk harness.apk
+      - name: Decompile
+        run: |
+          set -e
+          java -jar apktool.jar d -f -o old harness.apk > /dev/null
+          java -jar apktool.jar d -f -o new base.apk > /dev/null
+      - name: Carry the harness activities over
+        env:
+          SEED_NAME: ${{ inputs.seed_name }}
+          SEED_USER: ${{ inputs.seed_user }}
+        run: |
+          python3 - <<'PY'
+          import os, re, shutil
+          copied = []
+          for root, _, files in os.walk('old'):
+              if '/smali' not in root.replace(os.sep, '/'):
+                  continue
+              for f in files:
+                  if f.startswith('Debug') and f.endswith('.smali'):
+                      rel = os.path.relpath(root, 'old')
+                      os.makedirs(os.path.join('new', rel), exist_ok=True)
+                      dst = os.path.join('new', rel, f)
+                      shutil.copy2(os.path.join(root, f), dst)
+                      copied.append(dst)
+          print('harness smali copied:', len(copied))
+          assert copied, 'no harness smali found in the ci-debug APK'
+          name = os.environ.get('SEED_NAME') or 'Alam eldin'
+          user = os.environ.get('SEED_USER') or '3lm'
+          for p in copied:
+              s = open(p, encoding='utf-8').read()
+              s = s.replace('\u062a\u062c\u0631\u0628\u0629 \u0645\u062d\u0644\u064a\u0629', name).replace('localtest', user)
+              open(p, 'w', encoding='utf-8').write(s)
+          old = open('old/AndroidManifest.xml', encoding='utf-8').read()
+          acts = re.findall(r'<activity[^>]*Debug[^>]*/>', old)
+          print('manifest entries:', len(acts))
+          assert acts, 'no debug activities in the ci-debug manifest'
+          new = open('new/AndroidManifest.xml', encoding='utf-8').read()
+          add = [a for a in acts if a not in new]
+          if add:
+              new = new.replace('</application>', '\n'.join(add) + '\n</application>')
+              open('new/AndroidManifest.xml', 'w', encoding='utf-8').write(new)
+          print('added:', len(add))
+          PY
+      - name: Build and sign
+        run: |
+          set -e
+          java -jar apktool.jar b -f -o unsigned.apk new > build.log 2>&1 || { tail -30 build.log; exit 1; }
+          if grep -qi 'Error for input' build.log; then grep -m5 -i 'Error for input' build.log; exit 1; fi
+          keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias ci -keyalg RSA -keysize 2048 -validity 1000 -dname "CN=CI" > /dev/null 2>&1
+          zipalign -f -p 4 unsigned.apk aligned.apk
+          apksigner sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias ci --out CloverChat-debug.apk aligned.apk
+          apksigner verify --print-certs CloverChat-debug.apk | head -3
+          aapt dump badging CloverChat-debug.apk | head -2
+      - name: Publish over ci-debug
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          gh release view ci-debug > /dev/null 2>&1 || gh release create ci-debug --title "CI debug build (not for users)" --notes "Harness APK for screenshots"
+          gh release upload ci-debug CloverChat-debug.apk --clobber
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: harness-apk
+          path: CloverChat-debug.apk
