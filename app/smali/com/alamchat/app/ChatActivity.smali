@@ -1257,6 +1257,21 @@
 
     invoke-virtual {v0, p3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
+    iget-object v1, p0, Lcom/alamchat/app/ChatActivity;->mode:Ljava/lang/String;
+
+    const-string v2, "ai"
+
+    invoke-static {v1, v2}, Lkotlin/jvm/internal/Intrinsics;->areEqual(Ljava/lang/Object;Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-eqz v1, :ai_visible
+
+    const/16 v1, 0x8
+
+    invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setVisibility(I)V
+
+    :ai_visible
     return-object v0
 .end method
 
