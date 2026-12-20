@@ -3325,6 +3325,21 @@
     return p0
 .end method
 
+.method public static saveAttributeDataForStyleable(Landroid/view/View;Landroid/content/Context;[ILandroid/util/AttributeSet;Landroid/content/res/TypedArray;II)V
+    .locals 2
+
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v1, 0x1d
+
+    if-ge v0, v1, :cond_0
+
+    invoke-virtual/range {p0 .. p6}, Landroid/view/View;->saveAttributeDataForStyleable(Landroid/content/Context;[ILandroid/util/AttributeSet;Landroid/content/res/TypedArray;II)V
+
+    :cond_0
+    return-void
+.end method
+
 .method private static screenReaderFocusableProperty()Landroidx/core/view/ViewCompat$AccessibilityViewProperty;
     .locals 4
     .annotation system Ldalvik/annotation/Signature;
@@ -4369,21 +4384,5 @@
     invoke-static {p0, p1}, Landroidx/core/view/MenuCompat$$ExternalSyntheticApiModelOutline0;->m(Landroid/view/View;Landroid/view/View$DragShadowBuilder;)V
 
     :cond_0
-    return-void
-.end method
-
-# نسخة core الأحدث: CameraX بينده عليها في PreviewView ومش موجودة في core اللي في التطبيق
-.method public static saveAttributeDataForStyleable(Landroid/view/View;Landroid/content/Context;[ILandroid/util/AttributeSet;Landroid/content/res/TypedArray;II)V
-    .locals 2
-
-    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
-
-    const/16 v1, 0x1d
-
-    if-ge v0, v1, :done
-
-    invoke-virtual/range {p0 .. p6}, Landroid/view/View;->saveAttributeDataForStyleable(Landroid/content/Context;[ILandroid/util/AttributeSet;Landroid/content/res/TypedArray;II)V
-
-    :done
     return-void
 .end method

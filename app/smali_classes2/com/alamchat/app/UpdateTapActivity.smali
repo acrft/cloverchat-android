@@ -1,0 +1,153 @@
+.class public final Lcom/alamchat/app/UpdateTapActivity;
+.super Landroid/app/Activity;
+.source "UpdateTapActivity.java"
+
+
+# instance fields
+.field private downloading:Z
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    .line 14
+    invoke-direct {p0}, Landroid/app/Activity;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method protected onCreate(Landroid/os/Bundle;)V
+    .locals 2
+
+    .line 19
+    invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
+
+    .line 21
+    :try_start_0
+    invoke-virtual {p0}, Lcom/alamchat/app/UpdateTapActivity;->getIntent()Landroid/content/Intent;
+
+    move-result-object p1
+
+    if-nez p1, :cond_0
+
+    const/4 p1, 0x0
+
+    goto :goto_0
+
+    :cond_0
+    invoke-virtual {p0}, Lcom/alamchat/app/UpdateTapActivity;->getIntent()Landroid/content/Intent;
+
+    move-result-object p1
+
+    const-string v0, "tag"
+
+    invoke-virtual {p1, v0}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p1
+
+    :goto_0
+    if-eqz p1, :cond_1
+
+    .line 22
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    if-nez v0, :cond_2
+
+    :cond_1
+    const-string p1, "cloverchat_ui"
+
+    const/4 v0, 0x0
+
+    .line 23
+    invoke-virtual {p0, p1, v0}, Lcom/alamchat/app/UpdateTapActivity;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object p1
+
+    const-string v0, "upd_tag"
+
+    const-string v1, ""
+
+    invoke-interface {p1, v0, v1}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p1
+
+    .line 25
+    :cond_2
+    invoke-static {p0}, Lcom/alamchat/app/Install;->hasFile(Landroid/app/Activity;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_3
+
+    .line 27
+    invoke-static {p0}, Lcom/alamchat/app/Install;->installNow(Landroid/app/Activity;)Ljava/lang/String;
+
+    return-void
+
+    :cond_3
+    if-eqz p1, :cond_4
+
+    .line 30
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    if-lez v0, :cond_4
+
+    const/4 v0, 0x1
+
+    .line 31
+    iput-boolean v0, p0, Lcom/alamchat/app/UpdateTapActivity;->downloading:Z
+
+    .line 32
+    invoke-static {p0, p1}, Lcom/alamchat/app/Updater;->install(Landroid/app/Activity;Ljava/lang/String;)V
+
+    return-void
+
+    .line 36
+    :cond_4
+    new-instance p1, Landroid/content/Intent;
+
+    const-class v0, Lcom/alamchat/app/SettingsActivity;
+
+    invoke-direct {p1, p0, v0}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+
+    invoke-virtual {p0, p1}, Lcom/alamchat/app/UpdateTapActivity;->startActivity(Landroid/content/Intent;)V
+
+    .line 37
+    invoke-virtual {p0}, Lcom/alamchat/app/UpdateTapActivity;->finish()V
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    goto :goto_1
+
+    .line 39
+    :catchall_0
+    invoke-virtual {p0}, Lcom/alamchat/app/UpdateTapActivity;->finish()V
+
+    :goto_1
+    return-void
+.end method
+
+.method protected onPause()V
+    .locals 1
+
+    .line 44
+    invoke-super {p0}, Landroid/app/Activity;->onPause()V
+
+    .line 47
+    iget-boolean v0, p0, Lcom/alamchat/app/UpdateTapActivity;->downloading:Z
+
+    if-nez v0, :cond_0
+
+    .line 48
+    invoke-virtual {p0}, Lcom/alamchat/app/UpdateTapActivity;->finish()V
+
+    :cond_0
+    return-void
+.end method

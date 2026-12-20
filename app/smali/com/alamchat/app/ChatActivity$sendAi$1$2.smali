@@ -218,5 +218,19 @@
 
     invoke-static {v1, v2, v0, v3}, Lcom/alamchat/app/ChatActivity;->access$addBubble(Lcom/alamchat/app/ChatActivity;Ljava/lang/String;Lorg/json/JSONObject;Z)V
 
+    move-object v4, v0
+
+    invoke-static {v1}, Lcom/alamchat/app/ChatActivity;->access$getStore$p(Lcom/alamchat/app/ChatActivity;)Lcom/alamchat/app/Store;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Lcom/alamchat/app/Store;->getUid()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v2, "assistant"
+
+    invoke-static {v1, v0, v2, v4}, Lcom/alamchat/app/AiCache;->saveBubble(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Lorg/json/JSONObject;)V
+
     return-void
 .end method

@@ -929,7 +929,7 @@
     :goto_0
     iget-boolean v5, p0, Lcom/alamchat/app/FsPoller;->running:Z
 
-    if-eqz v5, :cond_8
+    if-eqz v5, :cond_9
 
     .line 352
     :try_start_0
@@ -1065,17 +1065,17 @@
 
     const/4 v6, 0x3
 
-    if-lt v4, v6, :diag_ok
+    if-lt v4, v6, :cond_3
 
-    goto :cond_5
+    goto :goto_4
 
-    :diag_ok
     .line 371
+    :cond_3
     invoke-virtual {v5}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
 
     move-result-object v6
 
-    if-nez v6, :cond_3
+    if-nez v6, :cond_4
 
     invoke-virtual {v5}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
@@ -1089,7 +1089,7 @@
 
     invoke-static {v6, v7}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullExpressionValue(Ljava/lang/Object;Ljava/lang/String;)V
 
-    :cond_3
+    :cond_4
     iput-object v6, p0, Lcom/alamchat/app/FsPoller;->lastError:Ljava/lang/String;
 
     .line 372
@@ -1104,7 +1104,7 @@
     .line 374
     iget-boolean v6, p0, Lcom/alamchat/app/FsPoller;->errorShown:Z
 
-    if-nez v6, :cond_5
+    if-nez v6, :cond_6
 
     .line 375
     iput-boolean v1, p0, Lcom/alamchat/app/FsPoller;->errorShown:Z
@@ -1112,29 +1112,29 @@
     .line 376
     iget-object v6, p0, Lcom/alamchat/app/FsPoller;->onError:Lkotlin/jvm/functions/Function1;
 
-    if-eqz v6, :cond_5
+    if-eqz v6, :cond_6
 
     invoke-virtual {v5}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
 
     move-result-object v5
 
-    if-nez v5, :cond_4
+    if-nez v5, :cond_5
 
     const-string v5, ""
 
-    :cond_4
+    :cond_5
     invoke-interface {v6, v5}, Lkotlin/jvm/functions/Function1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
 
     .line 380
-    :cond_5
+    :cond_6
     :goto_4
     iget-wide v5, p0, Lcom/alamchat/app/FsPoller;->intervalMs:J
 
-    if-gt v4, v1, :cond_6
+    if-gt v4, v1, :cond_7
 
     goto :goto_5
 
-    :cond_6
+    :cond_7
     add-int/lit8 v7, v4, -0x1
 
     const/4 v8, 0x3
@@ -1171,7 +1171,7 @@
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_2
 
-    if-eqz v8, :cond_7
+    if-eqz v8, :cond_8
 
     :try_start_3
     iget-object v8, p0, Lcom/alamchat/app/FsPoller;->lock:Ljava/lang/Object;
@@ -1183,7 +1183,7 @@
 
     .line 383
     :catch_0
-    :cond_7
+    :cond_8
     :try_start_4
     sget-object v5, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;
     :try_end_4
@@ -1201,7 +1201,7 @@
 
     throw p0
 
-    :cond_8
+    :cond_9
     return-void
 .end method
 

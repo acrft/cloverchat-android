@@ -1754,7 +1754,6 @@
     invoke-direct {v0, v1}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
 
     .line 362
-    # نفس الحارس: مفيش فكّ صورة من القرص على الـmain thread
     invoke-static {p0, p2}, Lcom/alamchat/app/AvatarGuard;->get(Landroid/content/Context;Ljava/lang/String;)Landroid/graphics/Bitmap;
 
     move-result-object v1

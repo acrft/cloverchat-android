@@ -168,7 +168,7 @@
 
     move-result-object v3
 
-    if-eqz v3, :cond_9
+    if-eqz v3, :cond_6
 
     invoke-virtual {v3}, Ljava/lang/String;->length()I
 
@@ -178,7 +178,7 @@
 
     if-ge v5, v6, :cond_4
 
-    goto/16 :goto_3
+    goto/16 :goto_2
 
     :cond_4
     const/4 v5, 0x1
@@ -266,8 +266,8 @@
     :try_end_0
     .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
-    :cond_9
-    :goto_3
+    :cond_6
+    :goto_2
     return-void
 
     :catch_0

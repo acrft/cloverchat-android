@@ -61,7 +61,13 @@
 
 # virtual methods
 .method public onPerformSync(Landroid/accounts/Account;Landroid/os/Bundle;Ljava/lang/String;Landroid/content/ContentProviderClient;Landroid/content/SyncResult;)V
-    .locals 0
+    .locals 2
+
+    invoke-virtual {p0}, Landroid/content/AbstractThreadedSyncAdapter;->getContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    invoke-static {v0, p1}, Lcom/alamchat/app/ContactSync;->perform(Landroid/content/Context;Landroid/accounts/Account;)V
 
     return-void
 .end method

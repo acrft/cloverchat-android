@@ -622,10 +622,8 @@
 
     .line 25
     :goto_0
-    # delivered means this phone received it: stamp it now, not when the chat is opened
     invoke-static {v6, v11, v1}, Lcom/alamchat/app/Delivered;->mark(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
 
-    # الحساب اللي وصل له الإشعار: بيحدد وسم الإشعار عشان حساب ما يستبدلش التاني
     const-string v3, "acct"
 
     invoke-interface {v0, v3}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;

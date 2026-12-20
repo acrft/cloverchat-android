@@ -219,20 +219,29 @@
 .method private final ensurePermissionAndSync()V
     .locals 2
 
+    invoke-static {p0}, Lcom/alamchat/app/ContactSync;->enabledFrom(Landroid/content/Context;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_0
+
+    return-void
+
     .line 88
+    :cond_0
     iget-boolean v0, p0, Lcom/alamchat/app/ContactsActivity;->syncing:Z
 
-    if-eqz v0, :cond_0
+    if-eqz v0, :cond_1
 
     return-void
 
     .line 89
-    :cond_0
+    :cond_1
     sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v1, 0x17
 
-    if-lt v0, v1, :cond_1
+    if-lt v0, v1, :cond_2
 
     const-string v0, "android.permission.READ_CONTACTS"
 
@@ -241,7 +250,7 @@
 
     move-result v1
 
-    if-eqz v1, :cond_1
+    if-eqz v1, :cond_2
 
     .line 92
     filled-new-array {v0}, [Ljava/lang/String;
@@ -255,7 +264,7 @@
     return-void
 
     .line 95
-    :cond_1
+    :cond_2
     invoke-direct {p0}, Lcom/alamchat/app/ContactsActivity;->sync()V
 
     return-void
@@ -1227,15 +1236,15 @@
     invoke-virtual {p1, v0}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
     .line 40
-    :cond_2
     .line 45
+    :cond_2
     sget p1, Lcom/alamchat/app/R$id;->tabChats:I
 
     invoke-virtual {p0, p1}, Lcom/alamchat/app/ContactsActivity;->findViewById(I)Landroid/view/View;
 
     move-result-object p1
 
-    if-eqz p1, :cond_4
+    if-eqz p1, :cond_3
 
     new-instance v0, Lcom/alamchat/app/ContactsActivity$$ExternalSyntheticLambda5;
 
@@ -1244,7 +1253,7 @@
     invoke-virtual {p1, v0}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
     .line 48
-    :cond_4
+    :cond_3
     invoke-static {p0}, Lcom/alamchat/app/Nav;->install(Landroid/app/Activity;)V
 
     sget p1, Lcom/alamchat/app/R$id;->btnSync:I
@@ -1253,7 +1262,7 @@
 
     move-result-object p1
 
-    if-eqz p1, :cond_5
+    if-eqz p1, :cond_4
 
     new-instance v0, Lcom/alamchat/app/ContactsActivity$$ExternalSyntheticLambda6;
 
@@ -1262,14 +1271,14 @@
     invoke-virtual {p1, v0}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
     .line 49
-    :cond_5
+    :cond_4
     invoke-direct {p0}, Lcom/alamchat/app/ContactsActivity;->loadSaved()V
 
-        invoke-static {p0}, Lcom/alamchat/app/LocalName;->ask(Landroid/content/Context;)V
+    invoke-static {p0}, Lcom/alamchat/app/LocalName;->ask(Landroid/content/Context;)V
 
-        invoke-static {p0}, Lcom/alamchat/app/LocalName;->attach(Landroid/content/Context;)V
+    invoke-static {p0}, Lcom/alamchat/app/LocalName;->attach(Landroid/content/Context;)V
 
-        invoke-static {p0}, Lcom/alamchat/app/LocalName;->warm(Landroid/content/Context;)V
+    invoke-static {p0}, Lcom/alamchat/app/LocalName;->warm(Landroid/content/Context;)V
 
     invoke-static {p0}, Lcom/alamchat/app/LocalName;->banner(Landroid/app/Activity;)V
 

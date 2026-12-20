@@ -449,11 +449,9 @@
     invoke-virtual {p1, p2}, Lcom/alamchat/app/KeepAliveService$Companion;->stop(Landroid/content/Context;)V
 
     .line 378
-    sget-object p1, Lcom/alamchat/app/Flow;->INSTANCE:Lcom/alamchat/app/Flow;
-
     check-cast p0, Landroid/app/Activity;
 
-    invoke-virtual {p1, p0}, Lcom/alamchat/app/Flow;->toLogin(Landroid/app/Activity;)V
+    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->goLogin(Landroid/app/Activity;)V
 
     return-void
 .end method
@@ -2141,6 +2139,14 @@
     return-void
 .end method
 
+.method public static final synthetic savePickedPhoto(Lcom/alamchat/app/ProfileActivity;)V
+    .locals 0
+
+    invoke-direct {p0}, Lcom/alamchat/app/ProfileActivity;->save()V
+
+    return-void
+.end method
+
 
 # virtual methods
 .method protected onActivityResult(IILandroid/content/Intent;)V
@@ -2206,6 +2212,23 @@
     return-void
 .end method
 
+.method public onBackPressed()V
+    .locals 1
+
+    invoke-static {}, Lcom/alamchat/app/ProfilePhoto;->back()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    return-void
+
+    :cond_0
+    invoke-super {p0}, Landroid/app/Activity;->onBackPressed()V
+
+    return-void
+.end method
+
 .method protected onCreate(Landroid/os/Bundle;)V
     .locals 4
 
@@ -2217,8 +2240,6 @@
 
     invoke-virtual {p0, p1}, Lcom/alamchat/app/ProfileActivity;->setContentView(I)V
 
-    :catch_0
-    :goto_0
     invoke-static {p0}, Lcom/alamchat/app/NotifRow;->bind(Landroid/app/Activity;)V
 
     sget-object p1, Lcom/alamchat/app/Fonts;->INSTANCE:Lcom/alamchat/app/Fonts;
@@ -2464,12 +2485,12 @@
 
     invoke-static {p1}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
 
-    goto :goto_1
+    goto :goto_0
 
     :cond_3
     move-object v3, p1
 
-    :goto_1
+    :goto_0
     new-instance p1, Lcom/alamchat/app/ProfileActivity$$ExternalSyntheticLambda7;
 
     invoke-direct {p1, p0}, Lcom/alamchat/app/ProfileActivity$$ExternalSyntheticLambda7;-><init>(Lcom/alamchat/app/ProfileActivity;)V
@@ -2530,20 +2551,17 @@
     .line 175
     invoke-direct {p0}, Lcom/alamchat/app/ProfileActivity;->refreshPhone()V
 
-    :try_start_1
+    :try_start_0
     invoke-static {p0}, Lcom/alamchat/app/UpdateRow;->bind(Landroid/app/Activity;)V
-    :try_end_1
-    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_1
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
-    goto :goto_2
+    goto :goto_1
 
-    :catch_1
+    :catch_0
     nop
 
-    :goto_2
-
-
-
+    :goto_1
     return-void
 .end method
 
@@ -2724,31 +2742,6 @@
 
     .line 58
     invoke-direct {p0}, Lcom/alamchat/app/ProfileActivity;->renderServiceState()V
-
-    return-void
-.end method
-
-.method public static final synthetic savePickedPhoto(Lcom/alamchat/app/ProfileActivity;)V
-    .locals 0
-
-    invoke-direct {p0}, Lcom/alamchat/app/ProfileActivity;->save()V
-
-    return-void
-.end method
-
-.method public onBackPressed()V
-    .locals 1
-
-    invoke-static {}, Lcom/alamchat/app/ProfilePhoto;->back()Z
-
-    move-result v0
-
-    if-eqz v0, :cond_0
-
-    return-void
-
-    :cond_0
-    invoke-super {p0}, Landroid/app/Activity;->onBackPressed()V
 
     return-void
 .end method

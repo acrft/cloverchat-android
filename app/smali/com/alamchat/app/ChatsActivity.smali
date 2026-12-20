@@ -2023,6 +2023,8 @@
 .method private final hydrate()V
     .locals 8
 
+    invoke-static {}, Lcom/alamchat/app/Perf;->hydrateBegin()V
+
     const/4 v0, 0x1
 
     .line 351
@@ -2101,6 +2103,8 @@
     invoke-virtual {v2, v3, v1}, Lcom/alamchat/app/Cache;->loadChats(Landroid/content/Context;Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object v1
+
+    invoke-static {}, Lcom/alamchat/app/Perf;->hydrateRead()V
 
     if-nez v1, :cond_2
 
@@ -4336,7 +4340,7 @@
 
     const/4 v3, 0x0
 
-    if-eqz v1, :cond_b
+    if-eqz v1, :cond_a
 
     invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -4402,13 +4406,10 @@
 
     move-result v3
 
-    # محادثة مع نفسك مالهاش تتشال: لو ليها رسايل بتاخد صف زي أي محادثة
-
     .line 479
-    :cond_9
     iget-object v3, p0, Lcom/alamchat/app/ChatsActivity;->listChats:Landroid/widget/LinearLayout;
 
-    if-nez v3, :cond_a
+    if-nez v3, :cond_9
 
     const-string v3, "listChats"
 
@@ -4416,7 +4417,7 @@
 
     move-object v3, v2
 
-    :cond_a
+    :cond_9
     invoke-static {v4}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
 
     invoke-static {v1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
@@ -4430,10 +4431,10 @@
     goto :goto_0
 
     .line 481
-    :cond_b
+    :cond_a
     iget-object v0, p0, Lcom/alamchat/app/ChatsActivity;->emptyState:Landroid/widget/TextView;
 
-    if-nez v0, :cond_c
+    if-nez v0, :cond_b
 
     const-string v0, "emptyState"
 
@@ -4441,7 +4442,7 @@
 
     goto :goto_1
 
-    :cond_c
+    :cond_b
     move-object v2, v0
 
     :goto_1
@@ -5355,6 +5356,8 @@
 .method protected onCreate(Landroid/os/Bundle;)V
     .locals 4
 
+    invoke-static {}, Lcom/alamchat/app/Perf;->coldBegin()V
+
     .line 44
     invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
 
@@ -5371,6 +5374,8 @@
     check-cast v0, Landroid/app/Activity;
 
     invoke-virtual {p1, v0}, Lcom/alamchat/app/Fonts;->apply(Landroid/app/Activity;)V
+
+    invoke-static {}, Lcom/alamchat/app/Perf;->coldFonts()V
 
     .line 47
     sget-object p1, Lcom/alamchat/app/Store;->Companion:Lcom/alamchat/app/Store$Companion;
@@ -5397,11 +5402,17 @@
     move-object p1, v3
 
     :cond_0
-    invoke-virtual {p1}, Lcom/alamchat/app/Store;->signedIn()Z
+    invoke-static {v1}, Lcom/alamchat/app/SessionGuard;->ok(Landroid/content/Context;)Z
 
     move-result p1
 
-    if-nez p1, :cond_1
+    if-nez p1, :cond_2
+
+    invoke-static {v1}, Lcom/alamchat/app/SessionGuard;->past(Landroid/content/Context;)Z
+
+    move-result p1
+
+    if-eqz p1, :cond_1
 
     .line 49
     sget-object p1, Lcom/alamchat/app/Flow;->INSTANCE:Lcom/alamchat/app/Flow;
@@ -5410,8 +5421,11 @@
 
     return-void
 
-    .line 52
     :cond_1
+    invoke-static {v1}, Lcom/alamchat/app/SessionGuard;->stay(Landroid/content/Context;)V
+
+    .line 52
+    :cond_2
     sget-object p1, Lcom/alamchat/app/Notifier;->INSTANCE:Lcom/alamchat/app/Notifier;
 
     invoke-virtual {p1, v1}, Lcom/alamchat/app/Notifier;->ensureChannels(Landroid/content/Context;)V
@@ -5422,7 +5436,7 @@
 
     move-result p1
 
-    if-eqz p1, :cond_2
+    if-eqz p1, :cond_3
 
     sget-object p1, Lcom/alamchat/app/KeepAliveService;->Companion:Lcom/alamchat/app/KeepAliveService$Companion;
 
@@ -5431,7 +5445,7 @@
     invoke-direct {p0, v1}, Lcom/alamchat/app/ChatsActivity;->scheduleKeepAliveJob(Landroid/content/Context;)V
 
     .line 55
-    :cond_2
+    :cond_3
     new-instance p1, Ljava/lang/Thread;
 
     new-instance v0, Lcom/alamchat/app/ChatsActivity$$ExternalSyntheticLambda5;
@@ -5523,13 +5537,13 @@
     .line 63
     iget-object p1, p0, Lcom/alamchat/app/ChatsActivity;->store:Lcom/alamchat/app/Store;
 
-    if-nez p1, :cond_3
+    if-nez p1, :cond_4
 
     invoke-static {v2}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
 
     move-object p1, v3
 
-    :cond_3
+    :cond_4
     invoke-virtual {p1}, Lcom/alamchat/app/Store;->profile()Lorg/json/JSONObject;
 
     move-result-object p1
@@ -5537,7 +5551,6 @@
     iput-object p1, p0, Lcom/alamchat/app/ChatsActivity;->meProfile:Lorg/json/JSONObject;
 
     .line 65
-
     .line 69
     sget p1, Lcom/alamchat/app/R$id;->tabContacts:I
 
@@ -5554,7 +5567,7 @@
     .line 72
     iget-object p1, p0, Lcom/alamchat/app/ChatsActivity;->searchInput:Landroid/widget/EditText;
 
-    if-nez p1, :cond_4
+    if-nez p1, :cond_5
 
     const-string p1, "searchInput"
 
@@ -5562,7 +5575,7 @@
 
     goto :goto_0
 
-    :cond_4
+    :cond_5
     move-object v3, p1
 
     :goto_0
@@ -5582,6 +5595,10 @@
 
     .line 83
     invoke-direct {p0}, Lcom/alamchat/app/ChatsActivity;->renderList()V
+
+    invoke-static {}, Lcom/alamchat/app/Perf;->coldList()V
+
+    invoke-static {p0}, Lcom/alamchat/app/ProfileWarm;->warmOutboxFrom(Landroid/app/Activity;)V
 
     .line 84
     new-instance p1, Ljava/lang/Thread;
@@ -5623,7 +5640,7 @@
     move-exception v0
 
     :goto_1
-        invoke-static {p0}, Lcom/alamchat/app/UpdateRow;->autoCheck(Landroid/app/Activity;)V
+    invoke-static {p0}, Lcom/alamchat/app/UpdateRow;->autoCheck(Landroid/app/Activity;)V
 
     invoke-static {p0}, Lcom/alamchat/app/OfflineLine;->install(Landroid/app/Activity;)V
 
@@ -5694,24 +5711,18 @@
 .method protected onResume()V
     .locals 4
 
+    invoke-static {}, Lcom/alamchat/app/Perf;->resumeBegin()V
+
+    invoke-static {p0}, Lcom/alamchat/app/UpdateAuto;->maybeCheck(Landroid/app/Activity;)V
+
     invoke-static {p0}, Lcom/alamchat/app/OfflineLine;->install(Landroid/app/Activity;)V
 
     .line 99
     invoke-super {p0}, Landroid/app/Activity;->onResume()V
 
-    # صندوق البحث مايفتحش الكيبورد لوحده لما نرجع للشاشة
     invoke-static {p0}, Lcom/alamchat/app/SearchFocus;->quiet(Landroid/app/Activity;)V
 
-    # جلسة ناقصة (uid فاضي) مالهاش تفتح التطبيق على حساب فاضي
-    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->check(Landroid/app/Activity;)Z
-
-    move-result v0
-
-    if-nez v0, :cond_sg
-
-    return-void
-
-    :cond_sg
+    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->pastLoginIfOk(Landroid/app/Activity;)V
 
     invoke-static {p0}, Lcom/alamchat/app/Nav;->install(Landroid/app/Activity;)V
 
@@ -5729,22 +5740,14 @@
     move-object v0, v1
 
     :cond_0
-    invoke-virtual {v0}, Lcom/alamchat/app/Store;->signedIn()Z
+    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->ok(Landroid/content/Context;)Z
 
     move-result v0
 
     if-nez v0, :cond_1
 
     .line 101
-    sget-object v0, Lcom/alamchat/app/Flow;->INSTANCE:Lcom/alamchat/app/Flow;
-
-    move-object v1, p0
-
-    check-cast v1, Landroid/app/Activity;
-
-    invoke-virtual {v0, v1}, Lcom/alamchat/app/Flow;->toLogin(Landroid/app/Activity;)V
-
-    return-void
+    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->stay(Landroid/content/Context;)V
 
     .line 104
     :cond_1
@@ -5868,11 +5871,10 @@
 
     const-string v0, ""
 
-    .line 119
-    iput-object v0, p0, Lcom/alamchat/app/ChatsActivity;->lastSignature:Ljava/lang/String;
-
     .line 120
     invoke-direct {p0}, Lcom/alamchat/app/ChatsActivity;->renderList()V
+
+    invoke-static {}, Lcom/alamchat/app/Perf;->resumeList()V
 
     .line 122
     :cond_7

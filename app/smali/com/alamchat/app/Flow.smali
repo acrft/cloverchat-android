@@ -928,13 +928,15 @@
 
     if-nez v2, :cond_0
 
-    .line 89
-    invoke-virtual {p0, p1}, Lcom/alamchat/app/Flow;->toLogin(Landroid/app/Activity;)V
+    invoke-static {v1}, Lcom/alamchat/app/SessionGuard;->pastLogin(Landroid/content/Context;)V
 
+    goto :goto_0
+
+    :cond_0
     return-void
 
     .line 93
-    :cond_0
+    :goto_0
     invoke-virtual {v0}, Lcom/alamchat/app/Store;->profile()Lorg/json/JSONObject;
 
     move-result-object v2
@@ -962,12 +964,12 @@
 
     const/4 v3, 0x1
 
-    goto :goto_0
+    goto :goto_1
 
     :cond_1
     const/4 v3, 0x0
 
-    :goto_0
+    :goto_1
     if-eqz v3, :cond_2
 
     .line 95
@@ -995,6 +997,25 @@
 
     .line 100
     :cond_2
+    invoke-static {v1}, Lcom/alamchat/app/SessionVerdict;->hasNetwork(Landroid/content/Context;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_3
+
+    new-instance v0, Landroid/content/Intent;
+
+    const-class v2, Lcom/alamchat/app/ChatsActivity;
+
+    invoke-direct {v0, v1, v2}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+
+    invoke-virtual {p1, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+
+    invoke-virtual {p1}, Landroid/app/Activity;->finish()V
+
+    return-void
+
+    :cond_3
     new-instance v1, Ljava/lang/Thread;
 
     .line 131
@@ -1058,7 +1079,16 @@
 
     invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
 
+    invoke-static {p1}, Lcom/alamchat/app/SessionGuard;->allowLogin(Landroid/app/Activity;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    return-void
+
     .line 11
+    :cond_0
     new-instance v0, Landroid/content/Intent;
 
     move-object v1, p1

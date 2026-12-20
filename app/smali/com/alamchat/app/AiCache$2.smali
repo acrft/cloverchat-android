@@ -1,0 +1,84 @@
+.class Lcom/alamchat/app/AiCache$2;
+.super Ljava/lang/Object;
+.source "AiCache.java"
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/alamchat/app/AiCache;->mergeSave(Landroid/content/Context;Ljava/lang/String;Lorg/json/JSONObject;)V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x0
+    name = null
+.end annotation
+
+
+# instance fields
+.field private final synthetic val$app:Landroid/content/Context;
+
+.field private final synthetic val$fresh:Lorg/json/JSONObject;
+
+.field private final synthetic val$uid:Ljava/lang/String;
+
+
+# direct methods
+.method constructor <init>(Landroid/content/Context;Ljava/lang/String;Lorg/json/JSONObject;)V
+    .locals 0
+
+    .line 79
+    iput-object p1, p0, Lcom/alamchat/app/AiCache$2;->val$app:Landroid/content/Context;
+
+    iput-object p2, p0, Lcom/alamchat/app/AiCache$2;->val$uid:Ljava/lang/String;
+
+    iput-object p3, p0, Lcom/alamchat/app/AiCache$2;->val$fresh:Lorg/json/JSONObject;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public run()V
+    .locals 4
+
+    .line 82
+    :try_start_0
+    sget-object v0, Lcom/alamchat/app/Cache;->INSTANCE:Lcom/alamchat/app/Cache;
+
+    iget-object v1, p0, Lcom/alamchat/app/AiCache$2;->val$app:Landroid/content/Context;
+
+    iget-object v2, p0, Lcom/alamchat/app/AiCache$2;->val$uid:Ljava/lang/String;
+
+    invoke-virtual {v0, v1, v2}, Lcom/alamchat/app/Cache;->loadAi(Landroid/content/Context;Ljava/lang/String;)Lorg/json/JSONObject;
+
+    move-result-object v0
+
+    iget-object v1, p0, Lcom/alamchat/app/AiCache$2;->val$fresh:Lorg/json/JSONObject;
+
+    invoke-static {v0, v1}, Lcom/alamchat/app/AiCache;->merge(Lorg/json/JSONObject;Lorg/json/JSONObject;)Lorg/json/JSONObject;
+
+    move-result-object v0
+
+    .line 83
+    sget-object v1, Lcom/alamchat/app/Cache;->INSTANCE:Lcom/alamchat/app/Cache;
+
+    iget-object v2, p0, Lcom/alamchat/app/AiCache$2;->val$app:Landroid/content/Context;
+
+    iget-object v3, p0, Lcom/alamchat/app/AiCache$2;->val$uid:Ljava/lang/String;
+
+    invoke-static {v0}, Lcom/alamchat/app/AiCache;->cap(Lorg/json/JSONObject;)Lorg/json/JSONObject;
+
+    move-result-object v0
+
+    invoke-virtual {v1, v2, v3, v0}, Lcom/alamchat/app/Cache;->saveAi(Landroid/content/Context;Ljava/lang/String;Lorg/json/JSONObject;)V
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    :catchall_0
+    return-void
+.end method

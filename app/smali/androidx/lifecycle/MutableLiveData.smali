@@ -25,7 +25,6 @@
     return-void
 .end method
 
-# نسخة الكاميرا: CameraX 1.3.4 بتعمل MutableLiveData بقيمة ابتدائية
 .method public constructor <init>(Ljava/lang/Object;)V
     .locals 0
 

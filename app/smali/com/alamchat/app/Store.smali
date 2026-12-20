@@ -192,7 +192,13 @@
 .end method
 
 .method private final setExpiresAt(J)V
-    .locals 2
+    .locals 3
+
+    const-wide/16 v0, 0x0
+
+    cmp-long v2, p1, v0
+
+    if-lez v2, :cond_0
 
     .line 36
     iget-object v0, p0, Lcom/alamchat/app/Store;->prefs:Landroid/content/SharedPreferences;
@@ -209,11 +215,20 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
+    :cond_0
     return-void
 .end method
 
 .method private final setIdToken(Ljava/lang/String;)V
     .locals 2
+
+    if-eqz p1, :cond_0
+
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    if-eqz v1, :cond_0
 
     .line 18
     iget-object v0, p0, Lcom/alamchat/app/Store;->prefs:Landroid/content/SharedPreferences;
@@ -230,11 +245,20 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
+    :cond_0
     return-void
 .end method
 
 .method private final setRefreshToken(Ljava/lang/String;)V
     .locals 2
+
+    if-eqz p1, :cond_0
+
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    if-eqz v1, :cond_0
 
     .line 24
     iget-object v0, p0, Lcom/alamchat/app/Store;->prefs:Landroid/content/SharedPreferences;
@@ -251,11 +275,20 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
+    :cond_0
     return-void
 .end method
 
 .method private final setUid(Ljava/lang/String;)V
     .locals 2
+
+    if-eqz p1, :cond_0
+
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    if-eqz v1, :cond_0
 
     .line 30
     iget-object v0, p0, Lcom/alamchat/app/Store;->prefs:Landroid/content/SharedPreferences;
@@ -272,6 +305,7 @@
 
     invoke-interface {p1}, Landroid/content/SharedPreferences$Editor;->apply()V
 
+    :cond_0
     return-void
 .end method
 
@@ -539,6 +573,64 @@
     return-void
 .end method
 
+.method public final saveFresh(Lcom/alamchat/app/Fb$Sess;)V
+    .locals 4
+
+    const-string v0, "session"
+
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    iget-object v0, p0, Lcom/alamchat/app/Store;->prefs:Landroid/content/SharedPreferences;
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v1, "idToken"
+
+    invoke-virtual {p1}, Lcom/alamchat/app/Fb$Sess;->getIdToken()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v1, "refreshToken"
+
+    invoke-virtual {p1}, Lcom/alamchat/app/Fb$Sess;->getRefreshToken()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v1, "uid"
+
+    invoke-virtual {p1}, Lcom/alamchat/app/Fb$Sess;->getUid()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v1, "expiresAt"
+
+    invoke-virtual {p1}, Lcom/alamchat/app/Fb$Sess;->getExpiresAt()J
+
+    move-result-wide v2
+
+    invoke-interface {v0, v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    return-void
+.end method
+
 .method public final savePhone(Ljava/lang/String;)V
     .locals 2
 
@@ -611,64 +703,47 @@
 .end method
 
 .method public final signedIn()Z
-    .locals 3
+    .locals 2
 
-    .line 55
     invoke-virtual {p0}, Lcom/alamchat/app/Store;->getUid()Ljava/lang/String;
 
     move-result-object v0
 
-    check-cast v0, Ljava/lang/CharSequence;
-
-    invoke-interface {v0}, Ljava/lang/CharSequence;->length()I
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v0
 
-    const/4 v1, 0x1
-
-    const/4 v2, 0x0
-
     if-lez v0, :cond_0
-
-    const/4 v0, 0x1
-
-    goto :goto_0
-
-    :cond_0
-    const/4 v0, 0x0
-
-    :goto_0
-    if-eqz v0, :cond_2
 
     invoke-virtual {p0}, Lcom/alamchat/app/Store;->getIdToken()Ljava/lang/String;
 
     move-result-object v0
 
-    check-cast v0, Ljava/lang/CharSequence;
-
-    invoke-interface {v0}, Ljava/lang/CharSequence;->length()I
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v0
 
-    if-lez v0, :cond_1
+    if-gtz v0, :cond_1
 
-    const/4 v0, 0x1
+    invoke-virtual {p0}, Lcom/alamchat/app/Store;->getRefreshToken()Ljava/lang/String;
 
-    goto :goto_1
+    move-result-object v0
 
-    :cond_1
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    if-gtz v0, :cond_1
+
+    :cond_0
     const/4 v0, 0x0
 
-    :goto_1
-    if-eqz v0, :cond_2
+    return v0
 
-    goto :goto_2
+    :cond_1
+    const/4 v0, 0x1
 
-    :cond_2
-    const/4 v1, 0x0
-
-    :goto_2
-    return v1
+    return v0
 .end method
 
 .method public final declared-synchronized token()Ljava/lang/String;

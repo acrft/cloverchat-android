@@ -166,9 +166,11 @@
     invoke-static {p2, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
 
     invoke-virtual {p1}, Landroid/app/Activity;->getResources()Landroid/content/res/Resources;
+
     move-result-object v2
 
     invoke-virtual {v2}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+
     move-result-object v2
 
     iget v3, v2, Landroid/util/DisplayMetrics;->densityDpi:I
@@ -519,9 +521,11 @@
     if-nez v1, :cond_6
 
     invoke-virtual {p1}, Landroid/app/Activity;->getResources()Landroid/content/res/Resources;
+
     move-result-object v11
 
     invoke-virtual {v11}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+
     move-result-object v11
 
     iget v12, v11, Landroid/util/DisplayMetrics;->densityDpi:I

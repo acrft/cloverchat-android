@@ -4,15 +4,15 @@
 
 
 # static fields
-.field static zza:Landroid/os/HandlerThread; = null
+.field static zza:Landroid/os/HandlerThread;
 
 .field private static final zzb:Ljava/lang/Object;
 
-.field private static zzc:Lcom/google/android/gms/common/internal/zzs; = null
+.field private static zzc:Lcom/google/android/gms/common/internal/zzs;
 
-.field private static zzd:Ljava/util/concurrent/Executor; = null
+.field private static zzd:Ljava/util/concurrent/Executor;
 
-.field private static zze:Z = false
+.field private static zze:Z
 
 
 # direct methods

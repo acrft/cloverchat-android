@@ -407,11 +407,10 @@
 
     .line 22
     :cond_1
-    invoke-direct {p0, p1}, Lcom/alamchat/app/AuthLinkActivity;->paramsOf(Landroid/net/Uri;)Ljava/util/Map;
+    invoke-static {p1}, Lcom/alamchat/app/AuthParams;->of(Landroid/net/Uri;)Ljava/util/Map;
 
     move-result-object p1
 
-    # a link that carries a one-time code gets it redeemed into a session; the old id_token link falls through
     const-string v0, "n"
 
     invoke-interface {p1, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
@@ -420,15 +419,13 @@
 
     check-cast v0, Ljava/lang/String;
 
-    if-eqz v0, :cond_no_nonce
+    if-eqz v0, :cond_2
 
     invoke-virtual {v0}, Ljava/lang/String;->length()I
 
     move-result v1
 
-    const/16 v2, 0x24
-
-    if-ne v1, v2, :cond_no_nonce
+    if-lez v1, :cond_2
 
     move-object v1, p0
 
@@ -438,7 +435,7 @@
 
     return-void
 
-    :cond_no_nonce
+    :cond_2
     const-string v0, "id_token"
 
     .line 23
@@ -450,11 +447,11 @@
 
     const-string v1, ""
 
-    if-nez v0, :cond_2
+    if-nez v0, :cond_3
 
     move-object v0, v1
 
-    :cond_2
+    :cond_3
     const-string v2, "refresh_token"
 
     .line 24
@@ -464,11 +461,11 @@
 
     check-cast v2, Ljava/lang/String;
 
-    if-nez v2, :cond_3
+    if-nez v2, :cond_4
 
     move-object v2, v1
 
-    :cond_3
+    :cond_4
     const-string v3, "error"
 
     .line 25
@@ -478,12 +475,12 @@
 
     check-cast p1, Ljava/lang/String;
 
-    if-nez p1, :cond_4
+    if-nez p1, :cond_5
 
     move-object p1, v1
 
     .line 26
-    :cond_4
+    :cond_5
     move-object v3, v0
 
     check-cast v3, Ljava/lang/CharSequence;
@@ -496,17 +493,17 @@
 
     const/4 v5, 0x0
 
-    if-nez v3, :cond_5
+    if-nez v3, :cond_6
 
     const/4 v3, 0x1
 
     goto :goto_1
 
-    :cond_5
+    :cond_6
     const/4 v3, 0x0
 
     :goto_1
-    if-eqz v3, :cond_8
+    if-eqz v3, :cond_9
 
     .line 27
     move-object v0, p1
@@ -517,15 +514,15 @@
 
     move-result v0
 
-    if-lez v0, :cond_6
+    if-lez v0, :cond_7
 
     goto :goto_2
 
-    :cond_6
+    :cond_7
     const/4 v4, 0x0
 
     :goto_2
-    if-eqz v4, :cond_7
+    if-eqz v4, :cond_8
 
     new-instance v0, Ljava/lang/StringBuilder;
 
@@ -540,7 +537,7 @@
     move-result-object v1
 
     .line 28
-    :cond_7
+    :cond_8
     move-object p1, p0
 
     check-cast p1, Landroid/app/Activity;
@@ -567,7 +564,7 @@
     return-void
 
     .line 32
-    :cond_8
+    :cond_9
     new-instance p1, Ljava/lang/Thread;
 
     .line 53

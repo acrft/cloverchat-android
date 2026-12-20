@@ -3816,12 +3816,11 @@
     invoke-static {v2}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
 
     move-object v0, v1
-
-    :cond_0
     :try_end_1
     .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_0
 
     .line 832
+    :cond_0
     iget-object v3, p0, Lcom/alamchat/app/ChatActivity;->store:Lcom/alamchat/app/Store;
 
     if-nez v3, :cond_1
@@ -4026,91 +4025,6 @@
 
     :catch_0
     :cond_6
-    return-void
-.end method
-
-.method private static final receiptWrite(Ljava/lang/String;Lcom/alamchat/app/Store;Ljava/lang/String;)V
-    .locals 9
-
-    const-string v0, "path"
-
-    invoke-static {p0, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
-
-    const-string v0, "store"
-
-    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
-
-    const-string v0, "field"
-
-    invoke-static {p2, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
-
-    :try_start_0
-    invoke-virtual {p1}, Lcom/alamchat/app/Store;->getIdToken()Ljava/lang/String;
-
-    move-result-object v0
-
-    move-object v1, v0
-
-    check-cast v1, Ljava/lang/CharSequence;
-
-    invoke-static {v1}, Lkotlin/text/StringsKt;->isBlank(Ljava/lang/CharSequence;)Z
-
-    move-result v1
-
-    if-nez v1, :have
-
-    invoke-virtual {p1}, Lcom/alamchat/app/Store;->token()Ljava/lang/String;
-
-    move-result-object v0
-
-    move-object v1, v0
-
-    check-cast v1, Ljava/lang/CharSequence;
-
-    invoke-static {v1}, Lkotlin/text/StringsKt;->isBlank(Ljava/lang/CharSequence;)Z
-
-    move-result v1
-
-    if-nez v1, :have
-
-    const-wide/16 v7, 0x258
-
-    invoke-static {v7, v8}, Ljava/lang/Thread;->sleep(J)V
-
-    invoke-virtual {p1}, Lcom/alamchat/app/Store;->token()Ljava/lang/String;
-
-    move-result-object v0
-
-    move-object v1, v0
-
-    check-cast v1, Ljava/lang/CharSequence;
-
-    invoke-static {v1}, Lkotlin/text/StringsKt;->isBlank(Ljava/lang/CharSequence;)Z
-
-    move-result v1
-
-    if-nez v1, :have
-
-    return-void
-
-    :have
-    sget-object v1, Lcom/alamchat/app/Fs;->INSTANCE:Lcom/alamchat/app/Fs;
-
-    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
-
-    move-result-wide v5
-
-    move-object v2, p0
-
-    move-object v3, v0
-
-    move-object v4, p2
-
-    invoke-virtual/range {v1 .. v6}, Lcom/alamchat/app/Fs;->patchField(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
-    :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
-
-    :catch_0
     return-void
 .end method
 
@@ -5173,7 +5087,9 @@
 
     check-cast v0, Landroid/app/Activity;
 
-    invoke-static {v0}, Lcom/alamchat/app/AttachSheet;->openChat(Landroid/app/Activity;)Lcom/alamchat/app/AttachSheet;
+    const/16 v1, 0x3e9
+
+    invoke-static {v0, v1}, Lcom/alamchat/app/BadgeMenu;->open(Landroid/app/Activity;I)V
 
     return-void
 .end method
@@ -5201,6 +5117,91 @@
 
     invoke-virtual {p0, v0}, Landroid/widget/ScrollView;->fullScroll(I)Z
 
+    return-void
+.end method
+
+.method private static final receiptWrite(Ljava/lang/String;Lcom/alamchat/app/Store;Ljava/lang/String;)V
+    .locals 9
+
+    const-string v0, "path"
+
+    invoke-static {p0, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    const-string v0, "store"
+
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    const-string v0, "field"
+
+    invoke-static {p2, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    :try_start_0
+    invoke-virtual {p1}, Lcom/alamchat/app/Store;->getIdToken()Ljava/lang/String;
+
+    move-result-object v0
+
+    move-object v1, v0
+
+    check-cast v1, Ljava/lang/CharSequence;
+
+    invoke-static {v1}, Lkotlin/text/StringsKt;->isBlank(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_0
+
+    invoke-virtual {p1}, Lcom/alamchat/app/Store;->token()Ljava/lang/String;
+
+    move-result-object v0
+
+    move-object v1, v0
+
+    check-cast v1, Ljava/lang/CharSequence;
+
+    invoke-static {v1}, Lkotlin/text/StringsKt;->isBlank(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_0
+
+    const-wide/16 v7, 0x258
+
+    invoke-static {v7, v8}, Ljava/lang/Thread;->sleep(J)V
+
+    invoke-virtual {p1}, Lcom/alamchat/app/Store;->token()Ljava/lang/String;
+
+    move-result-object v0
+
+    move-object v1, v0
+
+    check-cast v1, Ljava/lang/CharSequence;
+
+    invoke-static {v1}, Lkotlin/text/StringsKt;->isBlank(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_0
+
+    return-void
+
+    :cond_0
+    sget-object v1, Lcom/alamchat/app/Fs;->INSTANCE:Lcom/alamchat/app/Fs;
+
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+
+    move-result-wide v5
+
+    move-object v2, p0
+
+    move-object v3, v0
+
+    move-object v4, p2
+
+    invoke-virtual/range {v1 .. v6}, Lcom/alamchat/app/Fs;->patchField(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
     return-void
 .end method
 
@@ -6788,7 +6789,22 @@
 .method private final showPeerCard()V
     .locals 7
 
+    move-object v0, p0
+
+    check-cast v0, Landroid/app/Activity;
+
+    iget-object v1, p0, Lcom/alamchat/app/ChatActivity;->mode:Ljava/lang/String;
+
+    invoke-static {v0, v1}, Lcom/alamchat/app/RoomCard;->openFor(Landroid/app/Activity;Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_0
+
+    return-void
+
     .line 997
+    :cond_0
     iget-object v0, p0, Lcom/alamchat/app/ChatActivity;->peerUid:Ljava/lang/String;
 
     check-cast v0, Ljava/lang/CharSequence;
@@ -6797,22 +6813,22 @@
 
     move-result v0
 
-    if-nez v0, :cond_0
+    if-nez v0, :cond_1
 
     const/4 v0, 0x1
 
     goto :goto_0
 
-    :cond_0
+    :cond_1
     const/4 v0, 0x0
 
     :goto_0
-    if-eqz v0, :cond_1
+    if-eqz v0, :cond_2
 
     return-void
 
     .line 998
-    :cond_1
+    :cond_2
     sget-object v1, Lcom/alamchat/app/UserCard;->INSTANCE:Lcom/alamchat/app/UserCard;
 
     move-object v2, p0
@@ -6821,7 +6837,7 @@
 
     iget-object v0, p0, Lcom/alamchat/app/ChatActivity;->store:Lcom/alamchat/app/Store;
 
-    if-nez v0, :cond_2
+    if-nez v0, :cond_3
 
     const-string v0, "store"
 
@@ -6829,7 +6845,7 @@
 
     const/4 v0, 0x0
 
-    :cond_2
+    :cond_3
     move-object v3, v0
 
     iget-object v4, p0, Lcom/alamchat/app/ChatActivity;->peerUid:Ljava/lang/String;
@@ -7415,7 +7431,8 @@
 .method protected onCreate(Landroid/os/Bundle;)V
     .locals 11
 
-    # نبذة صاحب المحادثة تحت اسمه في الهيدر
+    invoke-static {}, Lcom/alamchat/app/Perf;->chatBegin()V
+
     invoke-static {p0}, Lcom/alamchat/app/BioLine;->fill(Landroid/app/Activity;)V
 
     const-string v0, "store"
@@ -7442,7 +7459,6 @@
 
     invoke-virtual {p1, v1}, Lcom/alamchat/app/Wallpaper;->apply(Landroid/app/Activity;)V
 
-    # سهم زر الرجوع: بيتحط من الكود لأن الـsrc اللي في الـlayout مش بيترسم
     invoke-static {p0}, Lcom/alamchat/app/BackBtn;->apply(Landroid/app/Activity;)V
 
     .line 88
@@ -7485,7 +7501,7 @@
 
     move-result-object v7
 
-    invoke-virtual {v5, v6, v7}, Lcom/alamchat/app/Cache;->loadProfiles(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Map;
+    invoke-static {v6, v7}, Lcom/alamchat/app/ProfileWarm;->load(Landroid/content/Context;Ljava/lang/String;)Ljava/util/Map;
 
     move-result-object v5
 
@@ -8065,6 +8081,28 @@
     .line 136
     invoke-static {v1}, Lcom/alamchat/app/Marks;->applyHeader(Landroid/widget/ImageView;)V
 
+    .line 139
+    new-instance v3, Lcom/alamchat/app/ChatActivity$$ExternalSyntheticLambda16;
+
+    invoke-direct {v3, p0}, Lcom/alamchat/app/ChatActivity$$ExternalSyntheticLambda16;-><init>(Lcom/alamchat/app/ChatActivity;)V
+
+    invoke-virtual {v1, v3}, Landroid/widget/ImageView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    .line 140
+    sget v1, Lcom/alamchat/app/R$id;->peerName:I
+
+    invoke-virtual {p0, v1}, Lcom/alamchat/app/ChatActivity;->findViewById(I)Landroid/view/View;
+
+    move-result-object v1
+
+    check-cast v1, Landroid/widget/TextView;
+
+    new-instance v3, Lcom/alamchat/app/ChatActivity$$ExternalSyntheticLambda17;
+
+    invoke-direct {v3, p0}, Lcom/alamchat/app/ChatActivity$$ExternalSyntheticLambda17;-><init>(Lcom/alamchat/app/ChatActivity;)V
+
+    invoke-virtual {v1, v3}, Landroid/widget/TextView;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
     .line 143
     :goto_7
     sget v1, Lcom/alamchat/app/R$id;->btnBack:I
@@ -8250,6 +8288,8 @@
 
     .line 160
     :cond_1e
+    invoke-static {}, Lcom/alamchat/app/Perf;->chatSync()V
+
     invoke-direct {p0}, Lcom/alamchat/app/ChatActivity;->hydrateThread()V
 
     .line 161

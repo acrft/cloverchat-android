@@ -312,12 +312,12 @@
 
     move-result v0
 
-    if-nez v0, :allowed_ok
+    if-nez v0, :cond_0
 
     return-void
 
-    :allowed_ok
     .line 125
+    :cond_0
     :try_start_0
     new-instance v0, Landroid/content/Intent;
 
@@ -330,13 +330,13 @@
 
     const/16 v2, 0x1a
 
-    if-lt v1, v2, :cond_0
+    if-lt v1, v2, :cond_1
 
     invoke-static {p1, v0}, Lcom/alamchat/app/Outbox$$ExternalSyntheticApiModelOutline0;->m(Landroid/content/Context;Landroid/content/Intent;)Landroid/content/ComponentName;
 
     goto :goto_0
 
-    :cond_0
+    :cond_1
     invoke-virtual {p1, v0}, Landroid/content/Context;->startService(Landroid/content/Intent;)Landroid/content/ComponentName;
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
@@ -371,11 +371,11 @@
 
     move-result-object v0
 
-    if-nez v0, :cond_1
+    if-nez v0, :cond_2
 
     const-string v0, ""
 
-    :cond_1
+    :cond_2
     invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;

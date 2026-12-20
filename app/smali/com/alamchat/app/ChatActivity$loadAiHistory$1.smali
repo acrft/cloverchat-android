@@ -174,7 +174,7 @@
 
     move-result-object v1
 
-    invoke-virtual {v3, v4, v1, v0}, Lcom/alamchat/app/Cache;->saveAi(Landroid/content/Context;Ljava/lang/String;Lorg/json/JSONObject;)V
+    invoke-static {v4, v1, v0}, Lcom/alamchat/app/AiCache;->mergeSave(Landroid/content/Context;Ljava/lang/String;Lorg/json/JSONObject;)V
 
     .line 946
     :cond_3

@@ -596,7 +596,6 @@
     .line 28
     invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
 
-    # تسجيل سبب التوقف قبل أي حاجة تانية، عشان أي كراش في الفتح يبان في إشعار
     invoke-static {p0}, Lcom/alamchat/app/CrashReport;->install(Landroid/content/Context;)V
 
     .line 29
@@ -622,7 +621,7 @@
     const/4 p1, 0x0
 
     :cond_0
-    invoke-virtual {p1}, Lcom/alamchat/app/Store;->signedIn()Z
+    invoke-static {v0}, Lcom/alamchat/app/SessionGuard;->ok(Landroid/content/Context;)Z
 
     move-result p1
 
@@ -634,13 +633,17 @@
     iput-boolean p1, p0, Lcom/alamchat/app/LoginActivity;->routed:Z
 
     .line 33
-    sget-object p1, Lcom/alamchat/app/Flow;->INSTANCE:Lcom/alamchat/app/Flow;
+    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->pastLogin(Landroid/content/Context;)V
 
-    move-object v0, p0
+    new-instance p1, Landroid/content/Intent;
 
-    check-cast v0, Landroid/app/Activity;
+    const-class v0, Lcom/alamchat/app/ChatsActivity;
 
-    invoke-virtual {p1, v0}, Lcom/alamchat/app/Flow;->route(Landroid/app/Activity;)V
+    invoke-direct {p1, p0, v0}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+
+    invoke-virtual {p0, p1}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+
+    invoke-virtual {p0}, Landroid/app/Activity;->finish()V
 
     return-void
 
@@ -724,6 +727,10 @@
 
     invoke-virtual {p1, v0}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
 
+    invoke-static {p0}, Lcom/alamchat/app/UpdateRow;->bind(Landroid/app/Activity;)V
+
+    invoke-static {p0}, Lcom/alamchat/app/UpdateRow;->autoCheck(Landroid/app/Activity;)V
+
     return-void
 .end method
 
@@ -757,7 +764,7 @@
     const/4 v0, 0x0
 
     :cond_1
-    invoke-virtual {v0}, Lcom/alamchat/app/Store;->signedIn()Z
+    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->ok(Landroid/content/Context;)Z
 
     move-result v0
 
@@ -772,13 +779,17 @@
     invoke-direct {p0, v0}, Lcom/alamchat/app/LoginActivity;->showBusy(Z)V
 
     .line 56
-    sget-object v0, Lcom/alamchat/app/Flow;->INSTANCE:Lcom/alamchat/app/Flow;
+    invoke-static {p0}, Lcom/alamchat/app/SessionGuard;->pastLogin(Landroid/content/Context;)V
 
-    move-object v1, p0
+    new-instance v0, Landroid/content/Intent;
 
-    check-cast v1, Landroid/app/Activity;
+    const-class v1, Lcom/alamchat/app/ChatsActivity;
 
-    invoke-virtual {v0, v1}, Lcom/alamchat/app/Flow;->route(Landroid/app/Activity;)V
+    invoke-direct {v0, p0, v1}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+
+    invoke-virtual {p0, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+
+    invoke-virtual {p0}, Landroid/app/Activity;->finish()V
 
     return-void
 

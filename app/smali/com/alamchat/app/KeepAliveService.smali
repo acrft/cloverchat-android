@@ -233,7 +233,7 @@
 
     move-result-object v0
 
-    const-string v2, "\u0634\u063a\u0627\u0644\u0020\u0641\u064a\u0020\u0627\u0644\u062e\u0644\u0641\u064a\u0629\u0020\u0644\u0623\u062f\u0627\u0621\u0020\u0623\u0641\u0636\u0644"
+    const-string v2, "\u0634\u063a\u0627\u0644 \u0641\u064a \u0627\u0644\u062e\u0644\u0641\u064a\u0629 \u0644\u0623\u062f\u0627\u0621 \u0623\u0641\u0636\u0644"
 
     .line 91
     check-cast v2, Ljava/lang/CharSequence;
@@ -279,13 +279,13 @@
 
     move-result-object v2
 
-    if-eqz v2, :no_stop_action
+    if-eqz v2, :cond_4
 
     invoke-virtual {v0, v2}, Landroid/app/Notification$Builder;->addAction(Landroid/app/Notification$Action;)Landroid/app/Notification$Builder;
 
     move-result-object v0
 
-    :no_stop_action
+    :cond_4
     invoke-virtual {v0}, Landroid/app/Notification$Builder;->build()Landroid/app/Notification;
 
     move-result-object v0
@@ -533,8 +533,8 @@
 .method public onStartCommand(Landroid/content/Intent;II)I
     .locals 2
 
-    :try_start_rs
-    if-eqz p1, :cond_rs
+    :try_start_0
+    if-eqz p1, :cond_0
 
     const-string v0, "repost"
 
@@ -544,19 +544,20 @@
 
     move-result v0
 
-    if-eqz v0, :cond_rs
+    if-eqz v0, :cond_0
 
     invoke-virtual {p0}, Lcom/alamchat/app/KeepAliveService;->repost()V
-    :try_end_rs
-    .catch Ljava/lang/Throwable; {:try_start_rs .. :try_end_rs} :catch_rs
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
-    goto :cond_rs
+    goto :goto_0
 
-    :catch_rs
+    :catch_0
     nop
 
     .line 54
-    :cond_rs
+    :cond_0
+    :goto_0
     sget-object p1, Lcom/alamchat/app/KeepAliveService;->Companion:Lcom/alamchat/app/KeepAliveService$Companion;
 
     move-object p2, p0
@@ -595,12 +596,12 @@
 
     const/4 v1, 0x1
 
-    :try_start_rp
+    :try_start_0
     sget v2, Landroid/os/Build$VERSION;->SDK_INT:I
 
     const/16 v3, 0x1d
 
-    if-lt v2, v3, :cond_rp
+    if-lt v2, v3, :cond_0
 
     invoke-direct {p0}, Lcom/alamchat/app/KeepAliveService;->quiet()Landroid/app/Notification;
 
@@ -610,17 +611,17 @@
 
     return-void
 
-    :cond_rp
+    :cond_0
     invoke-direct {p0}, Lcom/alamchat/app/KeepAliveService;->quiet()Landroid/app/Notification;
 
     move-result-object v2
 
     invoke-virtual {p0, v0, v2}, Lcom/alamchat/app/KeepAliveService;->startForeground(ILandroid/app/Notification;)V
-    :try_end_rp
-    .catch Ljava/lang/Throwable; {:try_start_rp .. :try_end_rp} :catch_rp
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 
     return-void
 
-    :catch_rp
+    :catch_0
     return-void
 .end method

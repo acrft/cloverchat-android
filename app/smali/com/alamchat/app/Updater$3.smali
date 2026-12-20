@@ -32,11 +32,11 @@
 
     iget-object v1, p0, Lcom/alamchat/app/Updater$3;->val$tag:Ljava/lang/String;
 
-    if-eqz v0, :cond_4
+    if-eqz v0, :cond_3
 
     if-nez v1, :cond_0
 
-    goto/16 :goto_2
+    goto/16 :goto_1
 
     :cond_0
     new-instance v2, Ljava/lang/StringBuilder;
@@ -156,17 +156,17 @@
 
     invoke-virtual {v5, v4}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
     :try_end_0
-    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_1
 
     :try_start_1
     invoke-virtual {v0, v5}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
     :try_end_1
-    .catch Landroid/content/ActivityNotFoundException; {:try_start_1 .. :try_end_1} :catch_1
-    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_0
+    .catch Landroid/content/ActivityNotFoundException; {:try_start_1 .. :try_end_1} :catch_0
+    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_1
 
     return-void
 
-    :catch_1
+    :catch_0
     move-exception v0
 
     :try_start_2
@@ -174,15 +174,15 @@
 
     invoke-static {v0}, Lcom/alamchat/app/Updater;->openSettings(Landroid/app/Activity;)V
     :try_end_2
-    .catch Ljava/lang/Throwable; {:try_start_2 .. :try_end_2} :catch_0
+    .catch Ljava/lang/Throwable; {:try_start_2 .. :try_end_2} :catch_1
 
     return-void
 
-    :cond_4
-    :goto_2
+    :cond_3
+    :goto_1
     return-void
 
-    :catch_0
+    :catch_1
     move-exception v0
 
     return-void

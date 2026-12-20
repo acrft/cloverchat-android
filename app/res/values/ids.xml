@@ -127,21 +127,28 @@
     <item type="id" name="ucUser" />
     <item type="id" name="unread" />
     <item type="id" name="user" />
-    <item type="id" name="diagLine" />
+    <item type="id" name="updVer" />
+    <item type="id" name="updStatus" />
+    <item type="id" name="updCheck" />
+    <item type="id" name="updLast" />
+    <item type="id" name="btnSwitchAccount" />
     <item type="id" name="bottomNav" />
+    <item type="id" name="diagLine" />
+    <item type="id" name="linkedBoxSet" />
+    <item type="id" name="navAvatar" />
+    <item type="id" name="navBadge" />
     <item type="id" name="navChatsIcon" />
     <item type="id" name="navChatsLabel" />
-    <item type="id" name="navBadge" />
     <item type="id" name="navContactsIcon" />
     <item type="id" name="navContactsLabel" />
+    <item type="id" name="navProfile" />
+    <item type="id" name="navProfileLabel" />
     <item type="id" name="navSettingsIcon" />
     <item type="id" name="navSettingsLabel" />
-    <item type="id" name="navProfile" />
-    <item type="id" name="navAvatar" />
-    <item type="id" name="navProfileLabel" />
     <item type="id" name="settingsBody" />
+    <item type="id" name="svcState" />
+    <item type="id" name="swBackground" />
     <item type="id" name="updBar" />
     <item type="id" name="updPct" />
-    <item type="id" name="swBackground" />
-    <item type="id" name="svcState" />
+    <item type="id" name="verLine" />
 </resources>

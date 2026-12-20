@@ -3,7 +3,7 @@
   xmlns:android="http://schemas.android.com/apk/res/android">
     <ImageView android:id="@id/av" android:background="@drawable/avatar_circle" android:layout_width="43.0dip" android:layout_height="43.0dip" android:scaleType="centerCrop" android:contentDescription="@null" />
     <LinearLayout android:orientation="vertical" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0" android:layout_marginStart="11.0dip">
-        <TextView android:textSize="14.0sp" android:textStyle="bold" android:textColor="@color/ink" android:ellipsize="end" android:id="@id/name" android:layout_width="fill_parent" android:layout_height="wrap_content" android:maxLines="1" android:textAlignment="gravity" android:gravity="right" />
-        <TextView android:textSize="12.0sp" android:textColor="#ff8fa9a7" android:ellipsize="end" android:id="@id/user" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="3.0dip" android:maxLines="1" android:textDirection="ltr" android:textAlignment="gravity" android:gravity="right" />
+        <TextView android:textSize="14.0sp" android:textStyle="bold" android:textColor="@color/ink" android:ellipsize="end" android:gravity="right" android:id="@id/name" android:layout_width="fill_parent" android:layout_height="wrap_content" android:maxLines="1" android:textAlignment="gravity" />
+        <TextView android:textSize="12.0sp" android:textColor="#ff8fa9a7" android:ellipsize="end" android:gravity="right" android:id="@id/user" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="3.0dip" android:maxLines="1" android:textDirection="ltr" android:textAlignment="gravity" />
     </LinearLayout>
 </LinearLayout>

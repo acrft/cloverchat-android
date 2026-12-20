@@ -396,18 +396,16 @@
     .line 281
     invoke-static {v0, v1}, Lcom/alamchat/app/ChatActivity;->access$markReceipts(Lcom/alamchat/app/ChatActivity;Ljava/util/List;)V
 
-    # نفس المسار اللي بيشتغل: بعد ما الرسايل الجديدة تتعلّم، علّم اللي على الشاشة فعلاً
-    :try_start_stamp0
+    :try_start_1
     invoke-static {v0}, Lcom/alamchat/app/Stamp;->onOpen(Lcom/alamchat/app/ChatActivity;)V
-    :try_end_stamp0
-    .catch Ljava/lang/Throwable; {:try_start_stamp0 .. :try_end_stamp0} :catch_stamp0
+    :try_end_1
+    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_0
 
-    goto :goto_stamp0
-
-    :catch_stamp0
-    :goto_stamp0
+    goto :goto_4
 
     .line 282
+    :catch_0
+    :goto_4
     iget-object v0, p0, Lcom/alamchat/app/ChatActivity$onMessageEvent$1;->this$0:Lcom/alamchat/app/ChatActivity;
 
     invoke-static {v0}, Lcom/alamchat/app/ChatActivity;->access$scrollDown(Lcom/alamchat/app/ChatActivity;)V
@@ -428,12 +426,12 @@
 
     invoke-static {v0}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
 
-    goto :goto_4
+    goto :goto_5
 
     :cond_b
     move-object v3, v0
 
-    :goto_4
+    :goto_5
     invoke-virtual {v3}, Landroid/widget/LinearLayout;->removeAllViews()V
 
     .line 286
@@ -468,7 +466,7 @@
 
     move-result-object v2
 
-    :goto_5
+    :goto_6
     invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v5
@@ -496,7 +494,7 @@
     .line 1144
     invoke-interface {v3, v5}, Ljava/util/Collection;->add(Ljava/lang/Object;)Z
 
-    goto :goto_5
+    goto :goto_6
 
     .line 1145
     :cond_c
@@ -505,18 +503,16 @@
     .line 287
     invoke-static {v0, v3}, Lcom/alamchat/app/ChatActivity;->access$markReceipts(Lcom/alamchat/app/ChatActivity;Ljava/util/List;)V
 
-    # نفس المسار اللي بيشتغل: بعد ما الرسايل الجديدة تتعلّم، علّم اللي على الشاشة فعلاً
-    :try_start_stamp1
+    :try_start_2
     invoke-static {v0}, Lcom/alamchat/app/Stamp;->onOpen(Lcom/alamchat/app/ChatActivity;)V
-    :try_end_stamp1
-    .catch Ljava/lang/Throwable; {:try_start_stamp1 .. :try_end_stamp1} :catch_stamp1
+    :try_end_2
+    .catch Ljava/lang/Throwable; {:try_start_2 .. :try_end_2} :catch_1
 
-    goto :goto_stamp1
-
-    :catch_stamp1
-    :goto_stamp1
+    goto :goto_7
 
     .line 288
+    :catch_1
+    :goto_7
     iget-object v0, p0, Lcom/alamchat/app/ChatActivity$onMessageEvent$1;->this$0:Lcom/alamchat/app/ChatActivity;
 
     const-string v2, ""
@@ -535,7 +531,7 @@
 
     move-result-object v0
 
-    :goto_6
+    :goto_8
     invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v1
@@ -570,7 +566,7 @@
 
     invoke-static {v3, v2, v1, v4}, Lcom/alamchat/app/ChatActivity;->access$addBubble(Lcom/alamchat/app/ChatActivity;Ljava/lang/String;Lorg/json/JSONObject;Z)V
 
-    goto :goto_6
+    goto :goto_8
 
     .line 291
     :cond_d

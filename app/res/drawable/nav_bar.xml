@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+<layer-list
+  xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
             <solid android:color="#ff192b31" />
         </shape>
     </item>
-    <item android:height="1.0dip" android:gravity="top">
+    <item android:gravity="top" android:height="1.0dip">
         <shape android:shape="rectangle">
             <solid android:color="#2bb4e0d2" />
         </shape>

@@ -99,7 +99,6 @@
 
     if-eqz v0, :cond_0
 
-    # الرسايل وصلت خلاص؟ يبقى فشل قراءة تانية (poll) مالوش لازمة يطلع رسالة تكذّب الشاشة
     iget-object v0, p0, Lcom/alamchat/app/ChatActivity$connectStream$1;->this$0:Lcom/alamchat/app/ChatActivity;
 
     invoke-static {v0}, Lcom/alamchat/app/ChatActivity;->access$getMessages$p(Lcom/alamchat/app/ChatActivity;)Ljava/util/LinkedHashMap;
@@ -112,7 +111,6 @@
 
     if-nez v0, :cond_0
 
-    # ولا وهي مش قدامه: شات اتقفل والـpoll بتاعه لسه بيرجع غلط مايطلعش رسالة على القايمة
     iget-object v0, p0, Lcom/alamchat/app/ChatActivity$connectStream$1;->this$0:Lcom/alamchat/app/ChatActivity;
 
     invoke-virtual {v0}, Landroid/app/Activity;->hasWindowFocus()Z

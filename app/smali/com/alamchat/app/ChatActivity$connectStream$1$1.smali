@@ -81,7 +81,6 @@
 .method public final invoke()V
     .locals 3
 
-    # فشل قراءة الـpoll مايتكلمش: الشاشة نفسها بتوريك اللي وصل
     return-void
 
     .line 231
