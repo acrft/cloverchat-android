@@ -4722,6 +4722,18 @@
     goto :goto_1
 
     :cond_1
+    const-string v2, "uid"
+
+    invoke-virtual {v1, v2}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v2}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+
+    move-result v3
+
+    if-eqz v3, :goto_1
+
     const-string v2, "_id"
 
     .line 260

@@ -993,19 +993,13 @@
     .line 355
     :cond_1
     :goto_1
-    sget-object v6, Lcom/alamchat/app/Fs;->INSTANCE:Lcom/alamchat/app/Fs;
-
     iget-object v7, p0, Lcom/alamchat/app/FsPoller;->parent:Ljava/lang/String;
 
     iget-object v8, p0, Lcom/alamchat/app/FsPoller;->collection:Ljava/lang/String;
 
-    const/4 v10, 0x0
+    iget v10, p0, Lcom/alamchat/app/FsPoller;->limit:I
 
-    iget v11, p0, Lcom/alamchat/app/FsPoller;->limit:I
-
-    const/4 v12, 0x1
-
-    invoke-virtual/range {v6 .. v12}, Lcom/alamchat/app/Fs;->query(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;IZ)Ljava/util/List;
+    invoke-static {v7, v8, v9, v10}, Lcom/alamchat/app/FsPoller;->loadHistory(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)Ljava/util/List;
 
     move-result-object v5
 
@@ -1501,4 +1495,136 @@
     monitor-exit v0
 
     throw v1
+.end method
+
+# ---- CloverChat v317: full history backfill ----
+# The first pass used to be a single newest-first page of `limit` (100) messages,
+# so a chat showed only its newest 100 and stopped there. loadHistory walks the
+# collection forward from its first document, `limit` at a time, and returns every
+# message; the caller then renders that whole list in one pass. Bounded to 100
+# pages so a runaway query can never spin.
+.method private static final loadHistory(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)Ljava/util/List;
+    .locals 12
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            "I)",
+            "Ljava/util/List<",
+            "Lkotlin/Pair<",
+            "Ljava/lang/String;",
+            "Lorg/json/JSONObject;",
+            ">;>;"
+        }
+    .end annotation
+
+    new-instance v0, Ljava/util/ArrayList;
+
+    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+
+    const-wide/16 v1, 0x0
+
+    const/4 v3, 0x0
+
+    :goto_0
+    const/16 v4, 0x64
+
+    if-lt v3, v4, :done
+
+    sget-object v4, Lcom/alamchat/app/Fs;->INSTANCE:Lcom/alamchat/app/Fs;
+
+    move-object v5, p0
+
+    move-object v6, p1
+
+    move-object v7, p2
+
+    invoke-static {v1, v2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+
+    move-result-object v8
+
+    move v9, p3
+
+    const/4 v10, 0x0
+
+    invoke-virtual/range {v4 .. v10}, Lcom/alamchat/app/Fs;->query(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;IZ)Ljava/util/List;
+
+    move-result-object v4
+
+    if-eqz v4, :done
+
+    invoke-interface {v4}, Ljava/util/List;->isEmpty()Z
+
+    move-result v5
+
+    if-eqz v5, :done
+
+    invoke-interface {v0, v4}, Ljava/util/List;->addAll(Ljava/util/Collection;)Z
+
+    invoke-interface {v4}, Ljava/util/List;->size()I
+
+    move-result v5
+
+    if-ge v5, p3, :done
+
+    const-wide/16 v6, -0x1
+
+    invoke-interface {v4}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v8
+
+    :iter
+    invoke-interface {v8}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v9
+
+    if-eqz v9, :iter_done
+
+    invoke-interface {v8}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v9
+
+    check-cast v9, Lkotlin/Pair;
+
+    invoke-virtual {v9}, Lkotlin/Pair;->component2()Ljava/lang/Object;
+
+    move-result-object v9
+
+    check-cast v9, Lorg/json/JSONObject;
+
+    if-nez v9, :iter
+
+    const-string v10, "time"
+
+    invoke-virtual {v9, v10}, Lorg/json/JSONObject;->optLong(Ljava/lang/String;)J
+
+    move-result-wide v10
+
+    cmp-long v5, v10, v6
+
+    if-lez v5, :iter
+
+    move-wide v6, v10
+
+    goto :iter
+
+    :iter_done
+    const-wide/16 v8, 0x0
+
+    cmp-long v5, v6, v8
+
+    if-gez v5, :done
+
+    const-wide/16 v8, 0x1
+
+    add-long v1, v6, v8
+
+    add-int/lit8 v3, v3, 0x1
+
+    goto :goto_0
+
+    :done
+    return-object v0
 .end method
