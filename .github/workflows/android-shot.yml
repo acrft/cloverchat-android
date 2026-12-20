@@ -181,6 +181,9 @@ jobs:
             # جلسة حقيقية للهارنس: السكرت بيوصل base64 في CC_SESSION، وبيتحط في ملفات التطبيق
             # قبل ما يفتح. التوكن نفسه ما بيطلعش في اللوج (جيتهاب بيمسكه).
             if [ -n "${{ secrets.CC_SESSION }}" ]; then printf '%s' '${{ secrets.CC_SESSION }}' | base64 -d > /tmp/cloverchat_session.xml; adb push /tmp/cloverchat_session.xml /data/local/tmp/cloverchat_session.xml > /dev/null; adb shell "mkdir -p /data/data/com.alamchat.app/shared_prefs; cat /data/local/tmp/cloverchat_session.xml > /data/data/com.alamchat.app/shared_prefs/cloverchat_session.xml; chown \$(stat -c %u /data/data/com.alamchat.app):\$(stat -c %g /data/data/com.alamchat.app) /data/data/com.alamchat.app/shared_prefs/cloverchat_session.xml; restorecon /data/data/com.alamchat.app/shared_prefs/cloverchat_session.xml" || true; adb shell ls -l /data/data/com.alamchat.app/shared_prefs/ || true; fi
+            # لازم التطبيق يقرا الجلسة بعد ما الملف يتحط، مش قبلها بسنة صغيرة
+            adb shell am force-stop com.alamchat.app || true
+            sleep 2
             adb shell am start -n "${{ inputs.activity }}" ${{ inputs.extras }} > /dev/null 2>&1 || adb shell monkey -p com.alamchat.app -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1 || true
             sleep 15
             # أوامر إضافية بعد ما التطبيق يفتح (زي "input keyevent 4")
