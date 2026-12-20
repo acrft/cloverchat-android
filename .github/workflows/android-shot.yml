@@ -194,7 +194,7 @@ jobs:
             sleep ${{ inputs.wait_after_tap6 }}
             adb shell input tap ${{ inputs.tap7 }} > /dev/null 2>&1 || true
             sleep ${{ inputs.wait_after_tap7 }}
-            if [ -n "${{ inputs.swipes }}" ]; then for i in $(seq 1 ${{ inputs.swipes }}); do adb shell input swipe 540 1500 540 500 600; sleep 0.3; done; sleep 3; fi
+            if [ -n "${{ inputs.swipes }}" ]; then for i in $(seq 1 ${{ inputs.swipes }}); do adb shell input swipe 540 500 540 1500 600; sleep 0.3; done; sleep 3; fi
             adb shell dumpsys window | grep -m1 mCurrentFocus || true
             adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
             adb shell cat /sdcard/ui.xml > ui.xml 2>/dev/null || true
