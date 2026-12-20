@@ -1299,6 +1299,9 @@
     .line 99
     invoke-super {p0, p1, p2, p3}, Landroid/app/Activity;->onRequestPermissionsResult(I[Ljava/lang/String;[I)V
 
+    # the ask card follows the answer: it goes away once the permission lands
+    invoke-static {p0}, Lcom/alamchat/app/LocalName;->banner(Landroid/app/Activity;)V
+
     const/16 p2, 0x7d1
 
     if-eq p1, p2, :cond_0

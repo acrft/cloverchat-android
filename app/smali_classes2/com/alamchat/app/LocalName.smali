@@ -25,6 +25,8 @@
 
 .field private static volatile building:Z
 
+.field private static card:Landroid/view/View;
+
 .field private static final memo:Ljava/util/concurrent/ConcurrentHashMap;
     .annotation system Ldalvik/annotation/Signature;
         value = {
@@ -158,7 +160,7 @@
 
     aput-object v1, v0, v2
 
-    const/16 v1, 0x1267
+    const/16 v1, 0x7d1
 
     invoke-virtual {p0, v0, v1}, Landroid/app/Activity;->requestPermissions([Ljava/lang/String;I)V
     :try_end_0
@@ -196,7 +198,25 @@
 
     move-result v0
 
-    if-eqz v0, :goto_end
+    if-eqz v0, :goto_ask
+
+    const-string v1, "ContactsNames"
+
+    const-string v2, "A granted, nothing to ask"
+
+    invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    # already allowed: take down a card that is still on screen
+    invoke-static {p0}, Lcom/alamchat/app/LocalName;->hide(Landroid/app/Activity;)V
+
+    goto/16 :goto_end
+
+    :goto_ask
+    const-string v1, "ContactsNames"
+
+    const-string v2, "A denied, building the card"
+
+    invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     # the contacts column inside the scroll view: title, subtitle, sync button, card, hairline, status, list
     const/4 v0, 0x0
@@ -520,17 +540,58 @@
     invoke-virtual {v0, v1, v2}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
     :goto_log
+    sput-object v1, Lcom/alamchat/app/LocalName;->card:Landroid/view/View;
+
     const-string v2, "ContactsNames"
 
-    const-string v3, "B"
+    const-string v3, "B card added"
 
     invoke-static {v2, v3}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    goto :goto_end
 
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
     :catchall_0
+    move-exception v0
+
+    const-string v1, "ContactsNames"
+
+    const-string v2, "banner failed"
+
+    invoke-static {v1, v2, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
     :goto_end
+    return-void
+.end method
+
+.method private static hide(Landroid/app/Activity;)V
+    .locals 3
+
+    sget-object v0, Lcom/alamchat/app/LocalName;->card:Landroid/view/View;
+
+    if-eqz v0, :h_end
+
+    invoke-virtual {v0}, Landroid/view/View;->getParent()Ljava/lang/Object;
+
+    move-result-object v1
+
+    if-eqz v1, :h_end
+
+    instance-of v2, v1, Landroid/view/ViewGroup;
+
+    if-eqz v2, :h_end
+
+    check-cast v1, Landroid/view/ViewGroup;
+
+    invoke-virtual {v1, v0}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
+
+    :h_end
+    const/4 v0, 0x0
+
+    sput-object v0, Lcom/alamchat/app/LocalName;->card:Landroid/view/View;
+
     return-void
 .end method
 

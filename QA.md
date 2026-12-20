@@ -1,3 +1,13 @@
+## v316 (5.96) - 20 Dec 2026 - the ask card actually renders
+- Root cause of the v315 miss: the granted() test in LocalName.banner was inverted. It branched to the end when granted() returned 0, so it returned exactly when the permission was NOT granted, before it built anything. That is why the screen showed no card and logcat stopped after "ContactsNames: B": that log sits after the add, so it was never reached, and nothing was thrown, so the catchall was not hiding an exception.
+- banner now returns only when granted() is 1, and when it is granted it takes an on-screen card down (static card field plus a new hide()).
+- The silent catchall logs the throwable now (Log.e, tag ContactsNames, "banner failed"), and the add logs "B card added". The granted/denied branch logs "A granted, nothing to ask" / "A denied, building the card".
+- ask() now uses the contacts request code 0x7d1 that ContactsActivity.onRequestPermissionsResult already handles, and that handler calls banner again: granting from the card starts the sync and the card goes away, a deny leaves the card in place.
+- Placement and styling are unchanged from v315: @drawable/contact_card, 15dp radius, sentence in @color/muted 13sp with 4dp line spacing, button a TextView on @drawable/btn_soft_green with @color/accent_soft, 13sp bold, 46dp, centred, Fonts.walk over the card, inserted at index 3 of the contacts column (under the sync button, above the hairline).
+- Caught on the first harness run and fixed before publishing: the first build of the catchall logged the throwable with move-exception reachable by normal flow, and the whole LocalName class failed verification, so the contacts screen crashed with a VerifyError. The handler now sits behind a goto so it is only reachable on the exception edge.
+- Verified on the built APK: versionCode 316 / versionName 5.96, signed with the app key (SHA-1 4D:53:F9:...), the dex carries hide(), the catchall log and the "B card added" log.
+- What I did NOT verify: a device run on Alam's phone.
+
 ## v315 (5.95) - 20 Dec 2026 - the contacts permission ask, in the app's own style
 - The ask was built by LocalName.banner: a hand-made panel with a plain android.widget.Button. On the device that button is the platform's grey one, and the panel was added to android.R.id.content, so it sat on top of the header.
 - Now the card is the app's own: background @drawable/contact_card (the same card the contact rows use, 15dp radius), the sentence in @color/muted at 13sp with the app's 4dp line spacing, and the button is a TextView on @drawable/btn_soft_green with @color/accent_soft, 13sp bold, 46dp high, centred - the same soft-green button the sync row above it uses. Fonts.walk runs over the card so it is Tajawal like the rest of the screen.
