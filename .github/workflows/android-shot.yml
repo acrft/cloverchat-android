@@ -72,6 +72,11 @@ on:
         required: false
         default: "12"
 
+      actions:
+        description: Optional adb shell commands run after the taps and before the screenshot, separated by ; (e.g. "input text Sudan; sleep 2")
+        required: false
+        default: ""
+
       setup:
         description: Optional adb shell commands before the screenshot, separated by ; (e.g. "wm size 1080x1920; wm density 420")
         required: false
@@ -195,6 +200,7 @@ jobs:
             adb shell input tap ${{ inputs.tap7 }} > /dev/null 2>&1 || true
             sleep ${{ inputs.wait_after_tap7 }}
             if [ -n "${{ inputs.swipes }}" ]; then for i in $(seq 1 ${{ inputs.swipes }}); do adb shell input swipe 540 500 540 1500 600; sleep 0.3; done; sleep 1; fi
+            if [ -n "${{ inputs.actions }}" ]; then echo "${{ inputs.actions }}" | tr ';' '\n' | while IFS= read -r a; do [ -z "$a" ] && continue; echo "action: $a"; adb shell "$a" || true; done; sleep 1; fi
             adb shell dumpsys window | grep -m1 mCurrentFocus || true
             adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
             adb shell cat /sdcard/ui.xml > ui.xml 2>/dev/null || true
