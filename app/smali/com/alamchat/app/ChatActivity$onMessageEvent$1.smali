@@ -274,7 +274,7 @@
 
     const/16 v6, 0xa
 
-    if-ne v2, v5, :cond_a
+    goto :cond_a
 
     move-object v2, v1
 
