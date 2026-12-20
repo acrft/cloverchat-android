@@ -4682,6 +4682,8 @@
     .line 252
     iget-object p1, p0, Lcom/alamchat/app/ChatActivity;->messages:Ljava/util/LinkedHashMap;
 
+    invoke-virtual {p1}, Ljava/util/LinkedHashMap;->clear()V
+
     if-eqz p2, :cond_2
 
     .line 255
