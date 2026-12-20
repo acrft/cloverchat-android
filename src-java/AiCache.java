@@ -14,14 +14,15 @@ import java.util.concurrent.Executors;
  * كاش محادثة Clover AI على الجهاز، بنفس طريقة باقي المحادثات.
  *
  * ai.json فيه خريطة: id الرسالة -> {role, content, time, replyTo} — نفس شكل
- * اللي Cache.saveAi بيكتبه من السيرفر. بيتكتب في تلات حالات:
- * أول ما المحادثة تفتح (دمج اللي جاي من السيرفر مع المحفوظ)، وكل رسالة بتتبعت،
- * وكل رد بيوصل. كل الكتابة على thread واحدة بعيد عن الـmain thread،
- * فالترتيب محفوظ ومفيش قرص على الـUI.
+ * اللي Cache.saveAi بيكتبه من السيرفر.
+ *
+ * القاعدة اللي مالهاش استثناء: نسخة الجهاز ما بتتمسحش. أي تحميل — ناجح، فاضي،
+ * أو فاشل — بيدي اتحاد اللي على الجهاز واللي من السيرفر، واللي على الجهاز
+ * بيفضل موجود حتى لو السيرفر رجّع ولا حاجة أو الطلب وقع.
  */
 public final class AiCache {
 
-    /** أقصى عدد رسايل محفوظة على الجهاز، زي ما الموقع بيعمل (آخر 500). */
+    /** أقصى عدد رسايل محفوظة على الجهاز، زي ما الموقع بيعمل. */
     private static final int KEEP = 500;
 
     private static ExecutorService work;
@@ -69,22 +70,32 @@ public final class AiCache {
         });
     }
 
-    /** اللي جاي من السيرفر بيتدمج مع اللي محفوظ على الجهاز بدل ما يكتب فوقه. */
-    public static void mergeSave(Context ctx, String uid, JSONObject remote) {
+    /**
+     * تحميل تاريخ المحادثة: اتحاد اللي على الجهاز واللي من السيرفر.
+     * بتشتغل على thread الخلفية (بتقرا ملف وتعمل طلب شبكة).
+     * عمرها ما بترجع null، وعمرها ما بتمسح نسخة الجهاز.
+     */
+    public static JSONObject load(Context ctx, String uid, String token) {
         final Context app = app(ctx);
-        if (app == null || uid == null || uid.length() == 0) {
-            return;
+        JSONObject remote = null;
+        try {
+            remote = Fs.INSTANCE.listObject("aiChats/" + uid, "messages", token, 300);
+        } catch (Throwable t) {
+            // طلب واقع أو مرفوض: نسخة الجهاز هي اللي هتتعرض
+            remote = null;
         }
-        final JSONObject fresh = remote;
-        work().execute(new Runnable() {
-            public void run() {
-                try {
-                    JSONObject merged = merge(Cache.INSTANCE.loadAi(app, uid), fresh);
-                    Cache.INSTANCE.saveAi(app, uid, cap(merged));
-                } catch (Throwable t) {
-                }
-            }
-        });
+        JSONObject cached = null;
+        try {
+            cached = Cache.INSTANCE.loadAi(app, uid);
+        } catch (Throwable t) {
+            cached = null;
+        }
+        JSONObject merged = merge(cached, remote);
+        try {
+            Cache.INSTANCE.saveAi(app, uid, cap(merged));
+        } catch (Throwable t) {
+        }
+        return merged;
     }
 
     /** شكل الرسالة في ai.json من الفقاعة اللي على الشاشة. */

@@ -29,9 +29,9 @@
 
 # direct methods
 .method constructor <init>(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Lorg/json/JSONObject;)V
-    .locals 0
+    .registers 5
 
-    .line 58
+    .line 59
     iput-object p1, p0, Lcom/alamchat/app/AiCache$1;->val$app:Landroid/content/Context;
 
     iput-object p2, p0, Lcom/alamchat/app/AiCache$1;->val$uid:Ljava/lang/String;
@@ -48,9 +48,9 @@
 
 # virtual methods
 .method public run()V
-    .locals 4
+    .registers 5
 
-    .line 61
+    .line 62
     :try_start_0
     sget-object v0, Lcom/alamchat/app/Cache;->INSTANCE:Lcom/alamchat/app/Cache;
 
@@ -62,22 +62,22 @@
 
     move-result-object v0
 
-    if-nez v0, :cond_0
+    if-nez v0, :cond_11
 
-    .line 62
+    .line 63
     new-instance v0, Lorg/json/JSONObject;
 
     invoke-direct {v0}, Lorg/json/JSONObject;-><init>()V
 
-    .line 63
-    :cond_0
+    .line 64
+    :cond_11
     iget-object v1, p0, Lcom/alamchat/app/AiCache$1;->val$key:Ljava/lang/String;
 
     iget-object v2, p0, Lcom/alamchat/app/AiCache$1;->val$entry:Lorg/json/JSONObject;
 
     invoke-virtual {v0, v1, v2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 64
+    .line 65
     sget-object v1, Lcom/alamchat/app/Cache;->INSTANCE:Lcom/alamchat/app/Cache;
 
     iget-object v2, p0, Lcom/alamchat/app/AiCache$1;->val$app:Landroid/content/Context;
@@ -89,9 +89,9 @@
     move-result-object v0
 
     invoke-virtual {v1, v2, v3, v0}, Lcom/alamchat/app/Cache;->saveAi(Landroid/content/Context;Ljava/lang/String;Lorg/json/JSONObject;)V
-    :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+    :try_end_25
+    .catchall {:try_start_0 .. :try_end_25} :catchall_25
 
-    :catchall_0
+    :catchall_25
     return-void
 .end method

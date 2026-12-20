@@ -75,7 +75,7 @@
 .end method
 
 .method public final invoke()V
-    .locals 7
+    .locals 4
 
     .line 943
     iget-object v0, p0, Lcom/alamchat/app/ChatActivity$loadAiHistory$1;->this$0:Lcom/alamchat/app/ChatActivity;
@@ -84,100 +84,33 @@
 
     move-result-object v0
 
-    const/4 v1, 0x0
+    if-nez v0, :cond_store
 
-    const-string v2, "store"
+    const-string v1, "store"
 
-    if-nez v0, :cond_0
+    invoke-static {v1}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
 
-    invoke-static {v2}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
+    const/4 v0, 0x0
 
-    move-object v0, v1
-
-    :cond_0
+    :cond_store
     invoke-virtual {v0}, Lcom/alamchat/app/Store;->token()Ljava/lang/String;
-
-    move-result-object v0
-
-    .line 944
-    sget-object v3, Lcom/alamchat/app/Fs;->INSTANCE:Lcom/alamchat/app/Fs;
-
-    new-instance v4, Ljava/lang/StringBuilder;
-
-    const-string v5, "aiChats/"
-
-    invoke-direct {v4, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    iget-object v5, p0, Lcom/alamchat/app/ChatActivity$loadAiHistory$1;->this$0:Lcom/alamchat/app/ChatActivity;
-
-    invoke-static {v5}, Lcom/alamchat/app/ChatActivity;->access$getStore$p(Lcom/alamchat/app/ChatActivity;)Lcom/alamchat/app/Store;
-
-    move-result-object v5
-
-    if-nez v5, :cond_1
-
-    invoke-static {v2}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
-
-    move-object v5, v1
-
-    :cond_1
-    invoke-virtual {v5}, Lcom/alamchat/app/Store;->getUid()Ljava/lang/String;
-
-    move-result-object v5
-
-    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v4
-
-    const-string v5, "messages"
-
-    const/16 v6, 0x12c
-
-    invoke-virtual {v3, v4, v5, v0, v6}, Lcom/alamchat/app/Fs;->listObject(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)Lorg/json/JSONObject;
-
-    move-result-object v0
-
-    if-eqz v0, :cond_3
-
-    .line 945
-    sget-object v3, Lcom/alamchat/app/Cache;->INSTANCE:Lcom/alamchat/app/Cache;
-
-    iget-object v4, p0, Lcom/alamchat/app/ChatActivity$loadAiHistory$1;->this$0:Lcom/alamchat/app/ChatActivity;
-
-    invoke-virtual {v4}, Lcom/alamchat/app/ChatActivity;->getApplicationContext()Landroid/content/Context;
-
-    move-result-object v4
-
-    const-string v5, "getApplicationContext(...)"
-
-    invoke-static {v4, v5}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullExpressionValue(Ljava/lang/Object;Ljava/lang/String;)V
-
-    iget-object v5, p0, Lcom/alamchat/app/ChatActivity$loadAiHistory$1;->this$0:Lcom/alamchat/app/ChatActivity;
-
-    invoke-static {v5}, Lcom/alamchat/app/ChatActivity;->access$getStore$p(Lcom/alamchat/app/ChatActivity;)Lcom/alamchat/app/Store;
-
-    move-result-object v5
-
-    if-nez v5, :cond_2
-
-    invoke-static {v2}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
-
-    goto :goto_0
-
-    :cond_2
-    move-object v1, v5
-
-    :goto_0
-    invoke-virtual {v1}, Lcom/alamchat/app/Store;->getUid()Ljava/lang/String;
 
     move-result-object v1
 
-    invoke-static {v4, v1, v0}, Lcom/alamchat/app/AiCache;->mergeSave(Landroid/content/Context;Ljava/lang/String;Lorg/json/JSONObject;)V
+    invoke-virtual {v0}, Lcom/alamchat/app/Store;->getUid()Ljava/lang/String;
 
-    .line 946
-    :cond_3
+    move-result-object v2
+
+    iget-object v0, p0, Lcom/alamchat/app/ChatActivity$loadAiHistory$1;->this$0:Lcom/alamchat/app/ChatActivity;
+
+    invoke-virtual {v0}, Lcom/alamchat/app/ChatActivity;->getApplicationContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    invoke-static {v0, v2, v1}, Lcom/alamchat/app/AiCache;->load(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Lorg/json/JSONObject;
+
+    move-result-object v0
+
     iget-object v1, p0, Lcom/alamchat/app/ChatActivity$loadAiHistory$1;->this$0:Lcom/alamchat/app/ChatActivity;
 
     check-cast v1, Landroid/app/Activity;
