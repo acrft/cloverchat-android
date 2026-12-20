@@ -1,3 +1,11 @@
+## v315 (5.95) - 20 Dec 2026 - the contacts permission ask, in the app's own style
+- The ask was built by LocalName.banner: a hand-made panel with a plain android.widget.Button. On the device that button is the platform's grey one, and the panel was added to android.R.id.content, so it sat on top of the header.
+- Now the card is the app's own: background @drawable/contact_card (the same card the contact rows use, 15dp radius), the sentence in @color/muted at 13sp with the app's 4dp line spacing, and the button is a TextView on @drawable/btn_soft_green with @color/accent_soft, 13sp bold, 46dp high, centred - the same soft-green button the sync row above it uses. Fonts.walk runs over the card so it is Tajawal like the rest of the screen.
+- It is inserted into the contacts column inside contactsScroll at index 3, i.e. under the "مزامنة جهات الاتصال" button and above the hairline, so the header, the title, the subtitle and the sync button all stay exactly where they are. A "lnb" tag stops it being added twice; if a screen has no contacts column it falls back to the content frame with a 96dp top margin so it still clears the header.
+- Wording is unchanged (same two strings, taken from the old method).
+- Verified on the built APK: LocalName.banner references R$id.contactsScroll, R$drawable.contact_card, R$drawable.btn_soft_green, R$color.accent_soft, R$color.muted and Fonts.walk, and contains no android.widget.Button and no GradientDrawable. versionCode 315 / versionName 5.95, signed with the app key (SHA-1 4D:53:F9:...).
+- What I did NOT verify: a device run; the capture in the report is the emulator harness (real activity_contacts layout, invented rows, READ_CONTACTS revoked), not Alam's phone.
+
 ## v189 (4.69) — 13 Dec 2026
 - The accounts row on the profile is hidden again, the safe way: Accounts.wire stays exactly where v179 has it in onCreate, and the very next instructions in the same try block find btnSwitchAccount and set it GONE. No separate class, nothing that can be dropped by a revert, and the whole thing is inside the existing catch.
 - The profile's notification off-state is now the same as settings: NotifRow.bind in onCreate and NotifRow.refresh in onResume, so the line is a tappable pill that opens this app's notification settings when notifications are off, and disappears when they are on.
