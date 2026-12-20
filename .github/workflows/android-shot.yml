@@ -175,12 +175,7 @@ jobs:
             adb shell wm size
             # جلسة حقيقية للهارنس: السكرت بيوصل base64 في CC_SESSION، وبيتحط في ملفات التطبيق
             # قبل ما يفتح. التوكن نفسه ما بيطلعش في اللوج (جيتهاب بيمسكه).
-            if [ -n "${{ secrets.CC_SESSION }}" ]; then
-              printf '%s' '${{ secrets.CC_SESSION }}' | base64 -d > /tmp/cloverchat_session.xml
-              adb push /tmp/cloverchat_session.xml /data/local/tmp/cloverchat_session.xml > /dev/null
-              adb shell "mkdir -p /data/data/com.alamchat.app/shared_prefs; cat /data/local/tmp/cloverchat_session.xml > /data/data/com.alamchat.app/shared_prefs/cloverchat_session.xml; chown \$(stat -c %u /data/data/com.alamchat.app):\$(stat -c %g /data/data/com.alamchat.app) /data/data/com.alamchat.app/shared_prefs/cloverchat_session.xml; restorecon /data/data/com.alamchat.app/shared_prefs/cloverchat_session.xml" || true
-              adb shell ls -l /data/data/com.alamchat.app/shared_prefs/ || true
-            fi
+            if [ -n "${{ secrets.CC_SESSION }}" ]; then printf '%s' '${{ secrets.CC_SESSION }}' | base64 -d > /tmp/cloverchat_session.xml; adb push /tmp/cloverchat_session.xml /data/local/tmp/cloverchat_session.xml > /dev/null; adb shell "mkdir -p /data/data/com.alamchat.app/shared_prefs; cat /data/local/tmp/cloverchat_session.xml > /data/data/com.alamchat.app/shared_prefs/cloverchat_session.xml; chown \$(stat -c %u /data/data/com.alamchat.app):\$(stat -c %g /data/data/com.alamchat.app) /data/data/com.alamchat.app/shared_prefs/cloverchat_session.xml; restorecon /data/data/com.alamchat.app/shared_prefs/cloverchat_session.xml" || true; adb shell ls -l /data/data/com.alamchat.app/shared_prefs/ || true; fi
             adb shell am start -n "${{ inputs.activity }}" ${{ inputs.extras }} > /dev/null 2>&1 || adb shell monkey -p com.alamchat.app -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1 || true
             sleep 15
             # أوامر إضافية بعد ما التطبيق يفتح (زي "input keyevent 4")
@@ -199,10 +194,7 @@ jobs:
             sleep ${{ inputs.wait_after_tap6 }}
             adb shell input tap ${{ inputs.tap7 }} > /dev/null 2>&1 || true
             sleep ${{ inputs.wait_after_tap7 }}
-            if [ -n "${{ inputs.swipes }}" ]; then
-              for i in $(seq 1 ${{ inputs.swipes }}); do adb shell input swipe 540 1750 540 250 80; sleep 0.4; done
-              sleep 3
-            fi
+            if [ -n "${{ inputs.swipes }}" ]; then for i in $(seq 1 ${{ inputs.swipes }}); do adb shell input swipe 540 1750 540 250 80; sleep 0.4; done; sleep 3; fi
             adb shell dumpsys window | grep -m1 mCurrentFocus || true
             adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
             adb shell cat /sdcard/ui.xml > ui.xml 2>/dev/null || true
