@@ -1376,7 +1376,7 @@
 
     const-string v3, "time"
 
-    invoke-virtual {v1, v3}, Lorg/json/JSONObject;->optLong(Ljava/lang/String;)J
+    invoke-static {v1}, Lcom/alamchat/app/FsKt;->messageTime(Lorg/json/JSONObject;)J
 
     move-result-wide v3
 
@@ -1504,7 +1504,7 @@
 
     const-string v4, "time"
 
-    invoke-virtual {p3, v4}, Lorg/json/JSONObject;->optLong(Ljava/lang/String;)J
+    invoke-static {p3}, Lcom/alamchat/app/FsKt;->messageTime(Lorg/json/JSONObject;)J
 
     move-result-wide v7
 
@@ -1517,7 +1517,7 @@
     invoke-virtual {v1, v0}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
     .line 561
-    invoke-virtual {p3, v4}, Lorg/json/JSONObject;->optLong(Ljava/lang/String;)J
+    invoke-static {p3}, Lcom/alamchat/app/FsKt;->messageTime(Lorg/json/JSONObject;)J
 
     move-result-wide v0
 
@@ -3300,7 +3300,7 @@
     const-string v7, "time"
 
     .line 415
-    invoke-virtual {v5, v7}, Lorg/json/JSONObject;->optLong(Ljava/lang/String;)J
+    invoke-static {v5}, Lcom/alamchat/app/FsKt;->messageTime(Lorg/json/JSONObject;)J
 
     move-result-wide v7
 
@@ -4102,6 +4102,8 @@
 
 .method private final renderList()V
     .locals 12
+
+    invoke-direct {p0}, Lcom/alamchat/app/ChatsActivity;->persistChats()V
 
     .line 456
     const/4 v0, 0x0

@@ -4686,7 +4686,7 @@
     .line 252
     iget-object p1, p0, Lcom/alamchat/app/ChatActivity;->messages:Ljava/util/LinkedHashMap;
 
-    invoke-virtual {p1}, Ljava/util/LinkedHashMap;->clear()V
+    invoke-direct {p0}, Lcom/alamchat/app/ChatActivity;->ccClearMessages()V
 
     if-eqz p2, :cond_2
 
@@ -4750,7 +4750,7 @@
 
     invoke-static {v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
 
-    invoke-interface {v2, v0, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-direct {p0, v0, v1}, Lcom/alamchat/app/ChatActivity;->ccPutMessage(Ljava/lang/String;Lorg/json/JSONObject;)V
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
@@ -4779,7 +4779,7 @@
     .line 296
     iget-object p2, p0, Lcom/alamchat/app/ChatActivity;->messages:Ljava/util/LinkedHashMap;
 
-    invoke-virtual {p2, p1}, Ljava/util/LinkedHashMap;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-direct {p0, p1}, Lcom/alamchat/app/ChatActivity;->ccRemoveMessage(Ljava/lang/String;)V
 
     .line 297
     move-object p2, p0
@@ -4808,7 +4808,7 @@
 
     check-cast p2, Ljava/util/Map;
 
-    invoke-interface {p2, p1, v0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-direct {p0, p1, v0}, Lcom/alamchat/app/ChatActivity;->ccPutMessage(Ljava/lang/String;Lorg/json/JSONObject;)V
 
     .line 306
     move-object p2, p0
@@ -8671,5 +8671,47 @@
     invoke-virtual {p1}, Lcom/alamchat/app/FsPoller;->refreshNow()V
 
     :cond_0
+    return-void
+.end method
+
+.method private final ccClearMessages()V
+    .locals 1
+
+    iget-object v0, p0, Lcom/alamchat/app/ChatActivity;->messages:Ljava/util/LinkedHashMap;
+
+    monitor-enter v0
+
+    invoke-virtual {v0}, Ljava/util/LinkedHashMap;->clear()V
+
+    monitor-exit v0
+
+    return-void
+.end method
+
+.method private final ccPutMessage(Ljava/lang/String;Lorg/json/JSONObject;)V
+    .locals 1
+
+    iget-object v0, p0, Lcom/alamchat/app/ChatActivity;->messages:Ljava/util/LinkedHashMap;
+
+    monitor-enter v0
+
+    invoke-virtual {v0, p1, p2}, Ljava/util/LinkedHashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    monitor-exit v0
+
+    return-void
+.end method
+
+.method private final ccRemoveMessage(Ljava/lang/String;)V
+    .locals 1
+
+    iget-object v0, p0, Lcom/alamchat/app/ChatActivity;->messages:Ljava/util/LinkedHashMap;
+
+    monitor-enter v0
+
+    invoke-virtual {v0, p1}, Ljava/util/LinkedHashMap;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+
+    monitor-exit v0
+
     return-void
 .end method

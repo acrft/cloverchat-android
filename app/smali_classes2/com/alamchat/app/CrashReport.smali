@@ -81,6 +81,8 @@
 .method static post(Landroid/content/Context;Ljava/lang/Throwable;)V
     .locals 6
 
+    invoke-static {p0, p1}, Lcom/alamchat/app/CrashReport;->save(Landroid/content/Context;Ljava/lang/Throwable;)V
+
     .line 84
     invoke-static {p1}, Lcom/alamchat/app/CrashReport;->text(Ljava/lang/Throwable;)Ljava/lang/String;
 
@@ -382,4 +384,49 @@
 
     :cond_4
     return-object p0
+.end method
+
+.method static save(Landroid/content/Context;Ljava/lang/Throwable;)V
+    .locals 4
+
+    :try_start_9
+    invoke-static {p1}, Lcom/alamchat/app/CrashReport;->text(Ljava/lang/Throwable;)Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "CCCRASH"
+
+    invoke-static {v1, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+
+    if-nez p0, :ccdone
+
+    new-instance v1, Ljava/io/File;
+
+    invoke-virtual {p0}, Landroid/content/Context;->getFilesDir()Ljava/io/File;
+
+    move-result-object v2
+
+    const-string v3, "crash.txt"
+
+    invoke-direct {v1, v2, v3}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    new-instance v2, Ljava/io/FileOutputStream;
+
+    const/4 v3, 0x1
+
+    invoke-direct {v2, v1, v3}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;Z)V
+
+    invoke-virtual {v0}, Ljava/lang/String;->getBytes()[B
+
+    move-result-object v3
+
+    invoke-virtual {v2, v3}, Ljava/io/FileOutputStream;->write([B)V
+
+    invoke-virtual {v2}, Ljava/io/FileOutputStream;->close()V
+    :try_end_9
+    .catchall {:try_start_9 .. :try_end_9} :catchall_9
+
+    :catchall_9
+    :ccdone
+    return-void
 .end method

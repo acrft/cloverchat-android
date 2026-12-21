@@ -786,8 +786,18 @@
 .end method
 
 .method public final saveChats(Landroid/content/Context;Ljava/lang/String;Lorg/json/JSONObject;)V
-    .locals 1
+    .locals 2
 
+
+    invoke-virtual {p3}, Lorg/json/JSONObject;->length()I
+
+    move-result v0
+
+    if-nez v0, :ccnonempty
+
+    return-void
+
+    :ccnonempty
     const-string v0, "context"
 
     invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
