@@ -1,3 +1,9 @@
+## v321 (6.01) - 21 Dec 2026 - offline is quiet
+- Cause of the English box over the list: Flow.task's failure callback (Flow$task$1$1) toasted the raw exception message, and UiKt.bg's failure callback (UiKt$bg$1$2) did the same. Neither is a dialog; guarding Fail.showDialog changed nothing because the box is a toast from these two.
+- Fix: both callbacks now return silently for resolve-host, failed-to-connect, timeout and unreachable messages, and still show the Arabic fallback for anything else. The "مفيش نت دلوقتي" banner is the only thing that shows offline.
+- Verified: offline cold start on the harness with chats.json seeded with his 9 real chat rows - the list paints them, no English box anywhere in the capture, header 6.01.
+- What I did NOT verify: names for peers whose profile is not in the people store (the seeded run shows "مستخدم" because no profiles were seeded); his own device.
+
 ## v320 (6.00) - 21 Dec 2026 - the list is stored, the installer works, the maps are locked
 - Installer: Install.smali only starts the install intent when queryIntentActivities returns an installer, and the manifest's <queries> block never declared the package-archive intent, so on Android 11+ package visibility hid it, the list came back empty and startActivity was never called - tapping تثبيت did nothing. Fixed by declaring the VIEW/package-archive intent and the three installer packages in <queries>.
 - List store: BackgroundSync called Cache.saveChats with an empty node and overwrote a good chats.json with "{}" (seen on device: a 1274-byte file replaced by 2 bytes). Cache.saveChats now refuses to write an empty node. The list writes what it renders (renderList -> persistChats) and hydrates from chats.json on open.

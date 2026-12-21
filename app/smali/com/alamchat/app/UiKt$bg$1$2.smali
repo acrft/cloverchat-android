@@ -79,7 +79,7 @@
 .end method
 
 .method public final invoke()V
-    .locals 2
+    .locals 3
 
     .line 55
     iget-object v0, p0, Lcom/alamchat/app/UiKt$bg$1$2;->$this_bg:Landroid/app/Activity;
@@ -95,6 +95,76 @@
     const-string v1, "\u062d\u0635\u0644 \u062e\u0637\u0623 \u063a\u064a\u0631 \u0645\u062a\u0648\u0642\u0639"
 
     :cond_0
+    invoke-virtual {v1}, Ljava/lang/String;->toLowerCase()Ljava/lang/String;
+
+    move-result-object v2
+
+    const-string v1, "resolve host"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-eqz v1, :ccnet1
+
+    return-void
+
+    :ccnet1
+    const-string v1, "failed to connect"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-eqz v1, :ccnet2
+
+    return-void
+
+    :ccnet2
+    const-string v1, "timeout"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-eqz v1, :ccnet3
+
+    return-void
+
+    :ccnet3
+    const-string v1, "unreachable"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-eqz v1, :ccnet4
+
+    return-void
+
+    :ccnet4
+    const-string v1, "unable to resolve"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-eqz v1, :ccok
+
+    return-void
+
+    :ccok
+    iget-object v1, p0, Lcom/alamchat/app/UiKt$bg$1$2;->$e:Ljava/lang/Exception;
+
+    invoke-virtual {v1}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+
+    move-result-object v1
+
+    if-nez v1, :cond_1
+
+    const-string v1, "\u062d\u0635\u0644 \u062e\u0637\u0623 \u063a\u064a\u0631 \u0645\u062a\u0648\u0642\u0639"
+
+    :cond_1
     invoke-static {v0, v1}, Lcom/alamchat/app/UiKt;->toast(Landroid/app/Activity;Ljava/lang/String;)V
 
     return-void

@@ -1274,8 +1274,66 @@
 .end method
 
 .method private static showDialog(Landroid/app/Activity;Ljava/lang/String;)Z
-    .locals 6
+    .locals 8
 
+    if-eqz p1, :ccnet
+
+    invoke-virtual {p1}, Ljava/lang/String;->toLowerCase()Ljava/lang/String;
+
+    move-result-object v6
+
+    const-string v7, "resolve host"
+
+    invoke-virtual {v6, v7}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v7
+
+    if-eqz v7, :ccnext
+
+    const/4 v6, 0x1
+
+    return v6
+
+    :ccnext
+    const-string v7, "failed to connect"
+
+    invoke-virtual {v6, v7}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v7
+
+    if-eqz v7, :ccnext2
+
+    const/4 v6, 0x1
+
+    return v6
+
+    :ccnext2
+    const-string v7, "timeout"
+
+    invoke-virtual {v6, v7}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v7
+
+    if-eqz v7, :ccnext3
+
+    const/4 v6, 0x1
+
+    return v6
+
+    :ccnext3
+    const-string v7, "unreachable"
+
+    invoke-virtual {v6, v7}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v7
+
+    if-eqz v7, :ccnet
+
+    const/4 v6, 0x1
+
+    return v6
+
+    :ccnet
     const/4 v0, 0x0
 
     if-eqz p0, :cond_3

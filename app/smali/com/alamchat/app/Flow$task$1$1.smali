@@ -79,7 +79,7 @@
 .end method
 
 .method public final invoke()V
-    .locals 2
+    .locals 3
 
     .line 23
     iget-object v0, p0, Lcom/alamchat/app/Flow$task$1$1;->$activity:Landroid/app/Activity;
@@ -95,6 +95,65 @@
     const-string v1, "\u062d\u0635\u0644 \u062e\u0637\u0623"
 
     :cond_0
+    invoke-virtual {v1}, Ljava/lang/String;->toLowerCase()Ljava/lang/String;
+
+    move-result-object v2
+
+    const-string v1, "resolve host"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-eqz v1, :ccn1
+
+    return-void
+
+    :ccn1
+    const-string v1, "failed to connect"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-eqz v1, :ccn2
+
+    return-void
+
+    :ccn2
+    const-string v1, "timeout"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-eqz v1, :ccn3
+
+    return-void
+
+    :ccn3
+    const-string v1, "unreachable"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-eqz v1, :ccok
+
+    return-void
+
+    :ccok
+    iget-object v1, p0, Lcom/alamchat/app/Flow$task$1$1;->$e:Ljava/lang/Exception;
+
+    invoke-virtual {v1}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+
+    move-result-object v1
+
+    if-nez v1, :cond_1
+
+    const-string v1, "\u062d\u0635\u0644 \u062e\u0637\u0623"
+
+    :cond_1
     invoke-static {v0, v1}, Lcom/alamchat/app/UiKt;->toast(Landroid/app/Activity;Ljava/lang/String;)V
 
     return-void
