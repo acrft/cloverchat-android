@@ -304,3 +304,6 @@ One line per shipped version.
 - السحب لفوق بيوسّع الشيت (المعرض) لكامل الشاشة، وضغط صف المعرض بيفتح منتقي النظام.
 - ارتفاع الشيت على قد محتواه.
 
+
+## v322 (6.02)
+- The public room now walks the whole conversation on the first pass instead of fetching the newest page, so opening it shows the thread from its first message, the way the site does. Previously the full history only replaced the stored copy on the second pass, so a stored short list could stay on screen.

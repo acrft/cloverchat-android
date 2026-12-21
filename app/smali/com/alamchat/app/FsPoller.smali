@@ -952,7 +952,7 @@
 
     check-cast v9, Ljava/lang/String;
 
-    if-nez v2, :cond_1
+    if-eqz v3, :cond_1
 
     .line 354
     iget v5, p0, Lcom/alamchat/app/FsPoller;->fullEvery:I
