@@ -684,6 +684,8 @@
     check-cast v4, Ljava/util/List;
 
     .line 429
+    goto :cond_f
+
     move-object p2, p1
 
     check-cast p2, Ljava/lang/Iterable;
