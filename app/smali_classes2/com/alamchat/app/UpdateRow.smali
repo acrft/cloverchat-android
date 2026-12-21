@@ -775,6 +775,61 @@
 
     const/4 v0, 0x0
 
+    :try_start_1
+    sget-object v1, Lcom/alamchat/app/UpdateRow;->pending:Ljava/lang/String;
+
+    if-eqz v1, :ccver_done
+
+    invoke-virtual {v1}, Ljava/lang/String;->length()I
+
+    move-result v2
+
+    const/4 v3, 0x2
+
+    if-ge v2, v3, :ccver_done
+
+    const/4 v2, 0x1
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v1}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+
+    move-result v1
+
+    invoke-static {p0}, Lcom/alamchat/app/UpdateRow;->versionCode(Landroid/app/Activity;)I
+
+    move-result v2
+
+    if-le v1, v2, :ccver_done
+
+    invoke-static {p0}, Lcom/alamchat/app/UpdateRow;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+
+    move-result-object v1
+
+    invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v1
+
+    const-string v2, "upd_new"
+
+    const/4 v3, 0x0
+
+    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v1
+
+    invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->apply()V
+    :try_end_1
+    .catchall {:try_start_1 .. :try_end_1} :catchall_1
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :catchall_1
+    :ccver_done
     .line 260
     :try_start_0
     invoke-static {p0}, Lcom/alamchat/app/Prefetch;->ready(Landroid/app/Activity;)Ljava/io/File;

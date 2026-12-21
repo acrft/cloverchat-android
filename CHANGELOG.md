@@ -307,3 +307,6 @@ One line per shipped version.
 
 ## v322 (6.02)
 - The public room now walks the whole conversation on the first pass instead of fetching the newest page, so opening it shows the thread from its first message, the way the site does. Previously the full history only replaced the stored copy on the second pass, so a stored short list could stay on screen.
+
+## v323 (6.03)
+- The update row no longer offers an install for the version already on the phone. If the version on offer is the same as, or older than, the installed one, the row says "أنت على أحدث إصدار" and the button reads تحقق instead of تثبيت, and tapping it re-checks rather than starting an install. Install failures keep reporting their reason in Arabic.
