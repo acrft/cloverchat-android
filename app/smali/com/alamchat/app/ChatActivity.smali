@@ -407,6 +407,8 @@
 
 
 # direct methods
+.field private lastPersist:J
+
 .method public static synthetic $r8$lambda$2JbtXy7qQxzZQqioNCvfPGIEmz8(Lcom/alamchat/app/ChatActivity;)V
     .locals 0
 
@@ -2297,6 +2299,8 @@
     invoke-direct/range {p0 .. p0}, Lcom/alamchat/app/ChatActivity;->scrollDown()V
 
     :cond_17
+    invoke-direct/range {p0 .. p0}, Lcom/alamchat/app/ChatActivity;->persistThread()V
+
     return-void
 .end method
 
@@ -4972,7 +4976,26 @@
 .end method
 
 .method private final persistThread()V
-    .locals 6
+    .locals 8
+
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+
+    move-result-wide v2
+
+    iget-wide v4, p0, Lcom/alamchat/app/ChatActivity;->lastPersist:J
+
+    sub-long/2addr v4, v2
+
+    const-wide/16 v6, -0xbb8
+
+    cmp-long v0, v4, v6
+
+    if-lez v0, :ccgo
+
+    return-void
+
+    :ccgo
+    iput-wide v2, p0, Lcom/alamchat/app/ChatActivity;->lastPersist:J
 
     .line 211
     new-instance v0, Lorg/json/JSONObject;

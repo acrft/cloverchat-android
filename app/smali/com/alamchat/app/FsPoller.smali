@@ -576,7 +576,7 @@
 
     if-eqz p1, :cond_2
 
-    goto :goto_1
+    return-void
 
     :cond_2
     invoke-virtual {p2}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
