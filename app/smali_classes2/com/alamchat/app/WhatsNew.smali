@@ -130,7 +130,17 @@
     goto :goto_3
 
     :cond_4
-    const-string v1, "\u0627\u0644\u062a\u062d\u062f\u064a\u062b \u062f\u0647 \u0645\u0641\u064a\u0647\u0648\u0634 \u0645\u0644\u0627\u062d\u0638\u0627\u062a."
+    invoke-interface {v4}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v2
+
+    invoke-interface {v2, v0, v3}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v2
+
+    invoke-interface {v2}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    return-void
 
     .line 44
     :goto_3
