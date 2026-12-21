@@ -104,6 +104,15 @@ on:
         required: false
         default: "0"
 
+      runner_pre:
+        description: Optional runner-side shell commands run before the taps, separated by ; (no double quotes)
+        required: false
+        default: ""
+      runner_post:
+        description: Optional runner-side shell commands run after the actions, separated by ; (no double quotes)
+        required: false
+        default: ""
+
 jobs:
   shot:
     runs-on: ubuntu-latest
@@ -188,6 +197,7 @@ jobs:
             sleep 15
             # أوامر إضافية بعد ما التطبيق يفتح (زي "input keyevent 4")
             if [ -n "${{ inputs.setup }}" ]; then adb shell "${{ inputs.setup }}" || true; sleep 3; fi
+            if [ -n "${{ inputs.runner_pre }}" ]; then echo "${{ inputs.runner_pre }}" | tr ';' '\n' | while IFS= read -r r; do [ -z "$r" ] && continue; echo "runner_pre: $r"; bash -c "$r" || true; done; fi
             adb shell input tap ${{ inputs.tap }} > /dev/null 2>&1 || true
             sleep ${{ inputs.wait_after_tap }}
             adb shell input tap ${{ inputs.tap2 }} > /dev/null 2>&1 || true
@@ -203,6 +213,7 @@ jobs:
             adb shell input tap ${{ inputs.tap7 }} > /dev/null 2>&1 || true
             sleep ${{ inputs.wait_after_tap7 }}
             if [ -n "${{ inputs.actions }}" ]; then echo "${{ inputs.actions }}" | tr ';' '\n' | while IFS= read -r a; do [ -z "$a" ] && continue; echo "action: $a"; adb shell "$a" < /dev/null || true; done; sleep 1; fi
+            if [ -n "${{ inputs.runner_post }}" ]; then echo "${{ inputs.runner_post }}" | tr ';' '\n' | while IFS= read -r r; do [ -z "$r" ] && continue; echo "runner_post: $r"; bash -c "$r" || true; done; sleep 1; fi
             adb shell dumpsys window | grep -m1 mCurrentFocus || true
             adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
             adb shell cat /sdcard/ui.xml > ui.xml 2>/dev/null || true
