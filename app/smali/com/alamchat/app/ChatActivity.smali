@@ -284,6 +284,8 @@
 
 .field private lastDayKey:Ljava/lang/String;
 
+.field private lastPersistCount:I
+
 .field private lastRenderedTime:J
 
 .field private final localEcho:Ljava/util/LinkedHashMap;
@@ -2188,6 +2190,20 @@
 
     iput v8, v7, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
+    const/16 v8, 0x8
+
+    invoke-static {v8}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v8
+
+    check-cast v8, Ljava/lang/Number;
+
+    invoke-static {v14, v8}, Lcom/alamchat/app/UiKt;->dp(Landroid/content/Context;Ljava/lang/Number;)I
+
+    move-result v8
+
+    iput v8, v7, Landroid/widget/LinearLayout$LayoutParams;->rightMargin:I
+
     .line 420
     check-cast v5, Landroid/view/View;
 
@@ -3516,7 +3532,7 @@
 
     iget-object v3, p0, Lcom/alamchat/app/ChatActivity;->chatId:Ljava/lang/String;
 
-    invoke-virtual {v0, v1, v2, v3}, Lcom/alamchat/app/Cache;->loadThread(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Lorg/json/JSONObject;
+    invoke-virtual {v0, v1, v2, v3}, Lcom/alamchat/app/Cache;->loadThreadText(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v0
 
@@ -3528,10 +3544,6 @@
     const-string v1, "/"
 
     .line 207
-    invoke-virtual {v0}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
-
-    move-result-object v0
-
     invoke-direct {p0, v1, v0}, Lcom/alamchat/app/ChatActivity;->onMessageEvent(Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
@@ -4769,7 +4781,7 @@
 
     check-cast p2, Lkotlin/jvm/functions/Function0;
 
-    invoke-static {p1, p2}, Lcom/alamchat/app/UiKt;->ui(Landroid/app/Activity;Lkotlin/jvm/functions/Function0;)V
+    invoke-static {p1, p2}, Lcom/alamchat/app/CcRender;->post(Landroid/app/Activity;Lkotlin/jvm/functions/Function0;)V
 
     return-void
 
@@ -4978,10 +4990,30 @@
 .method private final persistThread()V
     .locals 8
 
+    iget-object v0, p0, Lcom/alamchat/app/ChatActivity;->messages:Ljava/util/LinkedHashMap;
+
+    invoke-virtual {v0}, Ljava/util/LinkedHashMap;->size()I
+
+    move-result v0
+
+    if-eqz v0, :ccnonempty
+
+    return-void
+
+    :ccnonempty
     invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
 
     move-result-wide v2
 
+    iget v1, p0, Lcom/alamchat/app/ChatActivity;->lastPersistCount:I
+
+    if-eq v0, v1, :ccsame
+
+    iput v0, p0, Lcom/alamchat/app/ChatActivity;->lastPersistCount:I
+
+    goto :ccgo
+
+    :ccsame
     iget-wide v4, p0, Lcom/alamchat/app/ChatActivity;->lastPersist:J
 
     sub-long/2addr v4, v2
@@ -7370,6 +7402,14 @@
 
 
 # virtual methods
+.method public final ccMsgs()Landroid/widget/LinearLayout;
+    .locals 1
+
+    iget-object v0, p0, Lcom/alamchat/app/ChatActivity;->msgs:Landroid/widget/LinearLayout;
+
+    return-object v0
+.end method
+
 .method public dispatchTouchEvent(Landroid/view/MotionEvent;)Z
     .locals 1
 
@@ -8524,6 +8564,8 @@
 
     .line 195
     invoke-super {p0}, Landroid/app/Activity;->onPause()V
+
+    invoke-direct {p0}, Lcom/alamchat/app/ChatActivity;->persistThread()V
 
     .line 196
     sget-object v0, Lcom/alamchat/app/Notifier;->INSTANCE:Lcom/alamchat/app/Notifier;
