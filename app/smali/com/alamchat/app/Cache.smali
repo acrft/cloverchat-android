@@ -1035,7 +1035,7 @@
 
     move-result v2
 
-    if-gt v1, v2, :ccwrite
+    if-le v1, v2, :ccwrite
 
     return-void
 

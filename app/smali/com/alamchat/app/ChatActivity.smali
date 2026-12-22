@@ -4996,7 +4996,7 @@
 
     move-result v0
 
-    if-eqz v0, :ccnonempty
+    if-nez v0, :ccnonempty
 
     return-void
 
