@@ -84,7 +84,7 @@
 
     move-result-object v0
 
-    if-nez v0, :cond_store
+    if-nez v0, :cond_0
 
     const-string v1, "store"
 
@@ -92,7 +92,7 @@
 
     const/4 v0, 0x0
 
-    :cond_store
+    :cond_0
     invoke-virtual {v0}, Lcom/cloverchat/app/Store;->token()Ljava/lang/String;
 
     move-result-object v1

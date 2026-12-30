@@ -82,22 +82,37 @@
 
     move-result v0
 
-    if-eqz v0, :cond_3
+    if-eqz v0, :cond_4
+
+    invoke-static {p0}, Lcom/cloverchat/app/Install;->canInstall(Landroid/app/Activity;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_3
+
+    invoke-static {p0}, Lcom/cloverchat/app/Updater;->openSettings(Landroid/app/Activity;)V
+
+    const-string v1, "\u0639\u0644\u0634\u0627\u0646 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u064a\u062b\u0628\u0651\u062a \u0627\u0644\u062a\u062d\u062f\u064a\u062b\u060c \u0627\u0633\u0645\u062d \u0644\u0647 \u0628\u0627\u0644\u062a\u062b\u0628\u064a\u062a \u0645\u0646 \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0644\u064a \u0647\u062a\u0641\u062a\u062d\u0644\u0643\u060c \u0648\u0628\u0639\u062f\u064a\u0646 \u062f\u0648\u0633 \u062a\u062b\u0628\u064a\u062a \u062a\u0627\u0646\u064a."
+
+    invoke-static {p0, v1}, Lcom/cloverchat/app/UiKt;->toast(Landroid/app/Activity;Ljava/lang/String;)V
+
+    return-void
 
     .line 27
+    :cond_3
     invoke-static {p0}, Lcom/cloverchat/app/Install;->installNow(Landroid/app/Activity;)Ljava/lang/String;
 
     return-void
 
-    :cond_3
-    if-eqz p1, :cond_4
+    :cond_4
+    if-eqz p1, :cond_5
 
     .line 30
     invoke-virtual {p1}, Ljava/lang/String;->length()I
 
     move-result v0
 
-    if-lez v0, :cond_4
+    if-lez v0, :cond_5
 
     const/4 v0, 0x1
 
@@ -110,7 +125,7 @@
     return-void
 
     .line 36
-    :cond_4
+    :cond_5
     new-instance p1, Landroid/content/Intent;
 
     const-class v0, Lcom/cloverchat/app/SettingsActivity;

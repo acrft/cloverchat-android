@@ -29,7 +29,7 @@
 
 # direct methods
 .method constructor <init>(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Lorg/json/JSONObject;)V
-    .registers 5
+    .locals 0
 
     .line 59
     iput-object p1, p0, Lcom/cloverchat/app/AiCache$1;->val$app:Landroid/content/Context;
@@ -48,7 +48,7 @@
 
 # virtual methods
 .method public run()V
-    .registers 5
+    .locals 4
 
     .line 62
     :try_start_0
@@ -62,7 +62,7 @@
 
     move-result-object v0
 
-    if-nez v0, :cond_11
+    if-nez v0, :cond_0
 
     .line 63
     new-instance v0, Lorg/json/JSONObject;
@@ -70,7 +70,7 @@
     invoke-direct {v0}, Lorg/json/JSONObject;-><init>()V
 
     .line 64
-    :cond_11
+    :cond_0
     iget-object v1, p0, Lcom/cloverchat/app/AiCache$1;->val$key:Ljava/lang/String;
 
     iget-object v2, p0, Lcom/cloverchat/app/AiCache$1;->val$entry:Lorg/json/JSONObject;
@@ -89,9 +89,9 @@
     move-result-object v0
 
     invoke-virtual {v1, v2, v3, v0}, Lcom/cloverchat/app/Cache;->saveAi(Landroid/content/Context;Ljava/lang/String;Lorg/json/JSONObject;)V
-    :try_end_25
-    .catchall {:try_start_0 .. :try_end_25} :catchall_25
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
-    :catchall_25
+    :catchall_0
     return-void
 .end method

@@ -32,7 +32,7 @@
 
 # direct methods
 .method constructor <init>(Lorg/json/JSONObject;)V
-    .registers 2
+    .locals 0
 
     .line 176
     iput-object p1, p0, Lcom/cloverchat/app/AiCache$2;->val$node:Lorg/json/JSONObject;
@@ -45,7 +45,7 @@
 
 # virtual methods
 .method public bridge synthetic compare(Ljava/lang/Object;Ljava/lang/Object;)I
-    .registers 3
+    .locals 0
 
     .line 1
     check-cast p1, Ljava/lang/String;
@@ -60,7 +60,7 @@
 .end method
 
 .method public compare(Ljava/lang/String;Ljava/lang/String;)I
-    .registers 9
+    .locals 6
 
     .line 178
     iget-object v0, p0, Lcom/cloverchat/app/AiCache$2;->val$node:Lorg/json/JSONObject;
@@ -73,13 +73,13 @@
 
     const-wide/16 v2, 0x0
 
-    if-nez v0, :cond_e
+    if-nez v0, :cond_0
 
     move-wide v4, v2
 
-    goto :goto_18
+    goto :goto_0
 
-    :cond_e
+    :cond_0
     iget-object v0, p0, Lcom/cloverchat/app/AiCache$2;->val$node:Lorg/json/JSONObject;
 
     invoke-virtual {v0, p1}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
@@ -91,18 +91,18 @@
     move-result-wide v4
 
     .line 179
-    :goto_18
+    :goto_0
     iget-object p1, p0, Lcom/cloverchat/app/AiCache$2;->val$node:Lorg/json/JSONObject;
 
     invoke-virtual {p1, p2}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object p1
 
-    if-nez p1, :cond_21
+    if-nez p1, :cond_1
 
-    goto :goto_2b
+    goto :goto_1
 
-    :cond_21
+    :cond_1
     iget-object p1, p0, Lcom/cloverchat/app/AiCache$2;->val$node:Lorg/json/JSONObject;
 
     invoke-virtual {p1, p2}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
@@ -113,25 +113,25 @@
 
     move-result-wide v2
 
-    :goto_2b
+    :goto_1
     cmp-long p1, v4, v2
 
-    if-gez p1, :cond_31
+    if-gez p1, :cond_2
 
     const/4 p1, -0x1
 
-    goto :goto_36
+    goto :goto_2
 
-    :cond_31
-    if-lez p1, :cond_35
+    :cond_2
+    if-lez p1, :cond_3
 
     const/4 p1, 0x1
 
-    goto :goto_36
+    goto :goto_2
 
-    :cond_35
+    :cond_3
     const/4 p1, 0x0
 
-    :goto_36
+    :goto_2
     return p1
 .end method

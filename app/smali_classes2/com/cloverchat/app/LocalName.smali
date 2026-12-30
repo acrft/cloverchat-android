@@ -191,14 +191,14 @@
 .method public static banner(Landroid/app/Activity;)V
     .locals 10
 
-    if-eqz p0, :goto_end
+    if-eqz p0, :cond_7
 
     :try_start_0
     invoke-static {p0}, Lcom/cloverchat/app/LocalName;->granted(Landroid/content/Context;)Z
 
     move-result v0
 
-    if-eqz v0, :goto_ask
+    if-eqz v0, :cond_0
 
     const-string v1, "ContactsNames"
 
@@ -206,19 +206,17 @@
 
     invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    # already allowed: take down a card that is still on screen
     invoke-static {p0}, Lcom/cloverchat/app/LocalName;->hide(Landroid/app/Activity;)V
 
-    goto/16 :goto_end
+    goto/16 :goto_2
 
-    :goto_ask
+    :cond_0
     const-string v1, "ContactsNames"
 
     const-string v2, "A denied, building the card"
 
     invoke-static {v1, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    # the contacts column inside the scroll view: title, subtitle, sync button, card, hairline, status, list
     const/4 v0, 0x0
 
     sget v1, Lcom/cloverchat/app/R$id;->contactsScroll:I
@@ -254,29 +252,27 @@
     :cond_1
     if-nez v0, :cond_2
 
-    # no contacts column (another screen): fall back to the content frame, below the header
     const v1, 0x1020002
 
     invoke-virtual {p0, v1}, Landroid/app/Activity;->findViewById(I)Landroid/view/View;
 
     move-result-object v1
 
-    if-nez v1, :goto_end
+    if-nez v1, :cond_7
 
     check-cast v1, Landroid/view/ViewGroup;
 
     move-object v0, v1
 
     :cond_2
-    # never show it twice
     const/4 v1, 0x0
 
     invoke-virtual {v0}, Landroid/view/ViewGroup;->getChildCount()I
 
     move-result v2
 
-    :goto_dup
-    if-ge v1, v2, :cond_3
+    :goto_0
+    if-ge v1, v2, :cond_4
 
     invoke-virtual {v0, v1}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
 
@@ -292,17 +288,16 @@
 
     move-result v3
 
-    if-eqz v3, :cond_3b
+    if-eqz v3, :cond_3
 
     return-void
 
-    :cond_3b
+    :cond_3
     add-int/lit8 v1, v1, 0x1
 
-    goto :goto_dup
+    goto :goto_0
 
-    :cond_3
-    # the card: the app's own card surface and corner radius
+    :cond_4
     new-instance v1, Landroid/widget/LinearLayout;
 
     invoke-direct {v1, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
@@ -353,7 +348,6 @@
 
     invoke-virtual {v1, v2}, Landroid/view/View;->setTag(Ljava/lang/Object;)V
 
-    # the sentence, in the app's body colour and font
     new-instance v2, Landroid/widget/TextView;
 
     invoke-direct {v2, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
@@ -396,7 +390,6 @@
 
     invoke-virtual {v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    # the button: the app's soft green button, 46dp, the app's label style
     new-instance v2, Landroid/widget/TextView;
 
     invoke-direct {v2, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
@@ -477,7 +470,6 @@
 
     invoke-virtual {v1, v2, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    # the app's font, the way every screen gets it
     sget-object v2, Lcom/cloverchat/app/Fonts;->INSTANCE:Lcom/cloverchat/app/Fonts;
 
     invoke-virtual {v2, p0, v1}, Lcom/cloverchat/app/Fonts;->walk(Landroid/app/Activity;Landroid/view/View;)V
@@ -502,25 +494,24 @@
 
     instance-of v3, v0, Landroid/widget/LinearLayout;
 
-    if-eqz v3, :cond_4
+    if-eqz v3, :cond_6
 
-    # under the sync button, above the hairline
     const/4 v3, 0x3
 
     invoke-virtual {v0}, Landroid/view/ViewGroup;->getChildCount()I
 
     move-result v4
 
-    if-le v3, v4, :cond_3c
+    if-le v3, v4, :cond_5
 
     move v3, v4
 
-    :cond_3c
+    :cond_5
     invoke-virtual {v0, v1, v3, v2}, Landroid/view/ViewGroup;->addView(Landroid/view/View;ILandroid/view/ViewGroup$LayoutParams;)V
 
-    goto :goto_log
+    goto :goto_1
 
-    :cond_4
+    :cond_6
     const/16 v3, 0x10
 
     invoke-static {p0, v3}, Lcom/cloverchat/app/LocalName;->dp(Landroid/content/Context;I)I
@@ -539,7 +530,7 @@
 
     invoke-virtual {v0, v1, v2}, Landroid/view/ViewGroup;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    :goto_log
+    :goto_1
     sput-object v1, Lcom/cloverchat/app/LocalName;->card:Landroid/view/View;
 
     const-string v2, "ContactsNames"
@@ -548,8 +539,7 @@
 
     invoke-static {v2, v3}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    goto :goto_end
-
+    goto :goto_2
     :try_end_0
     .catchall {:try_start_0 .. :try_end_0} :catchall_0
 
@@ -562,36 +552,8 @@
 
     invoke-static {v1, v2, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
-    :goto_end
-    return-void
-.end method
-
-.method private static hide(Landroid/app/Activity;)V
-    .locals 3
-
-    sget-object v0, Lcom/cloverchat/app/LocalName;->card:Landroid/view/View;
-
-    if-eqz v0, :h_end
-
-    invoke-virtual {v0}, Landroid/view/View;->getParent()Ljava/lang/Object;
-
-    move-result-object v1
-
-    if-eqz v1, :h_end
-
-    instance-of v2, v1, Landroid/view/ViewGroup;
-
-    if-eqz v2, :h_end
-
-    check-cast v1, Landroid/view/ViewGroup;
-
-    invoke-virtual {v1, v0}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
-
-    :h_end
-    const/4 v0, 0x0
-
-    sput-object v0, Lcom/cloverchat/app/LocalName;->card:Landroid/view/View;
-
+    :cond_7
+    :goto_2
     return-void
 .end method
 
@@ -1024,6 +986,35 @@
     :catchall_0
     :cond_0
     return v0
+.end method
+
+.method private static hide(Landroid/app/Activity;)V
+    .locals 3
+
+    sget-object v0, Lcom/cloverchat/app/LocalName;->card:Landroid/view/View;
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {v0}, Landroid/view/View;->getParent()Ljava/lang/Object;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_0
+
+    instance-of v2, v1, Landroid/view/ViewGroup;
+
+    if-eqz v2, :cond_0
+
+    check-cast v1, Landroid/view/ViewGroup;
+
+    invoke-virtual {v1, v0}, Landroid/view/ViewGroup;->removeView(Landroid/view/View;)V
+
+    :cond_0
+    const/4 v0, 0x0
+
+    sput-object v0, Lcom/cloverchat/app/LocalName;->card:Landroid/view/View;
+
+    return-void
 .end method
 
 .method public static holdPhones(Lorg/json/JSONArray;)V

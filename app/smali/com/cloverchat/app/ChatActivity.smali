@@ -284,8 +284,6 @@
 
 .field private lastDayKey:Ljava/lang/String;
 
-.field private lastPersistCount:I
-
 .field private lastRenderedTime:J
 
 .field private final localEcho:Ljava/util/LinkedHashMap;
@@ -409,8 +407,6 @@
 
 
 # direct methods
-.field private lastPersist:J
-
 .method public static synthetic $r8$lambda$2JbtXy7qQxzZQqioNCvfPGIEmz8(Lcom/cloverchat/app/ChatActivity;)V
     .locals 0
 
@@ -1269,13 +1265,13 @@
 
     move-result v1
 
-    if-eqz v1, :ai_visible
+    if-eqz v1, :cond_4
 
     const/16 v1, 0x8
 
     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setVisibility(I)V
 
-    :ai_visible
+    :cond_4
     return-object v0
 .end method
 
@@ -2190,20 +2186,6 @@
 
     iput v8, v7, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    const/16 v8, 0x8
-
-    invoke-static {v8}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-
-    move-result-object v8
-
-    check-cast v8, Ljava/lang/Number;
-
-    invoke-static {v14, v8}, Lcom/cloverchat/app/UiKt;->dp(Landroid/content/Context;Ljava/lang/Number;)I
-
-    move-result v8
-
-    iput v8, v7, Landroid/widget/LinearLayout$LayoutParams;->rightMargin:I
-
     .line 420
     check-cast v5, Landroid/view/View;
 
@@ -2315,8 +2297,6 @@
     invoke-direct/range {p0 .. p0}, Lcom/cloverchat/app/ChatActivity;->scrollDown()V
 
     :cond_17
-    invoke-direct/range {p0 .. p0}, Lcom/cloverchat/app/ChatActivity;->persistThread()V
-
     return-void
 .end method
 
@@ -3532,7 +3512,7 @@
 
     iget-object v3, p0, Lcom/cloverchat/app/ChatActivity;->chatId:Ljava/lang/String;
 
-    invoke-virtual {v0, v1, v2, v3}, Lcom/cloverchat/app/Cache;->loadThreadText(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-virtual {v0, v1, v2, v3}, Lcom/cloverchat/app/Cache;->loadThread(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Lorg/json/JSONObject;
 
     move-result-object v0
 
@@ -3544,6 +3524,10 @@
     const-string v1, "/"
 
     .line 207
+    invoke-virtual {v0}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
     invoke-direct {p0, v1, v0}, Lcom/cloverchat/app/ChatActivity;->onMessageEvent(Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
@@ -4698,7 +4682,7 @@
     .line 252
     iget-object p1, p0, Lcom/cloverchat/app/ChatActivity;->messages:Ljava/util/LinkedHashMap;
 
-    invoke-direct {p0}, Lcom/cloverchat/app/ChatActivity;->ccClearMessages()V
+    invoke-virtual {p1}, Ljava/util/LinkedHashMap;->clear()V
 
     if-eqz p2, :cond_2
 
@@ -4738,18 +4722,6 @@
     goto :goto_1
 
     :cond_1
-    const-string v2, "uid"
-
-    invoke-virtual {v1, v2}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-static {v2}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
-
-    move-result v3
-
-    if-eqz v3, :goto_1
-
     const-string v2, "_id"
 
     .line 260
@@ -4762,7 +4734,7 @@
 
     invoke-static {v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull(Ljava/lang/Object;)V
 
-    invoke-direct {p0, v0, v1}, Lcom/cloverchat/app/ChatActivity;->ccPutMessage(Ljava/lang/String;Lorg/json/JSONObject;)V
+    invoke-interface {v2, v0, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
@@ -4781,7 +4753,7 @@
 
     check-cast p2, Lkotlin/jvm/functions/Function0;
 
-    invoke-static {p1, p2}, Lcom/cloverchat/app/CcRender;->post(Landroid/app/Activity;Lkotlin/jvm/functions/Function0;)V
+    invoke-static {p1, p2}, Lcom/cloverchat/app/UiKt;->ui(Landroid/app/Activity;Lkotlin/jvm/functions/Function0;)V
 
     return-void
 
@@ -4791,7 +4763,7 @@
     .line 296
     iget-object p2, p0, Lcom/cloverchat/app/ChatActivity;->messages:Ljava/util/LinkedHashMap;
 
-    invoke-direct {p0, p1}, Lcom/cloverchat/app/ChatActivity;->ccRemoveMessage(Ljava/lang/String;)V
+    invoke-virtual {p2, p1}, Ljava/util/LinkedHashMap;->remove(Ljava/lang/Object;)Ljava/lang/Object;
 
     .line 297
     move-object p2, p0
@@ -4820,7 +4792,7 @@
 
     check-cast p2, Ljava/util/Map;
 
-    invoke-direct {p0, p1, v0}, Lcom/cloverchat/app/ChatActivity;->ccPutMessage(Ljava/lang/String;Lorg/json/JSONObject;)V
+    invoke-interface {p2, p1, v0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
     .line 306
     move-object p2, p0
@@ -4988,46 +4960,7 @@
 .end method
 
 .method private final persistThread()V
-    .locals 8
-
-    iget-object v0, p0, Lcom/cloverchat/app/ChatActivity;->messages:Ljava/util/LinkedHashMap;
-
-    invoke-virtual {v0}, Ljava/util/LinkedHashMap;->size()I
-
-    move-result v0
-
-    if-nez v0, :ccnonempty
-
-    return-void
-
-    :ccnonempty
-    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
-
-    move-result-wide v2
-
-    iget v1, p0, Lcom/cloverchat/app/ChatActivity;->lastPersistCount:I
-
-    if-eq v0, v1, :ccsame
-
-    iput v0, p0, Lcom/cloverchat/app/ChatActivity;->lastPersistCount:I
-
-    goto :ccgo
-
-    :ccsame
-    iget-wide v4, p0, Lcom/cloverchat/app/ChatActivity;->lastPersist:J
-
-    sub-long/2addr v4, v2
-
-    const-wide/16 v6, -0xbb8
-
-    cmp-long v0, v4, v6
-
-    if-lez v0, :ccgo
-
-    return-void
-
-    :ccgo
-    iput-wide v2, p0, Lcom/cloverchat/app/ChatActivity;->lastPersist:J
+    .locals 6
 
     .line 211
     new-instance v0, Lorg/json/JSONObject;
@@ -7402,14 +7335,6 @@
 
 
 # virtual methods
-.method public final ccMsgs()Landroid/widget/LinearLayout;
-    .locals 1
-
-    iget-object v0, p0, Lcom/cloverchat/app/ChatActivity;->msgs:Landroid/widget/LinearLayout;
-
-    return-object v0
-.end method
-
 .method public dispatchTouchEvent(Landroid/view/MotionEvent;)Z
     .locals 1
 
@@ -8565,8 +8490,6 @@
     .line 195
     invoke-super {p0}, Landroid/app/Activity;->onPause()V
 
-    invoke-direct {p0}, Lcom/cloverchat/app/ChatActivity;->persistThread()V
-
     .line 196
     sget-object v0, Lcom/cloverchat/app/Notifier;->INSTANCE:Lcom/cloverchat/app/Notifier;
 
@@ -8713,47 +8636,5 @@
     invoke-virtual {p1}, Lcom/cloverchat/app/FsPoller;->refreshNow()V
 
     :cond_0
-    return-void
-.end method
-
-.method private final ccClearMessages()V
-    .locals 1
-
-    iget-object v0, p0, Lcom/cloverchat/app/ChatActivity;->messages:Ljava/util/LinkedHashMap;
-
-    monitor-enter v0
-
-    invoke-virtual {v0}, Ljava/util/LinkedHashMap;->clear()V
-
-    monitor-exit v0
-
-    return-void
-.end method
-
-.method private final ccPutMessage(Ljava/lang/String;Lorg/json/JSONObject;)V
-    .locals 1
-
-    iget-object v0, p0, Lcom/cloverchat/app/ChatActivity;->messages:Ljava/util/LinkedHashMap;
-
-    monitor-enter v0
-
-    invoke-virtual {v0, p1, p2}, Ljava/util/LinkedHashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-
-    monitor-exit v0
-
-    return-void
-.end method
-
-.method private final ccRemoveMessage(Ljava/lang/String;)V
-    .locals 1
-
-    iget-object v0, p0, Lcom/cloverchat/app/ChatActivity;->messages:Ljava/util/LinkedHashMap;
-
-    monitor-enter v0
-
-    invoke-virtual {v0, p1}, Ljava/util/LinkedHashMap;->remove(Ljava/lang/Object;)Ljava/lang/Object;
-
-    monitor-exit v0
-
     return-void
 .end method

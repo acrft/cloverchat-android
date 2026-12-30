@@ -162,7 +162,7 @@
 
     check-cast v0, Ljava/lang/Iterable;
 
-    const/16 v5, 0xa
+    const/16 v5, 0x64
 
     invoke-static {v0, v5}, Lkotlin/collections/CollectionsKt;->take(Ljava/lang/Iterable;I)Ljava/util/List;
 
@@ -368,8 +368,6 @@
 
     check-cast v5, Ljava/lang/String;
 
-    move-object v10, v5
-
     .line 137
     :try_start_0
     sget-object v8, Lcom/cloverchat/app/Users;->INSTANCE:Lcom/cloverchat/app/Users;
@@ -378,28 +376,8 @@
 
     move-result-object v5
 
-    if-nez v5, :cc_stub
+    if-eqz v5, :cond_9
 
-    goto :cc_add
-
-    :cc_stub
-    invoke-static {v10}, Lcom/cloverchat/app/Diag;->profileMiss(Ljava/lang/String;)V
-
-    new-instance v5, Lorg/json/JSONObject;
-
-    invoke-direct {v5}, Lorg/json/JSONObject;-><init>()V
-
-    const-string v6, "uid"
-
-    invoke-virtual {v5, v6, v10}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    const-string v6, "name"
-
-    const-string v7, "\u0645\u0633\u062a\u062e\u062f\u0645"
-
-    invoke-virtual {v5, v6, v7}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    :cc_add
     .line 138
     invoke-virtual {v0, v5}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
     :try_end_0

@@ -1207,8 +1207,6 @@
 
     move-result-object p1
 
-    invoke-static {p1}, Lcom/cloverchat/app/Diag;->http(Ljava/lang/String;)V
-
     .line 181
     new-instance p2, Lorg/json/JSONObject;
 

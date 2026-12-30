@@ -80,7 +80,7 @@
 
     new-instance v2, Ljava/net/URL;
 
-    const-string v3, "https://cloverchat.github.io/update.json"
+    const-string v3, "https://raw.githubusercontent.com/acrft/cloverchat-builds/main/latest.json"
 
     invoke-direct {v2, v3}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
 
@@ -162,7 +162,7 @@
 
     invoke-direct {v4, v3}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
 
-    const-string v3, "version"
+    const-string v3, "tag_name"
 
     invoke-virtual {v4, v3}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
 
@@ -181,7 +181,13 @@
     goto/16 :goto_2
 
     :cond_4
-    invoke-static {v3}, Lcom/cloverchat/app/Updater;->ver(Ljava/lang/String;)I
+    const/4 v5, 0x1
+
+    invoke-virtual {v3, v5}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {v5}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
 
     move-result v5
 
@@ -218,7 +224,7 @@
     return-void
 
     :cond_5
-    const-string v5, "note"
+    const-string v5, "body"
 
     const-string v6, ""
 
@@ -239,10 +245,6 @@
     move-result-object v5
 
     const-string v6, "upd_tag"
-
-    invoke-static {v3}, Lcom/cloverchat/app/Updater;->tagOf(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v3
 
     invoke-interface {v5, v6, v3}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
 

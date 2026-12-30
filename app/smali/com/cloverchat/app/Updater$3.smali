@@ -32,18 +32,45 @@
 
     iget-object v1, p0, Lcom/cloverchat/app/Updater$3;->val$tag:Ljava/lang/String;
 
-    if-eqz v0, :cond_3
+    if-eqz v0, :cond_4
 
     if-nez v1, :cond_0
 
     goto/16 :goto_1
 
     :cond_0
+    const-string v3, "v"
+
+    invoke-virtual {v1, v3}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v4
+
+    if-nez v4, :cond_1
+
+    new-instance v4, Ljava/lang/StringBuilder;
+
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v4, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v4, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    :cond_1
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
 
-    const-string v3, "https://cloverchat.github.io/downloads/CloverChat-"
+    const-string v3, "https://github.com/acrft/cloverchat-android/releases/download/"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v3, "/CloverChat-"
 
     invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -83,11 +110,11 @@
 
     const/16 v5, 0xc8
 
-    if-eq v4, v5, :cond_1
+    if-eq v4, v5, :cond_2
 
     return-void
 
-    :cond_1
+    :cond_2
     new-instance v4, Ljava/io/File;
 
     invoke-virtual {v0}, Landroid/app/Activity;->getCacheDir()Ljava/io/File;
@@ -115,7 +142,7 @@
 
     move-result v8
 
-    if-lez v8, :cond_2
+    if-lez v8, :cond_3
 
     const/4 v9, 0x0
 
@@ -123,7 +150,7 @@
 
     goto :goto_0
 
-    :cond_2
+    :cond_3
     invoke-virtual {v6}, Ljava/io/FileOutputStream;->flush()V
 
     invoke-virtual {v6}, Ljava/io/FileOutputStream;->close()V
@@ -178,12 +205,21 @@
 
     return-void
 
-    :cond_3
+    :cond_4
     :goto_1
     return-void
 
     :catch_1
     move-exception v0
 
+    iget-object v0, p0, Lcom/cloverchat/app/Updater$3;->val$activity:Landroid/app/Activity;
+
+    if-eqz v0, :cond_5
+
+    const-string v1, "\u062a\u0639\u0630\u0651\u0631 \u062a\u0646\u0632\u064a\u0644 \u0627\u0644\u062a\u062d\u062f\u064a\u062b. \u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a \u0623\u0648 \u0646\u0632\u0651\u0644 \u0627\u0644\u0640APK \u0645\u0646 \u0635\u0641\u062d\u0629 \u0627\u0644\u0625\u0635\u062f\u0627\u0631\u0627\u062a."
+
+    invoke-static {v0, v1}, Lcom/cloverchat/app/UiKt;->toast(Landroid/app/Activity;Ljava/lang/String;)V
+
+    :cond_5
     return-void
 .end method
