@@ -24,7 +24,7 @@
     <color name="common_google_signin_btn_text_light_focused">#90000000</color>
     <color name="common_google_signin_btn_text_light_pressed">#de000000</color>
     <color name="hairline">#1ccde8e2</color>
-    <color name="icon_bg">#ff20363c</color>
+    <color name="icon_bg">#ff013e19</color>
     <color name="ink">#ffedf5f4</color>
     <color name="input_bg">#ff172a30</color>
     <color name="link_blue">#ff4da3ff</color>
