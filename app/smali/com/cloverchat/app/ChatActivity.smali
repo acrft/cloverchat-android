@@ -2297,6 +2297,8 @@
     invoke-direct/range {p0 .. p0}, Lcom/cloverchat/app/ChatActivity;->scrollDown()V
 
     :cond_17
+    invoke-static/range {p0 .. p2}, Lcom/cloverchat/app/VoiceBubble;->onBubble(Landroid/app/Activity;Ljava/lang/String;Lorg/json/JSONObject;)V
+
     return-void
 .end method
 
@@ -8327,6 +8329,8 @@
     invoke-direct {p0}, Lcom/cloverchat/app/ChatActivity;->flush()V
 
     :cond_1f
+    invoke-static {p0}, Lcom/cloverchat/app/VoiceUi;->attach(Landroid/app/Activity;)V
+
     return-void
 .end method
 

@@ -498,4 +498,17 @@
     <public type="xml" name="authenticator" id="0x7f0d0000" />
     <public type="xml" name="syncadapter" id="0x7f0d0001" />
     <public type="xml" name="file_paths" id="0x7f0d0002" />
+    <public type="id" name="btnMic" id="0x7f0500ad" />
+    <public type="id" name="voiceRecBar" id="0x7f0500ae" />
+    <public type="id" name="voiceTimer" id="0x7f0500af" />
+    <public type="id" name="voiceCancel" id="0x7f0500b0" />
+    <public type="id" name="voiceStop" id="0x7f0500b1" />
+    <public type="id" name="voicePrevBar" id="0x7f0500b2" />
+    <public type="id" name="voicePrevTimer" id="0x7f0500b3" />
+    <public type="id" name="voiceDiscard" id="0x7f0500b4" />
+    <public type="id" name="voicePreviewPlay" id="0x7f0500b5" />
+    <public type="id" name="voiceSend" id="0x7f0500b6" />
+    <public type="id" name="voiceDot" id="0x7f0500b7" />
+    <public type="id" name="voiceHint" id="0x7f0500b8" />
+    <public type="id" name="voicePreviewIcon" id="0x7f0500b9" />
 </resources>

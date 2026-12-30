@@ -151,4 +151,17 @@
     <item type="id" name="updBar" />
     <item type="id" name="updPct" />
     <item type="id" name="verLine" />
+    <item type="id" name="btnMic" />
+    <item type="id" name="voiceRecBar" />
+    <item type="id" name="voiceTimer" />
+    <item type="id" name="voiceCancel" />
+    <item type="id" name="voiceStop" />
+    <item type="id" name="voicePrevBar" />
+    <item type="id" name="voicePrevTimer" />
+    <item type="id" name="voiceDiscard" />
+    <item type="id" name="voicePreviewPlay" />
+    <item type="id" name="voiceSend" />
+    <item type="id" name="voiceDot" />
+    <item type="id" name="voiceHint" />
+    <item type="id" name="voicePreviewIcon" />
 </resources>

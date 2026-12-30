@@ -1,3 +1,2 @@
-out/
-*.apk
-!releases/*.apk
+app/build/
+app/original/
