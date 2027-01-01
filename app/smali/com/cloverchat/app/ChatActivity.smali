@@ -4995,8 +4995,11 @@
 
     cmp-long v0, v4, v6
 
-    if-ltz v0, :ccgo
+    if-gez v0, :ccskip
 
+    goto :ccgo
+
+    :ccskip
     const-string v1, "throttle"
 
     invoke-static {v1}, Lcom/cloverchat/app/ChatActivity;->ccLogMark(Ljava/lang/String;)V
