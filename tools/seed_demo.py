@@ -1,5 +1,6 @@
 """Seed fabricated demo data for listing screenshots. Nothing of the real user is touched."""
 import json
+import os
 import re
 import subprocess
 import time
@@ -76,8 +77,13 @@ def main():
     sh('adb shell am force-stop ' + PKG)
     time.sleep(2)
     print('relaunch', sh('adb shell am start -n %s/.%s' % (PKG, ACTIVITY)))
+    time.sleep(6)
+    tap = os.environ.get('DEMO_TAP', '')
+    if tap:
+        x, y = tap.split()
+        print('tap', x, y, sh('adb shell input tap %s %s' % (x, y)))
+        time.sleep(4)
 
 
-import os
 ACTIVITY = os.environ.get('DEMO_ACTIVITY', 'ContactsActivity')
 main()
