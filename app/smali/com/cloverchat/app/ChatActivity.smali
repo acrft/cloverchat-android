@@ -4976,6 +4976,8 @@
 
     move-result v0
 
+    invoke-static {v0}, Lcom/cloverchat/app/ChatActivity;->ccLogN(I)V
+
     if-nez v0, :ccnonempty
 
     return-void
@@ -4995,6 +4997,10 @@
 
     if-ltz v0, :ccgo
 
+    const-string v1, "throttle"
+
+    invoke-static {v1}, Lcom/cloverchat/app/ChatActivity;->ccLogMark(Ljava/lang/String;)V
+
     return-void
 
     :ccgo
@@ -5003,6 +5009,10 @@
     move-result-wide v4
 
     iput-wide v4, p0, Lcom/cloverchat/app/ChatActivity;->lastPersist:J
+
+    const-string v1, "go"
+
+    invoke-static {v1}, Lcom/cloverchat/app/ChatActivity;->ccLogMark(Ljava/lang/String;)V
 
     .line 211
     new-instance v0, Lorg/json/JSONObject;
@@ -8769,6 +8779,40 @@
     const-string v1, "forced persist"
 
     invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+.end method
+
+.method static ccLogN(I)V
+    .locals 2
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "PT n="
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "CCPT"
+
+    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+.end method
+
+.method static ccLogMark(Ljava/lang/String;)V
+    .locals 1
+
+    const-string v0, "CCPT"
+
+    invoke-static {v0, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     return-void
 .end method
