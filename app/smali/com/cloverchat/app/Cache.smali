@@ -283,11 +283,14 @@
 
     .line 41
     invoke-virtual {v0, p1}, Ljava/io/File;->renameTo(Ljava/io/File;)Z
+
+    const-string v0, "CCW"
+
+    const-string v1, "renamed ok"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
-    move-exception v0
-
-    invoke-static {v0}, Lcom/cloverchat/app/Cache;->ccLogFail(Ljava/lang/Throwable;)V
 
 
     :catch_0
