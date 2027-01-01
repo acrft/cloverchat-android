@@ -27,7 +27,7 @@
 .method constructor <init>(Landroid/net/Uri;Landroid/app/Activity;)V
     .locals 0
 
-    .line 232
+    .line 266
     iput-object p1, p0, Lcom/cloverchat/app/ProviderRows$6;->val$uri:Landroid/net/Uri;
 
     iput-object p2, p0, Lcom/cloverchat/app/ProviderRows$6;->val$a:Landroid/app/Activity;
@@ -42,7 +42,7 @@
 .method public run()V
     .locals 4
 
-    .line 234
+    .line 268
     :try_start_0
     new-instance v0, Landroid/content/Intent;
 
@@ -52,7 +52,7 @@
 
     invoke-direct {v0, v1, v2}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
 
-    .line 235
+    .line 269
     iget-object v1, p0, Lcom/cloverchat/app/ProviderRows$6;->val$a:Landroid/app/Activity;
 
     invoke-virtual {v1}, Landroid/app/Activity;->getPackageName()Ljava/lang/String;
@@ -63,12 +63,12 @@
 
     invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->setClassName(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
 
-    .line 236
+    .line 270
     iget-object v1, p0, Lcom/cloverchat/app/ProviderRows$6;->val$a:Landroid/app/Activity;
 
     invoke-virtual {v1, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
 
-    .line 237
+    .line 271
     iget-object v0, p0, Lcom/cloverchat/app/ProviderRows$6;->val$a:Landroid/app/Activity;
 
     invoke-virtual {v0}, Landroid/app/Activity;->finish()V
@@ -80,7 +80,7 @@
     :catchall_0
     move-exception v0
 
-    .line 239
+    .line 273
     new-instance v1, Ljava/lang/StringBuilder;
 
     const-string v2, "provrows: handoff failed "
@@ -97,7 +97,7 @@
 
     invoke-static {v2, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    .line 240
+    .line 274
     iget-object v1, p0, Lcom/cloverchat/app/ProviderRows$6;->val$a:Landroid/app/Activity;
 
     new-instance v2, Ljava/lang/StringBuilder;

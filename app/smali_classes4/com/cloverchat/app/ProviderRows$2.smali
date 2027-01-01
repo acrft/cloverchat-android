@@ -8,7 +8,7 @@
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lcom/cloverchat/app/ProviderRows;->row(Landroid/app/Activity;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;IIII)Landroid/view/View;
+    value = Lcom/cloverchat/app/ProviderRows;->row(Landroid/app/Activity;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;IIIIZ)Landroid/view/View;
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -27,7 +27,7 @@
 .method constructor <init>(ILandroid/app/Activity;)V
     .locals 0
 
-    .line 118
+    .line 152
     iput p1, p0, Lcom/cloverchat/app/ProviderRows$2;->val$which:I
 
     iput-object p2, p0, Lcom/cloverchat/app/ProviderRows$2;->val$a:Landroid/app/Activity;
@@ -42,7 +42,7 @@
 .method public onClick(Landroid/view/View;)V
     .locals 2
 
-    .line 120
+    .line 154
     new-instance p1, Ljava/lang/StringBuilder;
 
     const-string v0, "provrows: provider="
@@ -61,21 +61,21 @@
 
     invoke-static {v0, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    .line 121
+    .line 155
     iget p1, p0, Lcom/cloverchat/app/ProviderRows$2;->val$which:I
 
     const/4 v0, 0x1
 
     if-ne p1, v0, :cond_0
 
-    .line 122
+    .line 156
     iget-object p1, p0, Lcom/cloverchat/app/ProviderRows$2;->val$a:Landroid/app/Activity;
 
     invoke-static {p1}, Lcom/cloverchat/app/ProviderRows;->startGoogle(Landroid/app/Activity;)V
 
     goto :goto_1
 
-    .line 124
+    .line 158
     :cond_0
     iget-object v0, p0, Lcom/cloverchat/app/ProviderRows$2;->val$a:Landroid/app/Activity;
 

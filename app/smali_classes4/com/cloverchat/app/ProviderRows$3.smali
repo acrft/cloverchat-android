@@ -35,7 +35,7 @@
 .method constructor <init>(Landroid/app/Activity;)V
     .locals 0
 
-    .line 159
+    .line 193
     iput-object p1, p0, Lcom/cloverchat/app/ProviderRows$3;->val$a:Landroid/app/Activity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -48,7 +48,7 @@
 .method public onError(Landroidx/credentials/exceptions/GetCredentialException;)V
     .locals 3
 
-    .line 177
+    .line 211
     invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
     move-result-object v0
@@ -57,7 +57,7 @@
 
     move-result-object v0
 
-    .line 178
+    .line 212
     new-instance v1, Ljava/lang/StringBuilder;
 
     const-string v2, "provrows: google error="
@@ -84,7 +84,7 @@
 
     invoke-static {v1, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
-    .line 179
+    .line 213
     iget-object p1, p0, Lcom/cloverchat/app/ProviderRows$3;->val$a:Landroid/app/Activity;
 
     new-instance v1, Lcom/cloverchat/app/ProviderRows$3$4;
@@ -110,12 +110,12 @@
 .method public onResult(Landroidx/credentials/GetCredentialResponse;)V
     .locals 3
 
-    .line 161
+    .line 195
     invoke-static {p1}, Lcom/cloverchat/app/ProviderRows;->access$1(Landroidx/credentials/GetCredentialResponse;)Ljava/lang/String;
 
     move-result-object p1
 
-    .line 162
+    .line 196
     new-instance v0, Ljava/lang/StringBuilder;
 
     const-string v1, "provrows: google token received="
@@ -144,7 +144,7 @@
 
     if-nez p1, :cond_1
 
-    .line 164
+    .line 198
     iget-object p1, p0, Lcom/cloverchat/app/ProviderRows$3;->val$a:Landroid/app/Activity;
 
     new-instance v0, Lcom/cloverchat/app/ProviderRows$3$1;
@@ -155,7 +155,7 @@
 
     return-void
 
-    .line 169
+    .line 203
     :cond_1
     iget-object v0, p0, Lcom/cloverchat/app/ProviderRows$3;->val$a:Landroid/app/Activity;
 
@@ -165,7 +165,7 @@
 
     invoke-virtual {v0, v1}, Landroid/app/Activity;->runOnUiThread(Ljava/lang/Runnable;)V
 
-    .line 172
+    .line 206
     new-instance v0, Ljava/lang/Thread;
 
     new-instance v1, Lcom/cloverchat/app/ProviderRows$3$3;
@@ -176,7 +176,7 @@
 
     invoke-direct {v0, v1}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
 
-    .line 174
+    .line 208
     invoke-virtual {v0}, Ljava/lang/Thread;->start()V
 
     return-void

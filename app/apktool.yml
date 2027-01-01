@@ -1,5 +1,5 @@
 version: 2.9.3
-apkFileName: v390.apk
+apkFileName: CloverChat-v397.apk
 isFrameworkApk: false
 usesFramework:
   ids:
@@ -12,8 +12,8 @@ packageInfo:
   forcedPackageId: 127
   renameManifestPackage: null
 versionInfo:
-  versionCode: 391
-  versionName: 6.71
+  versionCode: 398
+  versionName: 6.78
 resourcesAreCompressed: false
 sharedLibrary: false
 sparseResources: false

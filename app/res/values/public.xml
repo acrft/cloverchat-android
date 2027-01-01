@@ -229,9 +229,12 @@
     <public type="drawable" name="ic_stop" id="0x7f040090" />
     <public type="drawable" name="voice_dot" id="0x7f040091" />
     <public type="drawable" name="voice_trash" id="0x7f040092" />
-    <public type="drawable" name="ic_other_sign_in" id="0x7f040093" />
-    <public type="drawable" name="ic_passkey" id="0x7f040094" />
-    <public type="drawable" name="ic_password" id="0x7f040095" />
+    <public type="drawable" name="ic_g_site" id="0x7f040093" />
+    <public type="drawable" name="ic_gh_site" id="0x7f040094" />
+    <public type="drawable" name="ic_other_sign_in" id="0x7f040095" />
+    <public type="drawable" name="ic_passkey" id="0x7f040096" />
+    <public type="drawable" name="ic_password" id="0x7f040097" />
+    <public type="drawable" name="ic_tg_site" id="0x7f040098" />
     <public type="drawable" name="common_google_signin_btn_icon_dark_normal_background" id="0x7f04001f" />
     <public type="drawable" name="common_google_signin_btn_icon_light_normal_background" id="0x7f040024" />
     <public type="drawable" name="common_google_signin_btn_text_dark_normal_background" id="0x7f040028" />

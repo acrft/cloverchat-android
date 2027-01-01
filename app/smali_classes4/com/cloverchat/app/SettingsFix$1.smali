@@ -3,7 +3,7 @@
 .source "SettingsFix.java"
 
 # interfaces
-.implements Ljava/lang/Runnable;
+.implements Landroid/view/ViewTreeObserver$OnWindowFocusChangeListener;
 
 
 # annotations
@@ -25,7 +25,7 @@
 .method constructor <init>(Landroid/app/Activity;)V
     .locals 0
 
-    .line 103
+    .line 107
     iput-object p1, p0, Lcom/cloverchat/app/SettingsFix$1;->val$a:Landroid/app/Activity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -35,13 +35,23 @@
 
 
 # virtual methods
-.method public run()V
+.method public onWindowFocusChanged(Z)V
     .locals 1
 
-    .line 103
-    iget-object v0, p0, Lcom/cloverchat/app/SettingsFix$1;->val$a:Landroid/app/Activity;
+    if-eqz p1, :cond_0
 
-    invoke-static {v0}, Lcom/cloverchat/app/SettingsFix;->access$0(Landroid/app/Activity;)V
+    const-string p1, "CloverChat"
 
+    const-string v0, "settings gate: window focus, re-reading"
+
+    .line 110
+    invoke-static {p1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    .line 111
+    iget-object p1, p0, Lcom/cloverchat/app/SettingsFix$1;->val$a:Landroid/app/Activity;
+
+    invoke-static {p1}, Lcom/cloverchat/app/SettingsFix;->access$0(Landroid/app/Activity;)V
+
+    :cond_0
     return-void
 .end method

@@ -25,7 +25,7 @@
 .method constructor <init>(Landroid/app/Activity;)V
     .locals 0
 
-    .line 226
+    .line 260
     iput-object p1, p0, Lcom/cloverchat/app/ProviderRows$5;->val$a:Landroid/app/Activity;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -38,7 +38,7 @@
 .method public run()V
     .locals 2
 
-    .line 227
+    .line 261
     iget-object v0, p0, Lcom/cloverchat/app/ProviderRows$5;->val$a:Landroid/app/Activity;
 
     const-string v1, "\u062a\u0639\u0630\u0631 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0628\u062c\u0648\u062c\u0644: \u0631\u062f \u063a\u064a\u0631 \u0645\u0643\u062a\u0645\u0644"

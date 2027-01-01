@@ -282,8 +282,6 @@
 
 .field private input:Landroid/widget/EditText;
 
-.field private lastPersist:J
-
 .field private lastDayKey:Ljava/lang/String;
 
 .field private lastRenderedTime:J
@@ -2302,8 +2300,6 @@
 
     :cond_17
     invoke-static/range {p0 .. p2}, Lcom/cloverchat/app/VoiceBubble;->onBubble(Landroid/app/Activity;Ljava/lang/String;Lorg/json/JSONObject;)V
-
-    invoke-direct/range {p0 .. p0}, Lcom/cloverchat/app/ChatActivity;->persistThread()V
 
     return-void
 .end method
@@ -4968,56 +4964,7 @@
 .end method
 
 .method private final persistThread()V
-    .locals 8
-
-    iget-object v0, p0, Lcom/cloverchat/app/ChatActivity;->messages:Ljava/util/LinkedHashMap;
-
-    invoke-virtual {v0}, Ljava/util/LinkedHashMap;->size()I
-
-    move-result v0
-
-    invoke-static {v0}, Lcom/cloverchat/app/ChatActivity;->ccLogN(I)V
-
-    if-nez v0, :ccnonempty
-
-    return-void
-
-    :ccnonempty
-    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
-
-    move-result-wide v4
-
-    iget-wide v6, p0, Lcom/cloverchat/app/ChatActivity;->lastPersist:J
-
-    sub-long/2addr v4, v6
-
-    invoke-static {v4, v5}, Lcom/cloverchat/app/ChatActivity;->ccLogDiff(J)V
-
-    const-wide/16 v6, 0x5dc
-
-    cmp-long v0, v4, v6
-
-    if-ltz v0, :ccskip
-
-    goto :ccgo
-
-    :ccskip
-    const-string v1, "throttle"
-
-    invoke-static {v1}, Lcom/cloverchat/app/ChatActivity;->ccLogMark(Ljava/lang/String;)V
-
-    return-void
-
-    :ccgo
-    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
-
-    move-result-wide v4
-
-    iput-wide v4, p0, Lcom/cloverchat/app/ChatActivity;->lastPersist:J
-
-    const-string v1, "go"
-
-    invoke-static {v1}, Lcom/cloverchat/app/ChatActivity;->ccLogMark(Ljava/lang/String;)V
+    .locals 6
 
     .line 211
     new-instance v0, Lorg/json/JSONObject;
@@ -5803,8 +5750,6 @@
     :cond_e
     :goto_5
     invoke-direct/range {p0 .. p0}, Lcom/cloverchat/app/ChatActivity;->scrollDown()V
-
-    invoke-direct/range {p0 .. p0}, Lcom/cloverchat/app/ChatActivity;->ccPersistForce()V
 
     return-void
 .end method
@@ -7552,8 +7497,6 @@
 
     iput-object p1, p0, Lcom/cloverchat/app/ChatActivity;->store:Lcom/cloverchat/app/Store;
 
-    invoke-static {p1}, Lcom/cloverchat/app/ChatActivity;->ccLogSession(Lcom/cloverchat/app/Store;)V
-
     const/4 p1, 0x1
 
     const/4 v3, 0x0
@@ -8555,11 +8498,7 @@
     .line 195
     invoke-super {p0}, Landroid/app/Activity;->onPause()V
 
-    const-wide/16 v0, 0x0
-
-    iput-wide v0, p0, Lcom/cloverchat/app/ChatActivity;->lastPersist:J
-
-    invoke-direct {p0}, Lcom/cloverchat/app/ChatActivity;->ccPersistForce()V
+    invoke-direct/range {p0 .. p0}, Lcom/cloverchat/app/ChatActivity;->persistThread()V
 
     .line 196
     sget-object v0, Lcom/cloverchat/app/Notifier;->INSTANCE:Lcom/cloverchat/app/Notifier;
@@ -8706,142 +8645,8 @@
 
     invoke-virtual {p1}, Lcom/cloverchat/app/FsPoller;->refreshNow()V
 
+    invoke-direct/range {p0 .. p0}, Lcom/cloverchat/app/ChatActivity;->persistThread()V
+
     :cond_0
-    return-void
-.end method
-
-.method static ccLogSession(Lcom/cloverchat/app/Store;)V
-    .locals 5
-
-    invoke-virtual {p0}, Lcom/cloverchat/app/Store;->getUid()Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-virtual {v0}, Ljava/lang/String;->length()I
-
-    move-result v0
-
-    invoke-virtual {p0}, Lcom/cloverchat/app/Store;->getIdToken()Ljava/lang/String;
-
-    move-result-object v1
-
-    invoke-virtual {v1}, Ljava/lang/String;->length()I
-
-    move-result v1
-
-    invoke-virtual {p0}, Lcom/cloverchat/app/Store;->getRefreshToken()Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-virtual {v2}, Ljava/lang/String;->length()I
-
-    move-result v2
-
-    new-instance v3, Ljava/lang/StringBuilder;
-
-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v4, "uid="
-
-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    const-string v4, " id="
-
-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    const-string v4, " rt="
-
-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v3
-
-    const-string v4, "CCSESS"
-
-    invoke-static {v4, v3}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
-
-    return-void
-.end method
-
-.method private final ccPersistForce()V
-    .locals 2
-
-    const-wide/16 v0, 0x0
-
-    iput-wide v0, p0, Lcom/cloverchat/app/ChatActivity;->lastPersist:J
-
-    invoke-direct {p0}, Lcom/cloverchat/app/ChatActivity;->persistThread()V
-
-    const-string v0, "CCSAVE"
-
-    const-string v1, "forced persist"
-
-    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
-
-    return-void
-.end method
-
-.method static ccLogN(I)V
-    .locals 2
-
-    new-instance v0, Ljava/lang/StringBuilder;
-
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v1, "PT n="
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v0
-
-    const-string v1, "CCPT"
-
-    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
-
-    return-void
-.end method
-
-.method static ccLogMark(Ljava/lang/String;)V
-    .locals 1
-
-    const-string v0, "CCPT"
-
-    invoke-static {v0, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
-
-    return-void
-.end method
-
-.method static ccLogDiff(J)V
-    .locals 2
-
-    new-instance v0, Ljava/lang/StringBuilder;
-
-    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v1, "diff="
-
-    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v0, p0, p1}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v0
-
-    const-string v1, "CCPT"
-
-    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
-
     return-void
 .end method

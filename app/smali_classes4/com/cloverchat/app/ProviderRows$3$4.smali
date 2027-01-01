@@ -29,7 +29,7 @@
 .method constructor <init>(Lcom/cloverchat/app/ProviderRows$3;Landroid/app/Activity;Ljava/lang/String;)V
     .locals 0
 
-    .line 179
+    .line 213
     iput-object p1, p0, Lcom/cloverchat/app/ProviderRows$3$4;->this$1:Lcom/cloverchat/app/ProviderRows$3;
 
     iput-object p2, p0, Lcom/cloverchat/app/ProviderRows$3$4;->val$a:Landroid/app/Activity;
@@ -46,7 +46,7 @@
 .method public run()V
     .locals 3
 
-    .line 180
+    .line 214
     iget-object v0, p0, Lcom/cloverchat/app/ProviderRows$3$4;->val$a:Landroid/app/Activity;
 
     new-instance v1, Ljava/lang/StringBuilder;

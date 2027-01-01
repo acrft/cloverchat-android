@@ -27,7 +27,7 @@
 .method constructor <init>(Lcom/cloverchat/app/ProviderRows$3;Landroid/app/Activity;)V
     .locals 0
 
-    .line 169
+    .line 203
     iput-object p1, p0, Lcom/cloverchat/app/ProviderRows$3$2;->this$1:Lcom/cloverchat/app/ProviderRows$3;
 
     iput-object p2, p0, Lcom/cloverchat/app/ProviderRows$3$2;->val$a:Landroid/app/Activity;
@@ -42,7 +42,7 @@
 .method public run()V
     .locals 2
 
-    .line 170
+    .line 204
     iget-object v0, p0, Lcom/cloverchat/app/ProviderRows$3$2;->val$a:Landroid/app/Activity;
 
     const-string v1, "\u062c\u0627\u0631\u064a \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644\u2026"
