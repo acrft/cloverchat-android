@@ -1,0 +1,80 @@
+import os
+import re
+import subprocess
+import time
+import urllib.parse
+import urllib.request
+
+XML = '/tmp/cloverchat_session.xml'
+KEY = 'AIzaSyABGafeXJFbW3ARrU6MJ7MNhsfj4ML-k-Y'
+PKG = 'com.cloverchat.app'
+PREFS = '/data/data/%s/shared_prefs/cloverchat_session.xml' % PKG
+
+
+def sh(cmd):
+    r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    out = (r.stdout or '').strip()
+    err = (r.stderr or '').strip()
+    if r.returncode != 0 and err:
+        print('cmd failed:', cmd.split()[0], err[:160])
+    return out
+
+
+def main():
+    if not os.path.exists(XML):
+        print('no seeded session file on the runner')
+        return
+    t = open(XML, encoding='utf-8').read()
+    keys = re.findall(r'name="([^"]+)"', t)
+    print('seed keys:', keys)
+    m = re.search(r'<string name="refreshToken">([^<]*)</string>', t)
+    if not m:
+        print('seed has no refreshToken')
+        return
+    rt = m.group(1)
+    print('refreshToken length:', len(rt))
+    data = urllib.parse.urlencode({'grant_type': 'refresh_token', 'refresh_token': rt}).encode()
+    try:
+        req = urllib.request.Request('https://securetoken.googleapis.com/v1/token?key=' + KEY, data=data)
+        resp = urllib.request.urlopen(req, timeout=30)
+        body = resp.read().decode()
+    except urllib.error.HTTPError as e:
+        print('refresh HTTP', e.code, e.read().decode()[:300])
+        return
+    except Exception as e:
+        print('refresh failed:', type(e).__name__, str(e)[:200])
+        return
+    print('refresh body keys:', sorted(__import__('json').loads(body).keys()))
+    d = __import__('json').loads(body)
+    idt = d.get('id_token')
+    rt2 = d.get('refresh_token')
+    print('id_token length:', len(idt or ''), 'expires_in:', d.get('expires_in'))
+    if not idt:
+        return
+    t2 = re.sub(r'<string name="idToken">[^<]*</string>', '<string name="idToken">%s</string>' % idt, t)
+    if rt2:
+        t2 = re.sub(r'<string name="refreshToken">[^<]*</string>', '<string name="refreshToken">%s</string>' % rt2, t2)
+    open('/tmp/session_new.xml', 'w', encoding='utf-8').write(t2)
+    sh('adb push /tmp/session_new.xml /data/local/tmp/session_new.xml')
+    uid = sh('adb shell stat -c %%u /data/data/%s' % PKG)
+    gid = sh('adb shell stat -c %%g /data/data/%s' % PKG)
+    sh('adb shell cp /data/local/tmp/session_new.xml %s' % PREFS)
+    sh('adb shell chown %s:%s %s' % (uid, gid, PREFS))
+    sh('adb shell chmod 660 %s' % PREFS)
+    sh('adb shell restorecon %s' % PREFS)
+    print('session written back')
+    sh('adb shell am force-stop ' + PKG)
+    time.sleep(2)
+    sh('adb shell am start -n %s/.OpenChatActivity -e chatId chat' % PKG)
+    time.sleep(40)
+    print('cache after online:', sh('adb shell find /data/data/%s/files -name "*.json" | head -20' % PKG))
+    sh('adb shell am force-stop ' + PKG)
+    sh('adb shell svc wifi disable')
+    sh('adb shell svc data disable')
+    time.sleep(3)
+    sh('adb shell am start -n %s/.OpenChatActivity -e chatId chat' % PKG)
+    time.sleep(30)
+    print('sequence done')
+
+
+main()
