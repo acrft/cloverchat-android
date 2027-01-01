@@ -4991,11 +4991,13 @@
 
     sub-long/2addr v4, v6
 
+    invoke-static {v4, v5}, Lcom/cloverchat/app/ChatActivity;->ccLogDiff(J)V
+
     const-wide/16 v6, 0x5dc
 
     cmp-long v0, v4, v6
 
-    if-gez v0, :ccskip
+    if-ltz v0, :ccskip
 
     goto :ccgo
 
@@ -8816,6 +8818,30 @@
     const-string v0, "CCPT"
 
     invoke-static {v0, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+.end method
+
+.method static ccLogDiff(J)V
+    .locals 2
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "diff="
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, p0, p1}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "CCPT"
+
+    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     return-void
 .end method
