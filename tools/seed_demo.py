@@ -95,6 +95,10 @@ def main():
         for step in actions.split('|'):
             print('do', step[:40], sh('adb shell ' + step)[:80])
             time.sleep(2)
+        wait = int(os.environ.get('DEMO_WAIT', '0'))
+        if wait:
+            print('waiting', wait)
+            time.sleep(wait)
 
 
 ACTIVITY = os.environ.get('DEMO_ACTIVITY', 'ContactsActivity')
