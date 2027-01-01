@@ -4968,7 +4968,7 @@
 .end method
 
 .method private final persistThread()V
-    .locals 6
+    .locals 8
 
     iget-object v0, p0, Lcom/cloverchat/app/ChatActivity;->messages:Ljava/util/LinkedHashMap;
 
@@ -4983,15 +4983,15 @@
     :ccnonempty
     invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
 
-    move-result-wide v0
+    move-result-wide v4
 
-    iget-wide v2, p0, Lcom/cloverchat/app/ChatActivity;->lastPersist:J
+    iget-wide v6, p0, Lcom/cloverchat/app/ChatActivity;->lastPersist:J
 
-    sub-long/2addr v0, v2
+    sub-long/2addr v4, v6
 
-    const-wide/16 v2, 0x5dc
+    const-wide/16 v6, 0x5dc
 
-    cmp-long v0, v0, v2
+    cmp-long v0, v4, v6
 
     if-ltz v0, :ccgo
 
@@ -5000,9 +5000,9 @@
     :ccgo
     invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
 
-    move-result-wide v0
+    move-result-wide v4
 
-    iput-wide v0, p0, Lcom/cloverchat/app/ChatActivity;->lastPersist:J
+    iput-wide v4, p0, Lcom/cloverchat/app/ChatActivity;->lastPersist:J
 
     .line 211
     new-instance v0, Lorg/json/JSONObject;
