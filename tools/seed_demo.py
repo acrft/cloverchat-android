@@ -87,6 +87,10 @@ def main():
         print('tap', x, y, sh('adb shell input tap %s %s' % (x, y)))
         time.sleep(4)
     actions = os.environ.get('DEMO_ACTIONS', '')
+    enc = os.environ.get('DEMO_ACT', '')
+    if enc:
+        import base64
+        actions = '|'.join(json.loads(base64.b64decode(enc).decode()))
     if actions:
         for step in actions.split('|'):
             print('do', step[:40], sh('adb shell ' + step)[:80])
