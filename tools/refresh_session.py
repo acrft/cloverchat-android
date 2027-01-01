@@ -77,6 +77,21 @@ def main():
         print('REST room HTTP', e.code, e.read().decode()[:200])
     except Exception as e:
         print('REST room failed:', type(e).__name__, str(e)[:160])
+    try:
+        import json as _j2
+        q = {'structuredQuery': {'from': [{'collectionId': 'chat'}], 'limit': 300,
+             'orderBy': [{'field': {'fieldPath': 'time'}, 'direction': 'DESCENDING'}]}}
+        rq2 = urllib.request.Request(
+            'https://firestore.googleapis.com/v1/projects/alamchat1/databases/(default)/documents:runQuery',
+            data=_j2.dumps(q).encode(), headers={'Authorization': 'Bearer ' + idt, 'Content-Type': 'application/json'})
+        rs2 = urllib.request.urlopen(rq2, timeout=30)
+        txt = rs2.read().decode()
+        print('RUNQUERY code', rs2.status, 'bytes', len(txt), 'docs', txt.count('"document"'))
+        print('RUNQUERY head', txt[:300].replace('\n', ' '))
+    except urllib.error.HTTPError as e:
+        print('RUNQUERY HTTP', e.code, e.read().decode()[:400].replace('\n', ' '))
+    except Exception as e:
+        print('RUNQUERY failed:', type(e).__name__, str(e)[:200])
     sh('adb shell am force-stop ' + PKG)
     time.sleep(2)
     sh('adb shell am start -n %s/.OpenChatActivity -e chatId chat' % PKG)
