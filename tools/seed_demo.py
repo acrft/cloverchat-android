@@ -50,14 +50,11 @@ def patch(uid, idt, path, fields):
         print('patch failed', path, type(e).__name__, str(e)[:160])
 
 
-def add_contact(name, phone):
+def add_contact(name, phone, rid):
     out = sh("adb shell content insert --uri content://com.android.contacts/raw_contacts "
-             "--bind account_type:s:demo --bind account_name:s:demo")
-    m = re.search(r'raw_contacts/(\d+)', out)
-    if not m:
-        print('contact insert failed', name, out[:120])
-        return
-    rid = m.group(1)
+             "--bind _id:i:%s --bind account_type:s:demo --bind account_name:s:demo" % rid)
+    if out:
+        print('raw contact', rid, out[:80])
     sh("adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:%s "
        "--bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'%s'" % (rid, name))
     sh("adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:%s "
@@ -73,9 +70,9 @@ def main():
         'bio': {'stringValue': 'Building small things with Flutter.'},
         'photo': {'stringValue': ''},
     })
-    for name, phone in CONTACTS:
-        add_contact(name, phone)
-    print('contacts now:', sh("adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id | wc -l"))
+    for i, (name, phone) in enumerate(CONTACTS, start=1):
+        add_contact(name, phone, i)
+    print('contacts now:', sh("adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id"))
     sh('adb shell am force-stop ' + PKG)
     time.sleep(2)
     print('relaunch', sh('adb shell am start -n %s/.%s' % (PKG, ACTIVITY)))
