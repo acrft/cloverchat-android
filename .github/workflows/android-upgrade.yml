@@ -54,23 +54,23 @@ jobs:
             adb logcat -c || true
             # 1. fresh install of the older build
             adb install -r old.apk
-            adb shell dumpsys package com.alamchat.app | grep -E "versionCode|firstInstallTime|lastUpdateTime" > step1.txt
+            adb shell dumpsys package com.cloverchat.app | grep -E "versionCode|firstInstallTime|lastUpdateTime" > step1.txt
             cat step1.txt
             # open the older build once, otherwise the package is still in the stopped state
             # and Android skips its package-replaced broadcast
-            adb shell am start -n com.alamchat.app/.LoginActivity > /dev/null 2>&1 || true
+            adb shell am start -n com.cloverchat.app/.LoginActivity > /dev/null 2>&1 || true
             sleep 10
             # no force-stop here: that puts the package back in the stopped state and
             # Android then skips its package-replaced broadcast
             adb logcat -c || true
             # 2. install the newer build over it, no uninstall in between
             adb install -r new.apk
-            adb shell dumpsys package com.alamchat.app | grep -E "versionCode|firstInstallTime|lastUpdateTime" > step2.txt
+            adb shell dumpsys package com.cloverchat.app | grep -E "versionCode|firstInstallTime|lastUpdateTime" > step2.txt
             cat step2.txt
             # 3. open the app so anything bound to app start can run
-            adb shell am start -n com.alamchat.app/.LoginActivity > /dev/null 2>&1 || true
+            adb shell am start -n com.cloverchat.app/.LoginActivity > /dev/null 2>&1 || true
             sleep 25
-            adb shell dumpsys activity services com.alamchat.app > services.txt 2>&1 || true
+            adb shell dumpsys activity services com.cloverchat.app > services.txt 2>&1 || true
             adb shell dumpsys activity services | grep -i keepalive > keepalive.txt 2>&1 || true
             adb logcat -d > logcat.txt
             echo "=== wake lines"; grep -c "update wake" logcat.txt || true; grep "update wake" logcat.txt || true
