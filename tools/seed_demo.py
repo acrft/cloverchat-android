@@ -76,10 +76,16 @@ def main():
     print('contacts now:', sh("adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id"))
     sh('adb shell am force-stop ' + PKG)
     time.sleep(2)
-    extras = os.environ.get('DEMO_EXTRAS', '')
+    chat = os.environ.get('DEMO_CHAT', '')
+    extras = ('-e chatId ' + chat) if chat else ''
     print('relaunch', sh('adb shell am start -n %s/.%s %s' % (PKG, ACTIVITY, extras)))
     print('profile doc:', sh("curl -s -H 'Authorization: Bearer %s' '%susers/%s'" % (idt, BASE, uid))[:400])
     time.sleep(6)
+    actions = os.environ.get('DEMO_ACTIONS', '')
+    if actions:
+        for step in actions.split('|'):
+            print('do', step[:40], sh('adb shell ' + step)[:80])
+            time.sleep(2)
     tap = os.environ.get('DEMO_TAP', '')
     if tap:
         x, y = tap.replace(',', ' ').split()
