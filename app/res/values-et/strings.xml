@@ -19,4 +19,6 @@
     <string name="common_signin_button_text">Logi sisse</string>
     <string name="common_signin_button_text_long">"Logi sisse Google'i kontoga"</string>
     <string name="status_bar_notification_info_overflow">999+</string>
+    <string name="android.credentials.TYPE_PASSWORD_CREDENTIAL">Parool</string>
+    <string name="androidx.credentials.TYPE_PUBLIC_KEY_CREDENTIAL">Pääsuvõti</string>
 </resources>

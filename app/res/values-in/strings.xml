@@ -19,4 +19,6 @@
     <string name="common_signin_button_text">Login</string>
     <string name="common_signin_button_text_long">Login dengan Google</string>
     <string name="status_bar_notification_info_overflow">999+</string>
+    <string name="android.credentials.TYPE_PASSWORD_CREDENTIAL">Sandi</string>
+    <string name="androidx.credentials.TYPE_PUBLIC_KEY_CREDENTIAL">Kunci sandi</string>
 </resources>

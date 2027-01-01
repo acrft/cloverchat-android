@@ -155,6 +155,12 @@
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
+    iget-object v0, p0, Lcom/cloverchat/app/Install$1$2;->val$a:Landroid/app/Activity;
+
+    const-string v1, "\u062a\u0645 \u062a\u0646\u0632\u064a\u0644 \u0627\u0644\u062a\u062d\u062f\u064a\u062b \u2014 \u0627\u0641\u062a\u062d \u0627\u0644\u0645\u062b\u0628\u0651\u062a"
+
+    invoke-static {v0, v1}, Lcom/cloverchat/app/UiKt;->toast(Landroid/app/Activity;Ljava/lang/String;)V
+
     goto :goto_0
 
     .line 283
@@ -171,6 +177,12 @@
     iget-object v1, p0, Lcom/cloverchat/app/Install$1$2;->val$e:Ljava/lang/String;
 
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    iget-object v0, p0, Lcom/cloverchat/app/Install$1$2;->val$a:Landroid/app/Activity;
+
+    iget-object v1, p0, Lcom/cloverchat/app/Install$1$2;->val$e:Ljava/lang/String;
+
+    invoke-static {v0, v1}, Lcom/cloverchat/app/UiKt;->toast(Landroid/app/Activity;Ljava/lang/String;)V
     :try_end_2
     .catchall {:try_start_2 .. :try_end_2} :catchall_1
 

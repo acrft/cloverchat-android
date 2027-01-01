@@ -137,18 +137,8 @@
     goto :goto_0
 
     .line 246
-    :cond_3
-    invoke-virtual {v5}, Ljava/lang/String;->length()I
-
-    move-result v6
-
-    add-int/lit8 v6, v6, -0x9
-
-    invoke-virtual {v5, v6}, Ljava/lang/String;->substring(I)Ljava/lang/String;
-
-    move-result-object v5
-
     .line 247
+    :cond_3
     invoke-virtual {v0, v5}, Ljava/util/concurrent/ConcurrentHashMap;->containsKey(Ljava/lang/Object;)Z
 
     move-result v6

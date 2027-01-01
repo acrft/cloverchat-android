@@ -164,4 +164,13 @@
     <item type="id" name="voiceDot" />
     <item type="id" name="voiceHint" />
     <item type="id" name="voicePreviewIcon" />
+    <item type="id" name="voiceBar" />
+    <item type="id" name="voiceWave" />
+    <item type="id" name="voicePause" />
+    <item type="id" name="voiceDelete" />
+    <item type="id" name="composerRow" />
+    <item type="id" name="voicePauseIcon" />
+    <item type="id" name="btnCamera" />
+    <item type="id" name="btnEmoji" />
+    <item type="id" name="voiceMicIcon" />
 </resources>

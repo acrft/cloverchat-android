@@ -270,7 +270,19 @@
     return-void
 
     :cond_0
-    const/4 v0, 0x1
+    new-instance v0, Landroid/content/Intent;
+
+    invoke-direct {v0}, Landroid/content/Intent;-><init>()V
+
+    const-class v1, Lcom/cloverchat/app/AuthWeb;
+
+    invoke-virtual {v0, p0, v1}, Landroid/content/Intent;->setClass(Landroid/content/Context;Ljava/lang/Class;)Landroid/content/Intent;
+
+    move-result-object v0
+
+    invoke-virtual {p0, v0}, Lcom/cloverchat/app/LoginActivity;->startActivity(Landroid/content/Intent;)V
+
+    return-void
 
     .line 75
     invoke-direct {p0, v0}, Lcom/cloverchat/app/LoginActivity;->showBusy(Z)V
@@ -652,6 +664,8 @@
     sget p1, Lcom/cloverchat/app/R$layout;->activity_login:I
 
     invoke-virtual {p0, p1}, Lcom/cloverchat/app/LoginActivity;->setContentView(I)V
+
+    invoke-static {p0}, Lcom/cloverchat/app/ProviderRows;->attach(Landroid/app/Activity;)V
 
     .line 37
     sget-object p1, Lcom/cloverchat/app/Fonts;->INSTANCE:Lcom/cloverchat/app/Fonts;

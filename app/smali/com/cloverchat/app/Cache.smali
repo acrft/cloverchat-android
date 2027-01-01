@@ -216,7 +216,7 @@
 .end method
 
 .method private final write(Ljava/io/File;Lorg/json/JSONObject;)V
-    .locals 4
+    .locals 6
 
     .line 37
     :try_start_0
@@ -250,6 +250,16 @@
 
     invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
+    invoke-static {}, Ljava/lang/Thread;->currentThread()Ljava/lang/Thread;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/lang/Thread;->getId()J
+
+    move-result-wide v4
+
+    invoke-virtual {v2, v4, v5}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+
     invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v2
@@ -269,17 +279,7 @@
 
     invoke-static {v0, p2, v1}, Lkotlin/io/FilesKt;->writeText(Ljava/io/File;Ljava/lang/String;Ljava/nio/charset/Charset;)V
 
-    .line 40
-    invoke-virtual {p1}, Ljava/io/File;->exists()Z
-
-    move-result p2
-
-    if-eqz p2, :cond_1
-
-    invoke-virtual {p1}, Ljava/io/File;->delete()Z
-
     .line 41
-    :cond_1
     invoke-virtual {v0, p1}, Ljava/io/File;->renameTo(Ljava/io/File;)Z
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
@@ -897,6 +897,10 @@
 .method public final saveThread(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Lorg/json/JSONObject;)V
     .locals 4
 
+    invoke-static {p0, p1, p2, p3, p4}, Lcom/cloverchat/app/ThreadMerge;->merge(Ljava/lang/Object;Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Lorg/json/JSONObject;)Lorg/json/JSONObject;
+
+    move-result-object p4
+
     const-string v0, "context"
 
     invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
@@ -946,6 +950,25 @@
 
     invoke-direct {v0, v1, p3}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
 
+    invoke-direct {p0, v0}, Lcom/cloverchat/app/Cache;->read(Ljava/io/File;)Lorg/json/JSONObject;
+
+    move-result-object v1
+
+    if-eqz v1, :ccwrite
+
+    invoke-virtual {v1}, Lorg/json/JSONObject;->length()I
+
+    move-result v1
+
+    invoke-virtual {p4}, Lorg/json/JSONObject;->length()I
+
+    move-result v2
+
+    if-le v1, v2, :ccwrite
+
+    return-void
+
+    :ccwrite
     invoke-direct {p0, v0, p4}, Lcom/cloverchat/app/Cache;->write(Ljava/io/File;Lorg/json/JSONObject;)V
 
     .line 57

@@ -19,4 +19,6 @@
     <string name="common_signin_button_text">സൈൻ ഇൻ ചെയ്യുക</string>
     <string name="common_signin_button_text_long">Google ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യുക</string>
     <string name="status_bar_notification_info_overflow">999+</string>
+    <string name="android.credentials.TYPE_PASSWORD_CREDENTIAL">പാസ്‌വേഡ്</string>
+    <string name="androidx.credentials.TYPE_PUBLIC_KEY_CREDENTIAL">പാസ്‌കീ</string>
 </resources>

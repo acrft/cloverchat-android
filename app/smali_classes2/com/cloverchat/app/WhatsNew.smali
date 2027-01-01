@@ -20,7 +20,7 @@
 
     const-string v1, ""
 
-    if-eqz p0, :cond_5
+    if-eqz p0, :cond_6
 
     .line 18
     :try_start_0
@@ -130,7 +130,20 @@
     goto :goto_3
 
     :cond_4
-    const-string v1, "\u0627\u0644\u062a\u062d\u062f\u064a\u062b \u062f\u0647 \u0645\u0641\u064a\u0647\u0648\u0634 \u0645\u0644\u0627\u062d\u0638\u0627\u062a."
+    invoke-static {p0, v3}, Lcom/cloverchat/app/WhatsNewFix;->note(Landroid/content/Context;I)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/String;->length()I
+
+    move-result v2
+
+    if-lez v2, :cond_5
+
+    goto :goto_3
+
+    :cond_5
+    return-void
 
     .line 44
     :goto_3
@@ -176,7 +189,7 @@
     .catchall {:try_start_4 .. :try_end_4} :catchall_2
 
     :catchall_2
-    :cond_5
+    :cond_6
     :goto_4
     return-void
 .end method

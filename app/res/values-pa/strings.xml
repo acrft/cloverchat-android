@@ -19,4 +19,6 @@
     <string name="common_signin_button_text">ਸਾਈਨ-ਇਨ ਕਰੋ</string>
     <string name="common_signin_button_text_long">Google ਨਾਲ ਸਾਈਨ-ਇਨ ਕਰੋ</string>
     <string name="status_bar_notification_info_overflow">999+</string>
+    <string name="android.credentials.TYPE_PASSWORD_CREDENTIAL">ਪਾਸਵਰਡ</string>
+    <string name="androidx.credentials.TYPE_PUBLIC_KEY_CREDENTIAL">ਪਾਸਕੀ</string>
 </resources>

@@ -282,6 +282,8 @@
 
 .field private input:Landroid/widget/EditText;
 
+.field private lastPersist:J
+
 .field private lastDayKey:Ljava/lang/String;
 
 .field private lastRenderedTime:J
@@ -1940,6 +1942,8 @@
 
     invoke-direct {v8, v14}, Landroid/widget/ImageView;-><init>(Landroid/content/Context;)V
 
+    invoke-static {v8, v5}, Lcom/cloverchat/app/ImageViewer;->wire(Landroid/widget/ImageView;Ljava/lang/String;)V
+
     const/4 v6, 0x1
 
     .line 392
@@ -2298,6 +2302,8 @@
 
     :cond_17
     invoke-static/range {p0 .. p2}, Lcom/cloverchat/app/VoiceBubble;->onBubble(Landroid/app/Activity;Ljava/lang/String;Lorg/json/JSONObject;)V
+
+    invoke-direct/range {p0 .. p0}, Lcom/cloverchat/app/ChatActivity;->persistThread()V
 
     return-void
 .end method
@@ -2731,7 +2737,7 @@
     .line 226
     new-instance v0, Lcom/cloverchat/app/FsPoller;
 
-    const/16 v5, 0x64
+    const/16 v5, 0x3c
 
     const-wide/32 v6, 0x7530
 
@@ -4963,6 +4969,40 @@
 
 .method private final persistThread()V
     .locals 6
+
+    iget-object v0, p0, Lcom/cloverchat/app/ChatActivity;->messages:Ljava/util/LinkedHashMap;
+
+    invoke-virtual {v0}, Ljava/util/LinkedHashMap;->size()I
+
+    move-result v0
+
+    if-nez v0, :ccnonempty
+
+    return-void
+
+    :ccnonempty
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+
+    move-result-wide v0
+
+    iget-wide v2, p0, Lcom/cloverchat/app/ChatActivity;->lastPersist:J
+
+    sub-long/2addr v0, v2
+
+    const-wide/16 v2, 0x5dc
+
+    cmp-long v0, v0, v2
+
+    if-ltz v0, :ccgo
+
+    return-void
+
+    :ccgo
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+
+    move-result-wide v0
+
+    iput-wide v0, p0, Lcom/cloverchat/app/ChatActivity;->lastPersist:J
 
     .line 211
     new-instance v0, Lorg/json/JSONObject;
@@ -7462,6 +7502,10 @@
 
     invoke-virtual {p0, p1}, Lcom/cloverchat/app/ChatActivity;->setContentView(I)V
 
+    invoke-static {p0}, Lcom/cloverchat/app/Composer;->attach(Landroid/app/Activity;)V
+
+    invoke-static {p0}, Lcom/cloverchat/app/VoiceUi;->attach(Landroid/app/Activity;)V
+
     .line 86
     sget-object p1, Lcom/cloverchat/app/Fonts;->INSTANCE:Lcom/cloverchat/app/Fonts;
 
@@ -8329,8 +8373,6 @@
     invoke-direct {p0}, Lcom/cloverchat/app/ChatActivity;->flush()V
 
     :cond_1f
-    invoke-static {p0}, Lcom/cloverchat/app/VoiceUi;->attach(Landroid/app/Activity;)V
-
     return-void
 .end method
 
@@ -8493,6 +8535,12 @@
 
     .line 195
     invoke-super {p0}, Landroid/app/Activity;->onPause()V
+
+    const-wide/16 v0, 0x0
+
+    iput-wide v0, p0, Lcom/cloverchat/app/ChatActivity;->lastPersist:J
+
+    invoke-direct {p0}, Lcom/cloverchat/app/ChatActivity;->persistThread()V
 
     .line 196
     sget-object v0, Lcom/cloverchat/app/Notifier;->INSTANCE:Lcom/cloverchat/app/Notifier;

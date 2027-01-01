@@ -1313,6 +1313,21 @@
 
     :catchall_0
     :cond_9
+    iget-object v9, v0, Lcom/cloverchat/app/UpdateRow$Result;->apk:Ljava/lang/String;
+
+    invoke-static {v9}, Lcom/cloverchat/app/UpdateRow;->ok(Ljava/lang/String;)Z
+
+    move-result v9
+
+    if-nez v9, :cond_a
+
+    const/4 p0, 0x0
+
+    iput p0, v0, Lcom/cloverchat/app/UpdateRow$Result;->state:I
+
+    return-object v0
+
+    :cond_a
     const/4 p0, 0x1
 
     .line 671
@@ -1487,6 +1502,21 @@
     goto :goto_0
 
     :cond_3
+    iget-object v0, v1, Lcom/cloverchat/app/UpdateRow$Result;->apk:Ljava/lang/String;
+
+    invoke-static {v0}, Lcom/cloverchat/app/UpdateRow;->ok(Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_4
+
+    const/4 p0, 0x0
+
+    iput p0, v1, Lcom/cloverchat/app/UpdateRow$Result;->state:I
+
+    goto :goto_0
+
+    :cond_4
     const/4 p0, 0x1
 
     .line 703
@@ -1994,6 +2024,90 @@
     :cond_8
     :goto_3
     return-void
+.end method
+
+.method static ok(Ljava/lang/String;)Z
+    .locals 3
+
+    if-nez p0, :cond_0
+
+    const/4 v0, 0x0
+
+    return v0
+
+    :cond_0
+    :try_start_0
+    new-instance v1, Ljava/net/URL;
+
+    invoke-direct {v1, p0}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v1}, Ljava/net/URL;->openConnection()Ljava/net/URLConnection;
+
+    move-result-object v1
+
+    check-cast v1, Ljava/net/HttpURLConnection;
+
+    const/16 v2, 0xfa0
+
+    invoke-virtual {v1, v2}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
+
+    const/16 v2, 0x1388
+
+    invoke-virtual {v1, v2}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
+
+    const/4 v2, 0x1
+
+    invoke-virtual {v1, v2}, Ljava/net/HttpURLConnection;->setInstanceFollowRedirects(Z)V
+
+    const-string v2, "User-Agent"
+
+    const-string v0, "CloverChat"
+
+    invoke-virtual {v1, v2, v0}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+
+    const-string v2, "Range"
+
+    const-string v0, "bytes=0-0"
+
+    invoke-virtual {v1, v2, v0}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+
+    const-string v2, "Cache-Control"
+
+    const-string v0, "no-cache"
+
+    invoke-virtual {v1, v2, v0}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+
+    invoke-virtual {v1}, Ljava/net/HttpURLConnection;->getResponseCode()I
+
+    move-result v2
+
+    sput v2, Lcom/cloverchat/app/UpdateRow;->lastCode:I
+
+    invoke-virtual {v1}, Ljava/net/HttpURLConnection;->disconnect()V
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    const/16 v0, 0xc8
+
+    if-eq v2, v0, :cond_1
+
+    const/16 v0, 0xce
+
+    if-eq v2, v0, :cond_1
+
+    const/4 v0, 0x0
+
+    return v0
+
+    :cond_1
+    const/4 v0, 0x1
+
+    return v0
+
+    :catchall_0
+    const/4 v0, 0x0
+
+    return v0
 .end method
 
 .method static prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;

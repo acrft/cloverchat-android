@@ -19,4 +19,6 @@
     <string name="common_signin_button_text">সাইন-ইন করুন</string>
     <string name="common_signin_button_text_long">Google এর মাধ্যমে সাইন-ইন করুন</string>
     <string name="status_bar_notification_info_overflow">৯৯৯+</string>
+    <string name="android.credentials.TYPE_PASSWORD_CREDENTIAL">পাসওয়ার্ড</string>
+    <string name="androidx.credentials.TYPE_PUBLIC_KEY_CREDENTIAL">পাসকী</string>
 </resources>

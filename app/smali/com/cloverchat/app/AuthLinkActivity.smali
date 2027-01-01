@@ -407,9 +407,13 @@
 
     .line 22
     :cond_1
+    invoke-static {p1}, Lcom/cloverchat/app/AuthTrace;->uri(Landroid/net/Uri;)V
+
     invoke-static {p1}, Lcom/cloverchat/app/AuthParams;->of(Landroid/net/Uri;)Ljava/util/Map;
 
     move-result-object p1
+
+    invoke-static {p1}, Lcom/cloverchat/app/AuthTrace;->params(Ljava/util/Map;)V
 
     const-string v0, "n"
 

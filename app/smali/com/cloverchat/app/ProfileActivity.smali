@@ -2240,6 +2240,8 @@
 
     invoke-virtual {p0, p1}, Lcom/cloverchat/app/ProfileActivity;->setContentView(I)V
 
+    invoke-static {p0}, Lcom/cloverchat/app/SettingsFix;->version(Landroid/app/Activity;)V
+
     invoke-static {p0}, Lcom/cloverchat/app/NotifRow;->bind(Landroid/app/Activity;)V
 
     sget-object p1, Lcom/cloverchat/app/Fonts;->INSTANCE:Lcom/cloverchat/app/Fonts;
@@ -2679,6 +2681,7 @@
     .line 50
     invoke-super {p0}, Landroid/app/Activity;->onResume()V
 
+    :try_start_0
     invoke-static {p0}, Lcom/cloverchat/app/Nav;->install(Landroid/app/Activity;)V
 
     invoke-static {p0}, Lcom/cloverchat/app/NotifRow;->refresh(Landroid/app/Activity;)V
@@ -2742,6 +2745,17 @@
 
     .line 58
     invoke-direct {p0}, Lcom/cloverchat/app/ProfileActivity;->renderServiceState()V
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    return-void
+
+    :catchall_0
+    const-string v0, "CloverChat"
+
+    const-string v1, "profile resume skipped: views not ready (signed out)"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 
     return-void
 .end method

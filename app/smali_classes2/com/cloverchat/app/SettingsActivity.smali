@@ -702,6 +702,14 @@
     :cond_0
     invoke-virtual {p0, p1}, Lcom/cloverchat/app/SettingsActivity;->setContentView(I)V
 
+    invoke-static {p0}, Lcom/cloverchat/app/SettingsFix;->version(Landroid/app/Activity;)V
+
+    invoke-static {p0}, Lcom/cloverchat/app/SettingsFix;->toggles(Landroid/app/Activity;)V
+
+    invoke-static {p0}, Lcom/cloverchat/app/SettingsFix;->gate(Landroid/app/Activity;)V
+
+    invoke-static {p0}, Lcom/cloverchat/app/NotifyGate;->apply(Landroid/app/Activity;)V
+
     .line 148
     invoke-virtual {p0}, Lcom/cloverchat/app/SettingsActivity;->getResources()Landroid/content/res/Resources;
 
@@ -1202,6 +1210,10 @@
 
     .line 353
     invoke-super {p0}, Landroid/app/Activity;->onResume()V
+
+    invoke-static {p0}, Lcom/cloverchat/app/SettingsFix;->toggles(Landroid/app/Activity;)V
+
+    invoke-static {p0}, Lcom/cloverchat/app/SettingsFix;->gate(Landroid/app/Activity;)V
 
     .line 355
     :try_start_0

@@ -303,5 +303,9 @@
 
     invoke-static {v0, v1}, Lcom/cloverchat/app/UiKt;->toast(Landroid/app/Activity;Ljava/lang/String;)V
 
+    iget-object v0, p0, Lcom/cloverchat/app/ChatActivity$confirmDelete$1$1$1;->this$0:Lcom/cloverchat/app/ChatActivity;
+
+    invoke-static {v0}, Lcom/cloverchat/app/ChatActivity;->access$persistThread(Lcom/cloverchat/app/ChatActivity;)V
+
     return-void
 .end method

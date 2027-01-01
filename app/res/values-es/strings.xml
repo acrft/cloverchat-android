@@ -19,4 +19,6 @@
     <string name="common_signin_button_text">Iniciar sesión</string>
     <string name="common_signin_button_text_long">Iniciar sesión con Google</string>
     <string name="status_bar_notification_info_overflow">999+</string>
+    <string name="android.credentials.TYPE_PASSWORD_CREDENTIAL">Contraseña</string>
+    <string name="androidx.credentials.TYPE_PUBLIC_KEY_CREDENTIAL">Llave de acceso</string>
 </resources>

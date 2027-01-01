@@ -5071,7 +5071,7 @@
 .method private final showWhatsNew()V
     .locals 0
 
-    invoke-static {p0}, Lcom/cloverchat/app/WhatsNew;->show(Landroid/app/Activity;)V
+    invoke-static {p0}, Lcom/cloverchat/app/WhatsNewFix;->show(Landroid/app/Activity;)V
 
     return-void
 .end method
@@ -5365,6 +5365,10 @@
     sget p1, Lcom/cloverchat/app/R$layout;->activity_chats:I
 
     invoke-virtual {p0, p1}, Lcom/cloverchat/app/ChatsActivity;->setContentView(I)V
+
+    invoke-static {p0}, Lcom/cloverchat/app/SettingsFix;->version(Landroid/app/Activity;)V
+
+    invoke-static {p0}, Lcom/cloverchat/app/CrashGuard;->install(Landroid/content/Context;)V
 
     .line 46
     sget-object p1, Lcom/cloverchat/app/Fonts;->INSTANCE:Lcom/cloverchat/app/Fonts;

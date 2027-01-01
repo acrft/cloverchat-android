@@ -19,4 +19,6 @@
     <string name="common_signin_button_text">Најави се</string>
     <string name="common_signin_button_text_long">Најави се со Google</string>
     <string name="status_bar_notification_info_overflow">999+</string>
+    <string name="android.credentials.TYPE_PASSWORD_CREDENTIAL">Лозинка</string>
+    <string name="androidx.credentials.TYPE_PUBLIC_KEY_CREDENTIAL">Криптографски клуч</string>
 </resources>

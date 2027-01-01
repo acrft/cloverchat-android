@@ -174,6 +174,12 @@
     invoke-static {p1, v0, v1}, Lcom/cloverchat/app/Install;->setExpect(Ljava/lang/String;J)V
 
     .line 78
+    iget-object v0, p0, Lcom/cloverchat/app/UpdateRow$1;->val$a:Landroid/app/Activity;
+
+    const-string v1, "\u0628\u062f\u0623 \u062a\u0646\u0632\u064a\u0644 \u0627\u0644\u062a\u062d\u062f\u064a\u062b\u2026"
+
+    invoke-static {v0, v1}, Lcom/cloverchat/app/UiKt;->toast(Landroid/app/Activity;Ljava/lang/String;)V
+
     iget-object v2, p0, Lcom/cloverchat/app/UpdateRow$1;->val$a:Landroid/app/Activity;
 
     invoke-static {}, Lcom/cloverchat/app/UpdateRow;->access$4()Ljava/lang/String;
@@ -250,7 +256,21 @@
 
     move-result-object p1
 
+    iget-object v0, p0, Lcom/cloverchat/app/UpdateRow$1;->val$a:Landroid/app/Activity;
+
+    if-eqz p1, :cond_6
+
+    invoke-static {v0, p1}, Lcom/cloverchat/app/UiKt;->toast(Landroid/app/Activity;Ljava/lang/String;)V
+
+    goto :goto_1
+
+    :cond_6
+    const-string v1, "\u0627\u0641\u062a\u062d \u0627\u0644\u0645\u062b\u0628\u0651\u062a \u0648\u0627\u062a\u0628\u0639 \u0627\u0644\u062e\u0637\u0648\u0627\u062a"
+
+    invoke-static {v0, v1}, Lcom/cloverchat/app/UiKt;->toast(Landroid/app/Activity;Ljava/lang/String;)V
+
     .line 71
+    :goto_1
     iget-object v0, p0, Lcom/cloverchat/app/UpdateRow$1;->val$a:Landroid/app/Activity;
 
     iget-object v1, p0, Lcom/cloverchat/app/UpdateRow$1;->val$btn:Landroid/widget/TextView;
@@ -260,11 +280,11 @@
     .line 72
     iget-object v0, p0, Lcom/cloverchat/app/UpdateRow$1;->val$status:Landroid/widget/TextView;
 
-    if-nez p1, :cond_6
+    if-nez p1, :cond_7
 
     const-string p1, "\u0627\u0641\u062a\u062d \u0627\u0644\u0645\u062b\u0628\u0651\u062a \u0648\u0627\u062a\u0628\u0639 \u0627\u0644\u062e\u0637\u0648\u0627\u062a"
 
-    :cond_6
+    :cond_7
     invoke-virtual {v0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
     return-void

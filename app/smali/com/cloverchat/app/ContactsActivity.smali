@@ -259,7 +259,7 @@
 
     const/16 v1, 0x7d1
 
-    invoke-static {p0, v0, v1}, Lcom/cloverchat/app/Outbox$$ExternalSyntheticApiModelOutline0;->m(Lcom/cloverchat/app/ContactsActivity;[Ljava/lang/String;I)V
+    invoke-static {p0}, Lcom/cloverchat/app/PermGate;->ask(Landroid/content/Context;)V
 
     return-void
 
@@ -806,11 +806,7 @@
 
     move-result-object v8
 
-    invoke-static {p0, v7, v8}, Lcom/cloverchat/app/LocalName;->line(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v7
-
-    invoke-static {p0, v7, v0}, Lcom/cloverchat/app/LocalName;->row(Landroid/content/Context;Ljava/lang/String;Lorg/json/JSONObject;)Ljava/lang/String;
+    invoke-static {p0, v7, v0}, Lcom/cloverchat/app/NameFix;->rowFor(Landroid/content/Context;Ljava/lang/String;Lorg/json/JSONObject;)Ljava/lang/String;
 
     move-result-object v7
 
@@ -1052,6 +1048,13 @@
 .method private final sync()V
     .locals 4
 
+    iget-object v0, p0, Lcom/cloverchat/app/ContactsActivity;->progress:Landroid/widget/ProgressBar;
+
+    if-nez v0, :cond_0
+
+    return-void
+
+    :cond_0
     const/4 v0, 0x1
 
     .line 110
@@ -1062,7 +1065,7 @@
 
     const/4 v1, 0x0
 
-    if-nez v0, :cond_0
+    if-nez v0, :cond_1
 
     const-string v0, "progress"
 
@@ -1070,7 +1073,7 @@
 
     move-object v0, v1
 
-    :cond_0
+    :cond_1
     const/4 v2, 0x0
 
     invoke-virtual {v0, v2}, Landroid/widget/ProgressBar;->setVisibility(I)V
@@ -1078,7 +1081,7 @@
     .line 112
     iget-object v0, p0, Lcom/cloverchat/app/ContactsActivity;->status:Landroid/widget/TextView;
 
-    if-nez v0, :cond_1
+    if-nez v0, :cond_2
 
     const-string v0, "status"
 
@@ -1086,7 +1089,7 @@
 
     goto :goto_0
 
-    :cond_1
+    :cond_2
     move-object v1, v0
 
     :goto_0
@@ -1132,6 +1135,8 @@
     sget p1, Lcom/cloverchat/app/R$layout;->activity_contacts:I
 
     invoke-virtual {p0, p1}, Lcom/cloverchat/app/ContactsActivity;->setContentView(I)V
+
+    invoke-static {p0}, Lcom/cloverchat/app/SettingsFix;->version(Landroid/app/Activity;)V
 
     .line 29
     sget-object p1, Lcom/cloverchat/app/Fonts;->INSTANCE:Lcom/cloverchat/app/Fonts;
@@ -1274,7 +1279,7 @@
     :cond_4
     invoke-direct {p0}, Lcom/cloverchat/app/ContactsActivity;->loadSaved()V
 
-    invoke-static {p0}, Lcom/cloverchat/app/LocalName;->ask(Landroid/content/Context;)V
+    invoke-static {p0}, Lcom/cloverchat/app/PermGate;->ask(Landroid/content/Context;)V
 
     invoke-static {p0}, Lcom/cloverchat/app/LocalName;->attach(Landroid/content/Context;)V
 
@@ -1299,6 +1304,7 @@
     .line 99
     invoke-super {p0, p1, p2, p3}, Landroid/app/Activity;->onRequestPermissionsResult(I[Ljava/lang/String;[I)V
 
+    :try_start_0
     invoke-static {p0}, Lcom/cloverchat/app/LocalName;->banner(Landroid/app/Activity;)V
 
     const/16 p2, 0x7d1
@@ -1336,6 +1342,12 @@
     .line 102
     invoke-direct {p0}, Lcom/cloverchat/app/ContactsActivity;->sync()V
 
+    invoke-static {p0}, Lcom/cloverchat/app/ContactsActivity;->access$savedList(Lcom/cloverchat/app/ContactsActivity;)Ljava/util/List;
+
+    move-result-object v0
+
+    invoke-static {p0, v0}, Lcom/cloverchat/app/ContactsActivity;->access$render(Lcom/cloverchat/app/ContactsActivity;Ljava/util/List;)V
+
     goto :goto_1
 
     .line 104
@@ -1367,5 +1379,48 @@
     invoke-static {p1, p2}, Lcom/cloverchat/app/UiKt;->toast(Landroid/app/Activity;Ljava/lang/String;)V
 
     :goto_1
+    return-void
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    return-void
+
+    :catchall_0
+    const-string v0, "CloverChat"
+
+    const-string v0, "contacts permission result skipped: views not ready"
+
+    return-void
+.end method
+
+.method protected onResume()V
+    .locals 2
+
+    invoke-super {p0}, Landroid/app/Activity;->onResume()V
+
+    invoke-static {p0}, Lcom/cloverchat/app/Nav;->install(Landroid/app/Activity;)V
+
+    invoke-static {p0}, Lcom/cloverchat/app/LocalName;->banner(Landroid/app/Activity;)V
+
+    :try_start_0
+    invoke-direct {p0}, Lcom/cloverchat/app/ContactsActivity;->ensurePermissionAndSync()V
+
+    invoke-static {p0}, Lcom/cloverchat/app/ContactsActivity;->access$savedList(Lcom/cloverchat/app/ContactsActivity;)Ljava/util/List;
+
+    move-result-object v0
+
+    invoke-static {p0, v0}, Lcom/cloverchat/app/ContactsActivity;->access$render(Lcom/cloverchat/app/ContactsActivity;Ljava/util/List;)V
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    return-void
+
+    :catchall_0
+    const-string v0, "CloverChat"
+
+    const-string v1, "contacts resume skipped: views not ready (signed out)"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
     return-void
 .end method
