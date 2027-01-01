@@ -81,16 +81,16 @@ def main():
     print('relaunch', sh('adb shell am start -n %s/.%s %s' % (PKG, ACTIVITY, extras)))
     print('profile doc:', sh("curl -s -H 'Authorization: Bearer %s' '%susers/%s'" % (idt, BASE, uid))[:400])
     time.sleep(6)
-    actions = os.environ.get('DEMO_ACTIONS', '')
-    if actions:
-        for step in actions.split('|'):
-            print('do', step[:40], sh('adb shell ' + step)[:80])
-            time.sleep(2)
     tap = os.environ.get('DEMO_TAP', '')
     if tap:
         x, y = tap.replace(',', ' ').split()
         print('tap', x, y, sh('adb shell input tap %s %s' % (x, y)))
         time.sleep(4)
+    actions = os.environ.get('DEMO_ACTIONS', '')
+    if actions:
+        for step in actions.split('|'):
+            print('do', step[:40], sh('adb shell ' + step)[:80])
+            time.sleep(2)
 
 
 ACTIVITY = os.environ.get('DEMO_ACTIVITY', 'ContactsActivity')
