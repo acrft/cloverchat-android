@@ -63,6 +63,20 @@ def main():
     sh('adb shell chmod 660 %s' % PREFS)
     sh('adb shell restorecon %s' % PREFS)
     print('session written back')
+    try:
+        import json as _j
+        url = 'https://firestore.googleapis.com/v1/projects/alamchat1/databases/(default)/documents/chat?pageSize=5'
+        rq = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + idt})
+        rs = urllib.request.urlopen(rq, timeout=30)
+        payload = _j.loads(rs.read().decode())
+        docs = payload.get('documents') or []
+        print('REST room documents:', len(docs), 'names:', [d.get('name', '').split('/')[-1] for d in docs][:5])
+        fields = docs[0].get('fields', {}) if docs else {}
+        print('REST first doc field keys:', sorted(fields.keys())[:12])
+    except urllib.error.HTTPError as e:
+        print('REST room HTTP', e.code, e.read().decode()[:200])
+    except Exception as e:
+        print('REST room failed:', type(e).__name__, str(e)[:160])
     sh('adb shell am force-stop ' + PKG)
     time.sleep(2)
     sh('adb shell am start -n %s/.OpenChatActivity -e chatId chat' % PKG)
