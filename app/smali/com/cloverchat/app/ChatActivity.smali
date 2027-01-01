@@ -5789,6 +5789,8 @@
     :goto_5
     invoke-direct/range {p0 .. p0}, Lcom/cloverchat/app/ChatActivity;->scrollDown()V
 
+    invoke-direct/range {p0 .. p0}, Lcom/cloverchat/app/ChatActivity;->ccPersistForce()V
+
     return-void
 .end method
 
@@ -7535,6 +7537,8 @@
 
     iput-object p1, p0, Lcom/cloverchat/app/ChatActivity;->store:Lcom/cloverchat/app/Store;
 
+    invoke-static {p1}, Lcom/cloverchat/app/ChatActivity;->ccLogSession(Lcom/cloverchat/app/Store;)V
+
     const/4 p1, 0x1
 
     const/4 v3, 0x0
@@ -8540,7 +8544,7 @@
 
     iput-wide v0, p0, Lcom/cloverchat/app/ChatActivity;->lastPersist:J
 
-    invoke-direct {p0}, Lcom/cloverchat/app/ChatActivity;->persistThread()V
+    invoke-direct {p0}, Lcom/cloverchat/app/ChatActivity;->ccPersistForce()V
 
     .line 196
     sget-object v0, Lcom/cloverchat/app/Notifier;->INSTANCE:Lcom/cloverchat/app/Notifier;
@@ -8688,5 +8692,83 @@
     invoke-virtual {p1}, Lcom/cloverchat/app/FsPoller;->refreshNow()V
 
     :cond_0
+    return-void
+.end method
+
+.method static ccLogSession(Lcom/cloverchat/app/Store;)V
+    .locals 5
+
+    invoke-virtual {p0}, Lcom/cloverchat/app/Store;->getUid()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    invoke-virtual {p0}, Lcom/cloverchat/app/Store;->getIdToken()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    invoke-virtual {p0}, Lcom/cloverchat/app/Store;->getRefreshToken()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/String;->length()I
+
+    move-result v2
+
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v4, "uid="
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    const-string v4, " id="
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    const-string v4, " rt="
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v3
+
+    const-string v4, "CCSESS"
+
+    invoke-static {v4, v3}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+.end method
+
+.method private final ccPersistForce()V
+    .locals 2
+
+    const-wide/16 v0, 0x0
+
+    iput-wide v0, p0, Lcom/cloverchat/app/ChatActivity;->lastPersist:J
+
+    invoke-direct {p0}, Lcom/cloverchat/app/ChatActivity;->persistThread()V
+
+    const-string v0, "CCSAVE"
+
+    const-string v1, "forced persist"
+
+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
     return-void
 .end method

@@ -190,6 +190,8 @@
 
     .line 98
     :try_start_0
+    invoke-static {p1, p2}, Lcom/cloverchat/app/Http;->ccLogReq(Ljava/lang/String;Ljava/lang/String;)V
+
     new-instance v1, Ljava/net/URL;
 
     invoke-direct {v1, p2}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
@@ -310,6 +312,8 @@
     invoke-virtual {p2}, Ljava/net/HttpURLConnection;->getResponseCode()I
 
     move-result p3
+
+    invoke-static {p3}, Lcom/cloverchat/app/Http;->ccLogCode(I)V
 
     const/16 p4, 0xc8
 
@@ -485,6 +489,8 @@
 
     .line 67
     :try_start_0
+    invoke-static {p1, p2}, Lcom/cloverchat/app/Http;->ccLogReq(Ljava/lang/String;Ljava/lang/String;)V
+
     new-instance v1, Ljava/net/URL;
 
     invoke-direct {v1, p2}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
@@ -612,6 +618,8 @@
     invoke-virtual {p2}, Ljava/net/HttpURLConnection;->getResponseCode()I
 
     move-result p3
+
+    invoke-static {p3}, Lcom/cloverchat/app/Http;->ccLogCode(I)V
 
     const/16 p4, 0x12c
 
@@ -1066,4 +1074,54 @@
 
     :cond_7
     throw p1
+.end method
+
+.method public static ccLogReq(Ljava/lang/String;Ljava/lang/String;)V
+    .locals 2
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v1, " "
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "CCHTTP"
+
+    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+.end method
+
+.method public static ccLogCode(I)V
+    .locals 2
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v1, "code="
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "CCHTTP"
+
+    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
 .end method
