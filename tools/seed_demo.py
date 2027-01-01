@@ -80,7 +80,7 @@ def main():
     time.sleep(6)
     tap = os.environ.get('DEMO_TAP', '')
     if tap:
-        x, y = tap.split()
+        x, y = tap.replace(',', ' ').split()
         print('tap', x, y, sh('adb shell input tap %s %s' % (x, y)))
         time.sleep(4)
 
